@@ -1,0 +1,73 @@
+﻿using Finanzauto.Plaza.Domain;
+using Finanzauto.Plaza.Domain.Common;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Finanzauto.Plaza.Infrastructure.Persistence
+{
+    public class PlazaDbContext : DbContext
+    {
+        public PlazaDbContext(DbContextOptions<PlazaDbContext> options) : base(options)
+        {
+
+        }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.HasDefaultSchema("P");
+
+            modelBuilder.Entity<Vehicle>().HasKey(v => new { v.VehicleId });                                                 
+            modelBuilder.Entity<Vehicle>().Ignore(v => v.Id);
+
+            modelBuilder.Entity<VehicleFeature>().HasKey(vf => new { vf.VehicleId, vf.FeatureId });
+            modelBuilder.Entity<VehicleFeature>()
+                .HasOne(vf => vf.Vehicle)
+                .WithMany(p => p.VehicleFeatures)
+                .HasForeignKey(ap => ap.VehicleId);
+            modelBuilder.Entity<VehicleFeature>().Ignore(vf => vf.Id);
+
+        }
+
+        public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+        {
+            foreach (var entry in ChangeTracker.Entries<BaseDomainModel>())
+            {
+                switch (entry.State)
+                {
+                    case EntityState.Added:
+                        entry.Entity.CreatedBy = "system";
+                        entry.Entity.CreatedDate = DateTime.Now;
+                        break;
+                    case EntityState.Modified:
+                        entry.Entity.LastModifiedBy = "system";
+                        entry.Entity.LastModifiedDate = DateTime.Now;
+                        break;
+                }
+            }
+
+            return base.SaveChangesAsync(cancellationToken);
+        }
+        public DbSet<City> Cities { get; set; }
+        public DbSet<Condition> Conditions { get; set; }
+        public DbSet<Configuration> Configurations { get; set; }
+        public DbSet<DeliveryOpt> DeliveryOpts { get; set; }
+        public DbSet<Feature> Features { get; set; }
+        public DbSet<Image> Images { get; set; }
+        public DbSet<Office> Offices { get; set; }
+        public DbSet<Origin> Origins { get; set; }
+        public DbSet<Service> Services { get; set; }
+        public DbSet<StatusOrder> StatusOrders { get; set; }
+        public DbSet<StatusVehicle> StatusVehicles { get; set; }
+        public DbSet<Term> Terms { get; set; }
+        public DbSet<TypeBodywork> TypeBodyworks { get; set; }
+        public DbSet<TypeFeature> TypeFeatures { get; set; }
+        public DbSet<TypeFuel> TypeFuels { get; set; }
+        public DbSet<TypeTransmission> TypeTransmissions { get; set; }
+        public DbSet<Vehicle> Vehicles { get; set; }
+        public DbSet<VehicleFeature> VehicleFeatures { get; set; }
+    }
+}

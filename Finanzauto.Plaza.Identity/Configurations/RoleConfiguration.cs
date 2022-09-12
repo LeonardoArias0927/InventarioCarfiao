@@ -1,0 +1,27 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace Finanzauto.Plaza.Identity.Configurations
+{
+    public class RoleConfiguration : IEntityTypeConfiguration<IdentityRole>
+    {
+        public void Configure(EntityTypeBuilder<IdentityRole> builder)
+        {
+            builder.HasData(
+                new IdentityRole
+                {
+                    Id = "A5BEDA3F-DA46-4909-8425-99D569F1171B",
+                    Name = "Administrator",
+                    NormalizedName = "ADMINISTRATOR"
+                },
+                new IdentityRole
+                {
+                    Id = "2AFAAFDE-163C-4380-9705-507EEE6E66CA",
+                    Name = "Operator",
+                    NormalizedName = "OPERATOR"
+                }
+            );
+        }
+    }
+}

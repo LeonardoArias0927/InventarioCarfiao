@@ -1,0 +1,156 @@
+﻿using Finanzauto.Plaza.Application.Exceptions;
+using Finanzauto.Plaza.Application.Features.Conditions.Queries.GetAllConditionsQuery;
+using Finanzauto.Plaza.Application.Features.Configurations.Queries.GetConfigurationByKey;
+using Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages;
+using Finanzauto.Plaza.Application.Features.Origins.Queries.GetAllOriginsQuery;
+using Finanzauto.Plaza.Application.Features.Shared.Queries;
+using Finanzauto.Plaza.Application.Features.Shared.VMs;
+using Finanzauto.Plaza.Application.Features.StatusVehicles.GetAllStatusVehiclesQuery;
+using Finanzauto.Plaza.Application.Features.TypeBodyworks.Queries.GetAllTypeBodyworksQuery;
+using Finanzauto.Plaza.Application.Features.TypeFuels.Queries.GetAllTypeFuelsQuery;
+using Finanzauto.Plaza.Application.Features.TypeTransmissions.Queries.GetAllTypeTransmissionsQuery;
+using Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle;
+using Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle;
+using Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicleStatus;
+using Finanzauto.Plaza.Application.Features.Vehicles.Queries.GetAllVehiclesQuery;
+using Finanzauto.Plaza.Application.Features.Vehicles.Queries.GetVehicleById;
+using Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehiclesByFilters;
+using Finanzauto.Plaza.Domain;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using Newtonsoft.Json.Linq;
+using System.Text;
+
+namespace Finanzauto.Plaza.API.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class VehicleController : ControllerBase
+    {
+        private readonly IMediator _mediator;
+        private readonly string _apiKey;
+
+        public VehicleController(IMediator mediator)
+        {
+            _mediator = mediator;
+            _apiKey = _mediator.Send(new GetConfigurationByKeyQuery("ApiKey")).Result.Value;
+        }
+
+#if !DEBUG
+        [Authorize(Roles = "Administrator,Operator")]
+#endif
+        [HttpGet]
+        public async Task<ActionResult<VehicleVM>> Get()
+        {
+            var vehicles = await _mediator.Send(new GetAllVehiclesQuery());
+            return Ok(vehicles);
+        }
+
+        [HttpGet("{id}")]
+        public async Task<ActionResult<VehicleVM>> GetVehicleById(Guid id, [FromHeader] string apiKey)
+        {
+            if (_apiKey != apiKey)
+                throw new BadRequestException("apikey no valida.");
+            return await _mediator.Send(new GetVehicleByIdQuery(id));
+        }
+
+        
+        [HttpGet("GetVehiclesByFilters")]
+        public async Task<ActionResult<PaginationVM<VehicleVM>>> GetVehiclesByFiters([FromQuery] PaginationVehiclesByFiltersQuery command)
+        {
+            return await _mediator.Send(command);
+        }
+
+#if !DEBUG
+        [Authorize(Roles = "Administrator,Operator")]
+#endif
+        [HttpPost("CreateVehicle")]
+        public async Task<ActionResult<Guid>> CreateVehicle([FromBody] CreateVehicleCommand command)
+        {
+            return await _mediator.Send(command);
+        }
+
+#if !DEBUG
+        [Authorize(Roles = "Administrator,Operator")]
+#endif
+        [HttpPut("UpdateVehicle")]
+        public async Task<ActionResult<Guid>> UpdateVehicle([FromBody] UpdateVehicleCommand command)
+        {
+            return await _mediator.Send(command);
+        }
+
+#if !DEBUG
+        [Authorize(Roles = "Administrator,Operator")]
+#endif
+        [HttpPut("UpdateVehicleStatus")]
+        public async Task<ActionResult<Guid>> UpdateVehicleStatus([FromBody] UpdateVehicleStatusCommand command)
+        {
+            return await _mediator.Send(command);
+        }
+
+        // Type List
+        [HttpGet("GetAllOrigins")]
+        public async Task<ActionResult<OriginVM>> GetAllOrigins([FromHeader] string apiKey)
+        {
+            if (_apiKey != apiKey)
+                throw new BadRequestException("apikey no valida.");
+
+            var Origins = await _mediator.Send(new GetAllOriginsQuery());
+            return Ok(Origins);
+        }
+
+        [HttpGet("GetAllConditions")]
+        public async Task<ActionResult<ConditionVM>> GetAllConditions([FromHeader] string apiKey)
+        {
+            if (_apiKey != apiKey)
+                throw new BadRequestException("apikey no valida.");
+
+            var Origins = await _mediator.Send(new GetAllConditionsQuery());
+            return Ok(Origins);
+        }
+
+        [HttpGet("GetAllTypeBodyworks")]
+        public async Task<ActionResult<ConditionVM>> GetAllTypeBodyworks([FromHeader] string apiKey)
+        {
+            if (_apiKey != apiKey)
+                throw new BadRequestException("apikey no valida.");
+
+            var Origins = await _mediator.Send(new GetAllTypeBodyworksQuery());
+            return Ok(Origins);
+        }
+
+        [HttpGet("GetAllStatusVehicles")]
+        public async Task<ActionResult<ConditionVM>> GetAllStatusVehicles([FromHeader] string apiKey)
+        {
+            if (_apiKey != apiKey)
+                throw new BadRequestException("apikey no valida.");
+
+            var Origins = await _mediator.Send(new GetAllStatusVehiclesQuery());
+            return Ok(Origins);
+        }
+
+        [HttpGet("GetAllTypeTransmissions")]
+        public async Task<ActionResult<ConditionVM>> GetAllTypeTransmissions([FromHeader] string apiKey)
+        {
+            if (_apiKey != apiKey)
+                throw new BadRequestException("apikey no valida.");
+
+            var Origins = await _mediator.Send(new GetAllTypeTransmissionsQuery());
+            return Ok(Origins);
+        }
+
+        [HttpGet("GetAllTypeFuels")]
+        public async Task<ActionResult<ConditionVM>> GetAllTypeFuels([FromHeader] string apiKey)
+        {
+            if (_apiKey != apiKey)
+                throw new BadRequestException("apikey no valida.");
+
+            var Origins = await _mediator.Send(new GetAllTypeFuelsQuery());
+            return Ok(Origins);
+        }
+
+
+    }
+}

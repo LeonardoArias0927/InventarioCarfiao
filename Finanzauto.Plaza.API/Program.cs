@@ -1,0 +1,85 @@
+using Finanzauto.Plaza.API.Configuration;
+using Finanzauto.Plaza.Application;
+using Finanzauto.Plaza.API.Middleware;
+using Finanzauto.Plaza.Infrastructure.Persistence;
+using Finanzauto.Plaza.Identity.Persistence;
+using Microsoft.EntityFrameworkCore;
+using Finanzauto.Plaza.Infrastructure;
+using Finanzauto.Plaza.Identity;
+using System.Reflection.Emit;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Host.ConfigureAppConfiguration((hostingContext, config) =>
+{
+    var env = hostingContext.HostingEnvironment;
+    var envName = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIROMENT");
+    config.AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
+    .AddJsonFile($"appsettings.{envName}.json", optional: true, reloadOnChange: true);
+});
+
+// Add services to the container.
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.ConfigureSwagger();
+
+builder.Services.AddInfrastructureServices(builder.Configuration);
+builder.Services.AddApplicationServices();
+builder.Services.ConfigureIdentityServices(builder.Configuration);
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("CorsPolicy", builder => builder
+    .AllowAnyOrigin()
+    .AllowAnyMethod()
+    .AllowAnyHeader()
+    );
+});
+
+var app = builder.Build();
+
+// Configure the HTTP request pipeline.
+if (!app.Environment.IsDevelopment())
+{
+}
+
+app.UseSwagger();
+app.UseSwaggerUI(options =>
+{
+    options.SwaggerEndpoint("./v1/swagger.json", "Plaza API V1");
+});
+
+app.UseMiddleware<ExceptionMiddleware>();
+
+app.UseAuthentication();
+
+app.UseAuthorization();
+
+app.UseCors("CorsPolicy");
+
+app.MapControllers();
+
+//Executing database migrations while the application starts
+using (var scope = app.Services.CreateScope())
+{
+    var service = scope.ServiceProvider;
+    var loggerFactory = service.GetRequiredService<ILoggerFactory>();
+    try
+    {
+        var context = service.GetRequiredService<PlazaDbContext>();
+        await context.Database.MigrateAsync();
+        await PlazaDbContextSeed.SeedAsync(context, loggerFactory);
+
+        var contextIdentity = service.GetRequiredService<PlazaIdentityContext>();
+        await contextIdentity.Database.MigrateAsync();
+
+    }
+    catch (Exception ex)
+    {
+        var logger = loggerFactory.CreateLogger<Program>();
+        logger.LogError(ex, "Migration error");
+    }
+}
+
+
+app.Run();

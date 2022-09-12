@@ -1,0 +1,71 @@
+﻿using AutoMapper;
+using Finanzauto.Plaza.Application.Features.Images.Commands.DeleteImage;
+using Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages;
+using Finanzauto.Plaza.Application.Features.Shared.VMs;
+using Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle;
+using Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle;
+using Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicleStatus;
+using Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehiclesByFilters;
+using Finanzauto.Plaza.Application.Specifications.Vehicles;
+using Finanzauto.Plaza.Domain;
+
+namespace Finanzauto.Plaza.Application.Mappings
+{
+    public class MappingProfile : Profile
+    {
+        public MappingProfile()
+        {
+            #region Queries
+            CreateMap<Vehicle, VehicleVM>()
+                .ForMember(dest => dest.CodeFasecolda, opt => opt.MapFrom(src => src.CodeFasecolda))
+                .ForMember(dest => dest.VehicleId, opt => opt.MapFrom(src => src.VehicleId))
+                .ForMember(dest => dest.LicencePlate, opt => opt.MapFrom(src => src.LicencePlate))
+                .ForMember(dest => dest.BrandId, opt => opt.MapFrom(src => src.BrandId))
+                .ForMember(dest => dest.ClassId, opt => opt.MapFrom(src => src.ClassId))
+                .ForMember(dest => dest.LineId1, opt => opt.MapFrom(src => src.LineId1))
+                .ForMember(dest => dest.LineId2, opt => opt.MapFrom(src => src.LineId2))
+                .ForMember(dest => dest.LineId3, opt => opt.MapFrom(src => src.LineId3))
+                .ForMember(dest => dest.ModelId, opt => opt.MapFrom(src => src.ModelId))
+                .ForMember(dest => dest.ConditionId, opt => opt.MapFrom(src => src.ConditionId))
+                .ForMember(dest => dest.MainColor, opt => opt.MapFrom(src => src.MainColor))
+                .ForMember(dest => dest.SecondaryColor, opt => opt.MapFrom(src => src.SecondaryColor))
+                .ForMember(dest => dest.TypeFuelId, opt => opt.MapFrom(src => src.TypeFuelId))
+                .ForMember(dest => dest.TypeFuel, opt => opt.MapFrom(src => src.TypeFuel.Name))
+                .ForMember(dest => dest.OfficeId, opt => opt.MapFrom(src => src.OfficeId))
+                .ForMember(dest => dest.Office, opt => opt.MapFrom(src => src.Office.Name))
+                .ForMember(dest => dest.Engine, opt => opt.MapFrom(src => src.Engine))
+                .ForMember(dest => dest.TypeTransmissionId, opt => opt.MapFrom(src => src.TypeTransmissionId))
+                .ForMember(dest => dest.TypeTransmission, opt => opt.MapFrom(src => src.TypeTransmission.Name))
+                .ForMember(dest => dest.Mileage, opt => opt.MapFrom(src => src.Mileage))
+                .ForMember(dest => dest.Description, opt => opt.MapFrom(src => src.Description))
+                .ForMember(dest => dest.GrossValue, opt => opt.MapFrom(src => src.GrossValue))
+                .ForMember(dest => dest.RealValue, opt => opt.MapFrom(src => src.RealValue))
+                .ForMember(dest => dest.Discount, opt => opt.MapFrom(src => src.Discount))
+                .ForMember(dest => dest.StatusVehicleId, opt => opt.MapFrom(src => src.StatusVehicleId));
+
+            CreateMap<Condition, ConditionVM>();
+            CreateMap<Origin, OriginVM>();
+            CreateMap<TypeFuel, TypeFuelVM>();
+            CreateMap<TypeBodywork, TypeBodyworkVM>();
+            CreateMap<TypeTransmission, TypeTransmissionVM>();
+            CreateMap<StatusVehicle, StatusVehicleVM>();
+            CreateMap<Image, ImageVM>();
+            CreateMap<Configuration,ConfigurationVM>();
+            #endregion
+
+            #region Commands
+            CreateMap<CreateVehicleCommand, Vehicle>();
+            CreateMap<UpdateVehicleCommand, Vehicle>().ReverseMap();
+            CreateMap<UpdateVehicleStatusCommand, Vehicle>();
+
+            CreateMap<UploadImagesCommand, ImageVehicleVM>();
+            //CreateMap<DeleteImageCommand, string>();
+            #endregion
+
+            #region Specifications
+            CreateMap<PaginationVehiclesByFiltersQuery, VehiclesWithRelatedDataSpecificationParams>()
+                .ForMember(dest => dest.PagingEnable, opt => opt.MapFrom(src => true));
+            #endregion
+        }
+    }
+}
