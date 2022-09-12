@@ -30,6 +30,9 @@ namespace Finanzauto.Plaza.API.Controllers
         }
 
         [HttpPost("UploadImagesVehicle")]
+#if !DEBUG
+            [Authorize(Roles = "Administrator")]
+#endif
         public async Task<ActionResult<ImageVehicleVM>> UploadImagesVehicle([FromForm] UploadImagesCommand request)
         {
             var imageVehicle = await _mediator.Send(request);
@@ -37,6 +40,9 @@ namespace Finanzauto.Plaza.API.Controllers
         }
 
         [HttpDelete("{id}")]
+#if !DEBUG
+            [Authorize(Roles = "Administrator")]
+#endif
         public async Task<ActionResult<string>> DeleteImageVehicle(int id)
         {
             var command = new DeleteImageCommand(id);

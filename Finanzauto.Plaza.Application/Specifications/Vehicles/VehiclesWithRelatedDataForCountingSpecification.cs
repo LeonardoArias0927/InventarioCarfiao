@@ -14,12 +14,12 @@ namespace Finanzauto.Plaza.Application.Specifications.Vehicles
                 so =>
                 (!specificationParams.VehicleId.HasValue || so.VehicleId == specificationParams.VehicleId) &&
                 (string.IsNullOrEmpty(specificationParams.LicencePlate) || so.LicencePlate == specificationParams.LicencePlate) &&
-                (!specificationParams.BrandId.HasValue || so.BrandId == specificationParams.BrandId) &&
-                (!specificationParams.ClassId.HasValue || so.ClassId == specificationParams.ClassId) &&
+                (string.IsNullOrEmpty(specificationParams.BrandId) || so.BrandId == specificationParams.BrandId) &&
+                (string.IsNullOrEmpty(specificationParams.ClassId) || so.ClassId == specificationParams.ClassId) &&
                 (!specificationParams.LineId1.HasValue || so.LineId1 == specificationParams.LineId1) &&
                 (!specificationParams.LineId2.HasValue || so.LineId2 == specificationParams.LineId2) &&
                 (!specificationParams.LineId3.HasValue || so.LineId3 == specificationParams.LineId3) &&
-                (!specificationParams.ModelId.HasValue || so.ModelId == specificationParams.ModelId) &&
+                (string.IsNullOrEmpty(specificationParams.ModelId) || so.ModelId == specificationParams.ModelId) &&
                 (!specificationParams.ConditionId.HasValue || so.ConditionId == specificationParams.ConditionId) &&
                 (!specificationParams.TypeFuelId.HasValue || so.TypeFuelId == specificationParams.TypeFuelId) &&
                 (!specificationParams.OfficeId.HasValue || so.OfficeId == specificationParams.OfficeId) &&

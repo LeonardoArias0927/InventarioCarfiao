@@ -14,18 +14,18 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
 
         [StringLength(6)] // placa
         public string LicencePlate { get; set; }
-        public int ModelId { get; set; }          // año 
+        public string ModelId { get; set; }          // año 
         public string Model { get; set; }         
         public int ServiceId { get; set; }        // publico , particular
         public string Service { get; set; }      
-        public int BrandId { get; set; }          // Marca 
+        public string BrandId { get; set; }          // Marca 
         public string Brand { get; set; }      
 
         [StringLength(50)]
         public string ChassisNumber { get; set; }
         public int OriginId { get; set; }        //Finanzauto, Fasecolda
         public string Origin { get; set; }        //Finanzauto, Fasecolda
-        public int ClassId { get; set; }
+        public string ClassId { get; set; }
         public string Class { get; set; }
 
         [StringLength(50)]
@@ -33,9 +33,9 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
         public DateTime DateEntry { get; set; } // Fecha Ingreso
         public int LineId1 { get; set; }        //Referencia 1
         public string Line1 { get; set; }       //Referencia 1 - nombre
-        public int LineId2 { get; set; }        //Referencia 2
+        public int? LineId2 { get; set; }        //Referencia 2
         public string Line2 { get; set; }       //Referencia 2 - nombre
-        public int LineId3 { get; set; }        //Referencia 3
+        public int? LineId3 { get; set; }        //Referencia 3
         public string Line3 { get; set; }       //Referencia 3 - nombre
 
         [StringLength(150)]

@@ -35,18 +35,23 @@ namespace Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages
             if (request.Files.Count == 0)
                 throw new NotFoundException("No se encontraron imagenes para cargar");
             
-            var route = _mediator.Send(new GetConfigurationByKeyQuery("RouteImageVehicle")).Result.Value;
 
             var spec = new ImagesByVehicleIdSpecification(request.VehicleId);
             var imgsToRemove = await _unitOfWork.Repository<Image>().GetAllWithSpec(spec);
                                _unitOfWork.Repository<Image>().DeleteRangeAsync(imgsToRemove.ToArray());
                                 DeleteFiles(imgsToRemove.ToArray());
 
-
             _logger.LogInformation($"Las ({imgsToRemove.Count}) imagenes del vehiculo {request.VehicleId} han sido eliminadas para actualización.");
 
-            List<Image> savedFile = await SaveFile(request.Files);
-            List<Image> images = savedFile.AsEnumerable().Select(f => new Image
+            var supportedTypes = new[] { "png", "jpg"};
+            List<Image> savedFiles = await SaveFile(request.Files);
+            foreach (var file in savedFiles) {
+                if (!supportedTypes.Contains(file.TypeFile))
+                    throw new BadRequestException("Tipo de archivo no valido. Solo se admite (png,jpg,png)");
+            }
+            
+            var route = _mediator.Send(new GetConfigurationByKeyQuery("RouteImageVehicle")).Result.Value;
+            List<Image> images = savedFiles.AsEnumerable().Select(f => new Image
             {
                 Name = f.Name,
                 Route = route + "/" + f.Name,
@@ -61,7 +66,7 @@ namespace Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages
 
             ImageVehicleVM imagesVehicles = new ImageVehicleVM()
             {
-                AmoundUploaded = savedFile.Count,
+                AmoundUploaded = savedFiles.Count,
                 StatusUpload = true,
                 Images = images
             };
