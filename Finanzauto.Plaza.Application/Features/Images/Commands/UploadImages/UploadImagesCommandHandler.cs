@@ -13,7 +13,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using System.Collections.Generic;
 using System.IO;
-using Image = Finanzauto.Plaza.Domain.Image;
+using System.IO.Pipes;
 
 namespace Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages
 {
@@ -34,7 +34,10 @@ namespace Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages
         {
             if (request.Files.Count == 0)
                 throw new NotFoundException("No se encontraron imagenes para cargar");
-            
+
+            var vehicleExists = await _unitOfWork.Repository<Vehicle>().GetByIdAsync(request.VehicleId);
+            if (vehicleExists == null)
+                throw new NotFoundException("No se encontró el vehiculo con ese id");
 
             var spec = new ImagesByVehicleIdSpecification(request.VehicleId);
             var imgsToRemove = await _unitOfWork.Repository<Image>().GetAllWithSpec(spec);
@@ -43,12 +46,7 @@ namespace Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages
 
             _logger.LogInformation($"Las ({imgsToRemove.Count}) imagenes del vehiculo {request.VehicleId} han sido eliminadas para actualización.");
 
-            var supportedTypes = new[] { "png", "jpg"};
             List<Image> savedFiles = await SaveFile(request.Files);
-            foreach (var file in savedFiles) {
-                if (!supportedTypes.Contains(file.TypeFile))
-                    throw new BadRequestException("Tipo de archivo no valido. Solo se admite (png,jpg,png)");
-            }
             
             var route = _mediator.Send(new GetConfigurationByKeyQuery("RouteImageVehicle")).Result.Value;
             List<Image> images = savedFiles.AsEnumerable().Select(f => new Image
@@ -59,8 +57,8 @@ namespace Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages
                 VehicleId = request.VehicleId,
                 Order = f.Order
             }).ToList();
-
-            var _newImage = await _unitOfWork.Repository<Image>().AddRangeAsync(images.ToArray());
+                
+            await _unitOfWork.Repository<Image>().AddRangeAsync(images.ToArray());
 
             _logger.LogInformation($"Se actualizan ({images.Count}) imagenes del vehiculo {request.VehicleId}.");
 
@@ -88,10 +86,15 @@ namespace Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages
                     if (file.Length > 0)
                     {
                         var fileName = GetFileName(file);
-                        using (var fileStream = new FileStream(Path.Combine(path, fileName.Item1), FileMode.Create))
+
+                        var validationFile = validateUpload(file);
+                        if (validationFile.Item1)
                         {
-                            await file.CopyToAsync(fileStream);
+                            var fileToSave = Path.GetFullPath(path + $"\\{fileName.Item1}");
+                            await file.CopyToAsync(new FileStream(fileToSave, FileMode.Create));
                         }
+                        else
+                            throw new BadRequestException("Error: " + validationFile.Item2);
 
                         Image image = new Image()
                         {
@@ -112,11 +115,11 @@ namespace Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages
             }
             catch (Exception ex)
             {
-                throw new Exception("File Copy Failed", ex);
+                throw new BadRequestException("File Copy Failed - " + ex.Message);
             }
         }
         
-        public Tuple<string,string> GetFileName(IFormFile file)
+        private Tuple<string,string> GetFileName(IFormFile file)
         {
             int splitCount = file.FileName.Split(".").Count();
             string fileExtension = file.FileName.Split('.')[splitCount - 1];
@@ -124,7 +127,7 @@ namespace Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages
             return new Tuple<string, string>(fileName, fileExtension);
         }
         
-        public void DeleteFiles(Image[] images)
+        private void DeleteFiles(Image[] images)
         {
             try
             {
@@ -143,10 +146,24 @@ namespace Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages
                     }
                 }
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                _logger.LogInformation($"Las imagenes del vehiculo con Id {images[0].VehicleId}, no pudieron ser eliminadas del directorio. Error: " + e.Message);
+                _logger.LogInformation($"Las imagenes del vehiculo con Id {images[0].VehicleId}, no pudieron ser eliminadas del directorio. Error: " + ex.Message);
             }
+        }
+
+        private Tuple<bool, string> validateUpload(IFormFile file)
+        {
+            string[] supportedTypes = _mediator.Send(new GetConfigurationByKeyQuery("ExtensionsImageVehicle")).Result.Value.Split(",");
+            var fileName = GetFileName(file);
+            if (!supportedTypes.Contains(fileName.Item2))
+                return new Tuple<bool, string>(false, "Tipo de archivo no valido. Solo se admite " + supportedTypes.ToString());
+
+            var maxLength = Int32.Parse( _mediator.Send(new GetConfigurationByKeyQuery("SizeImageVehicle")).Result.Value);
+            if (file.Length > maxLength)
+                return new Tuple<bool, string>(false, "El archivo supera el tamaño permitido.");
+
+            return new Tuple<bool, string>(true, "OK");
         }
     }
 }

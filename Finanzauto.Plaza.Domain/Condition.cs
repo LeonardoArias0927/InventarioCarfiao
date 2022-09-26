@@ -12,6 +12,9 @@ namespace Finanzauto.Plaza.Domain
     {
 
         [StringLength(100)]
-        public string Name { get; set; }    
+        public string Name { get; set; }
+       
+        [StringLength(1)]
+        public string Code { get; set; }    
     }
 }

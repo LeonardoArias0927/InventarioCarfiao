@@ -15,10 +15,12 @@ namespace Finanzauto.Plaza.Domain
         
         [StringLength(6)] // placa
         public string LicencePlate { get; set; }
+        [StringLength(150)]
         public string ModelId { get; set; }         // año 
         [StringLength(15)]
         public string Model { get; set; }         // año 
         public int ServiceId { get; set; }       // publico , particular
+        [StringLength(150)]
         public string BrandId { get; set; }         // Marca 
         [StringLength(150)]
         public string Brand { get; set; }         // Marca 
@@ -26,6 +28,7 @@ namespace Finanzauto.Plaza.Domain
         [StringLength(50)]
         public string ChassisNumber { get; set; }
         public int OriginId { get; set; }        //Finanzauto, Fasecolda
+        [StringLength(150)]
         public string ClassId { get; set; }
         [StringLength(250)]
         public string Class { get; set; }
@@ -33,15 +36,9 @@ namespace Finanzauto.Plaza.Domain
         [StringLength(50)]
         public string Engine { get; set; }      // Motor
         public DateTime DateEntry { get; set; } // Fecha Ingreso
-        public int LineId1 { get; set; }        //Referencia 1
+        public int? LineId { get; set; }        //Referencia 1
         [StringLength(100)]
-        public string Line1 { get; set; }       //Referencia 1 - nombre
-        public int LineId2 { get; set; }        //Referencia 2
-        [StringLength(100)]
-        public string Line2 { get; set; }       //Referencia 2 - nombre
-        public int LineId3 { get; set; }        //Referencia 3
-        [StringLength(150)]
-        public string Line3 { get; set; }       //Referencia 3 - nombre
+        public string? Line { get; set; }       //Referencia 1 - nombre
 
         [StringLength(150)]
         public string MainColor { get; set; }   // Color Principal
@@ -52,7 +49,7 @@ namespace Finanzauto.Plaza.Domain
         public Decimal? GrossValue { get; set; } // valor bruto / Valor Vehiculo 
         public Decimal RealValue { get; set; }   // valor real / Valor Venta
         public Decimal? InitialFee { get; set; } // Cuota inicial
-        public Decimal? Discount { get; set; }   // % descuento
+        public Decimal? Discount { get; set; } = 0; // % descuento
         public int StatusVehicleId { get; set; } // Por Publicar, libre, comprado, transaccion*
 
         [StringLength(500)]
@@ -66,8 +63,6 @@ namespace Finanzauto.Plaza.Domain
         public string? Description { get; set; }
         public int TypeTransmissionId { get; set; } // Automatica/Manual*
 
-
-
         public virtual StatusVehicle StatusVehicle { get; set; }
         public virtual TypeTransmission TypeTransmission { get; set; }
         public virtual Condition Condition { get; set; }
@@ -76,7 +71,6 @@ namespace Finanzauto.Plaza.Domain
         public virtual TypeBodywork TypeBodywork { get; set; }
         public virtual Service Service { get; set; }
         public virtual Origin Origin { get; set; }
-        public virtual ICollection<VehicleFeature>? VehicleFeatures { get; set; }
 
 
     }

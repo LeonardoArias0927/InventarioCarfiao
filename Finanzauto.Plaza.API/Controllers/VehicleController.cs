@@ -1,11 +1,15 @@
 ﻿using Finanzauto.Plaza.Application.Exceptions;
+using Finanzauto.Plaza.Application.Features.Brands.Queries.GetAllBrandsQuery;
+using Finanzauto.Plaza.Application.Features.Classes.Queries.GetAllClassesQuery;
 using Finanzauto.Plaza.Application.Features.Conditions.Queries.GetAllConditionsQuery;
 using Finanzauto.Plaza.Application.Features.Configurations.Queries.GetConfigurationByKey;
 using Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages;
+using Finanzauto.Plaza.Application.Features.Models.Queries.GetAllModelsQuery;
 using Finanzauto.Plaza.Application.Features.Origins.Queries.GetAllOriginsQuery;
 using Finanzauto.Plaza.Application.Features.Shared.Queries;
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
 using Finanzauto.Plaza.Application.Features.StatusVehicles.GetAllStatusVehiclesQuery;
+using Finanzauto.Plaza.Application.Features.Terms.Queries.GetAllTermsQuery;
 using Finanzauto.Plaza.Application.Features.TypeBodyworks.Queries.GetAllTypeBodyworksQuery;
 using Finanzauto.Plaza.Application.Features.TypeFuels.Queries.GetAllTypeFuelsQuery;
 using Finanzauto.Plaza.Application.Features.TypeTransmissions.Queries.GetAllTypeTransmissionsQuery;
@@ -149,6 +153,46 @@ namespace Finanzauto.Plaza.API.Controllers
 
             var Origins = await _mediator.Send(new GetAllTypeFuelsQuery());
             return Ok(Origins);
+        }
+
+        [HttpGet("GetAllTerms")]
+        public async Task<ActionResult<TermVM>> GetAllTerms([FromHeader] string apiKey)
+        {
+            if (_apiKey != apiKey)
+                throw new BadRequestException("apikey no valida.");
+
+            var Terms = await _mediator.Send(new GetAllTermsQuery());
+            return Ok(Terms);
+        }
+
+        [HttpGet("GetAllModels")]
+        public async Task<ActionResult<List<ModelVM>>> GetAllModels([FromHeader] string apiKey)
+        {
+            if (_apiKey != apiKey)
+                throw new BadRequestException("apikey no valida.");
+
+            var Models = await _mediator.Send(new GetAllModelsQuery());
+            return Ok(Models);
+        }
+
+        [HttpGet("GetAllBrands")]
+        public async Task<ActionResult<List<BrandVM>>> GetAllBrands([FromHeader] string apiKey)
+        {
+            if (_apiKey != apiKey)
+                throw new BadRequestException("apikey no valida.");
+
+            var Brands = await _mediator.Send(new GetAllBrandsQuery());
+            return Ok(Brands);
+        }
+
+        [HttpGet("GetAllClasses")]
+        public async Task<ActionResult<List<ModelVM>>> GetAllClasses([FromHeader] string apiKey)
+        {
+            if (_apiKey != apiKey)
+                throw new BadRequestException("apikey no valida.");
+
+            var Classes = await _mediator.Send(new GetAllClassesQuery());
+            return Ok(Classes);
         }
 
 

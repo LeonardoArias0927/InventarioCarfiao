@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Finanzauto.Plaza.Application.Contracts.Persistence;
+using Finanzauto.Plaza.Application.Features.Configurations.Queries.GetConfigurationByKey;
 using Finanzauto.Plaza.Domain;
 using MediatR;
 using Microsoft.Extensions.Logging;
@@ -11,17 +12,31 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
         private readonly ILogger<CreateVehicleCommandHandler> _logger;
-
-        public CreateVehicleCommandHandler(IUnitOfWork unitOfWork, IMapper mapper, ILogger<CreateVehicleCommandHandler> logger)
+        private readonly IMediator _mediator;
+        public CreateVehicleCommandHandler(IUnitOfWork unitOfWork, IMapper mapper, ILogger<CreateVehicleCommandHandler> logger, IMediator mediator)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
             _logger = logger;
+            _mediator = mediator;
         }
 
         public async Task<Guid> Handle(CreateVehicleCommand request, CancellationToken cancellationToken)
         {
+            var porcentaje = Decimal.Parse(_mediator.Send(new GetConfigurationByKeyQuery("PorcentajeCuotaInicial")).Result.Value);
+            List<Feature> features = (List<Feature>)await _unitOfWork.Repository<Feature>().GetAllAsync();
+            decimal valores = 0;
+            foreach (var item in features)
+            {
+                valores +=  item.IsPorcentage? 
+                         (request.GrossValue * item.Value) / 100
+                        : item.Value;
+            }
+
             var vehicleEntity = _mapper.Map<Vehicle>(request);
+            vehicleEntity.InitialFee = (request.GrossValue * porcentaje) / 100;
+            vehicleEntity.RealValue = (decimal)(vehicleEntity.GrossValue - vehicleEntity.InitialFee) + valores;
+
             var newVehicle = await _unitOfWork.Repository<Vehicle>().AddAsync(vehicleEntity);
 
             _logger.LogInformation($"El vehiculo con placa {newVehicle.LicencePlate} ha sido creado exitosamente.");

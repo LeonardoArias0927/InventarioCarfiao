@@ -22,9 +22,7 @@ namespace Finanzauto.Plaza.Application.Mappings
                 .ForMember(dest => dest.LicencePlate, opt => opt.MapFrom(src => src.LicencePlate))
                 .ForMember(dest => dest.BrandId, opt => opt.MapFrom(src => src.BrandId))
                 .ForMember(dest => dest.ClassId, opt => opt.MapFrom(src => src.ClassId))
-                .ForMember(dest => dest.LineId1, opt => opt.MapFrom(src => src.LineId1))
-                .ForMember(dest => dest.LineId2, opt => opt.MapFrom(src => src.LineId2))
-                .ForMember(dest => dest.LineId3, opt => opt.MapFrom(src => src.LineId3))
+                .ForMember(dest => dest.LineId, opt => opt.MapFrom(src => src.LineId))
                 .ForMember(dest => dest.ModelId, opt => opt.MapFrom(src => src.ModelId))
                 .ForMember(dest => dest.ConditionId, opt => opt.MapFrom(src => src.ConditionId))
                 .ForMember(dest => dest.MainColor, opt => opt.MapFrom(src => src.MainColor))
@@ -51,6 +49,7 @@ namespace Finanzauto.Plaza.Application.Mappings
             CreateMap<StatusVehicle, StatusVehicleVM>();
             CreateMap<Image, ImageVM>();
             CreateMap<Configuration,ConfigurationVM>();
+            CreateMap<Term, TermVM>();
             #endregion
 
             #region Commands

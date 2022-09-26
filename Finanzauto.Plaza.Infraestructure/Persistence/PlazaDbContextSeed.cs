@@ -91,6 +91,22 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                 await context.SaveChangesAsync();
                 logger.LogInformation("Insertando datos predeterminados - Configurations");
             }
+
+            if (!context.Terms!.Any())
+            {
+                var logger = loggerFactory.CreateLogger<PlazaDbContext>();
+                context.Terms!.AddRange(GetDefaultTerms());
+                await context.SaveChangesAsync();
+                logger.LogInformation("Insertando datos predeterminados - Terms");
+            }
+
+            if (!context.Features!.Any())
+            {
+                var logger = loggerFactory.CreateLogger<PlazaDbContext>();
+                context.Features!.AddRange(GetDefaultFeatures());
+                await context.SaveChangesAsync();
+                logger.LogInformation("Insertando datos predeterminados - Features");
+            }
         }
         public static IEnumerable<StatusVehicle> GetDefaultStatusVehicles()
         {
@@ -135,10 +151,12 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                 new Condition
                 {
                     Name = "Nuevo",
+                    Code = "N"
                 },
                 new Condition
                 {
                     Name = "Usado",
+                    Code = "U"
                 }
             };
         }
@@ -304,8 +322,81 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                     Key = "ClaveServiciosQD",
                     Description = "",
                     Value = "ZmluYW56YXV0bzIwMjAq"
+                },
+                new Configuration
+                {
+                    Key = "SizeImageVehicle",
+                    Description = "Limitar el tamaño de la imagen (escribir solo en números)",
+                    Value = "20000"
+                },
+                new Configuration
+                {
+                    Key = "ExtensionsImageVehicle",
+                    Description = "extenciones de imagenes permitidas para las imagenes del vehiculo (guardar sin espacios y separados por comas)",
+                    Value = "png,jpg"
+                },
+                new Configuration
+                {
+                    Key = "PorcentajeCuotaInicial",
+                    Description = "porcentaje para el calculo de lacuota inicial, colocar el valor real y no como porcentaje, por ejemplo 50% -> 0.50",
+                    Value = "1"
                 }
 
+
+            };
+        }
+        public static IEnumerable<Term> GetDefaultTerms()
+        {
+            return new List<Term>
+            {
+                new Term
+                {
+                    NumMonths = 6
+                },
+                new Term
+                {
+                    NumMonths = 12
+                },
+                new Term
+                {
+                    NumMonths = 24
+                },
+                new Term
+                {
+                    NumMonths = 36
+                },
+                new Term
+                {
+                    NumMonths = 60
+                },
+                new Term
+                {
+                    NumMonths = 72
+                }
+            };
+        }
+        public static IEnumerable<Feature> GetDefaultFeatures()
+        {
+            return new List<Feature>
+            {
+                new Feature
+                {
+                    Name = "LavadasIlimitadas",
+                    Value = 0,
+                    IsPorcentage = false,
+                },
+                new Feature
+                {
+                    Name = "Seguros",
+                    Value = 0,//0.03M,
+                    IsPorcentage = false,
+                },
+                new Feature
+                {
+                    Name = "GPS",
+                    Value = 0,
+                    IsPorcentage = false,
+                }
             };
         }
     }

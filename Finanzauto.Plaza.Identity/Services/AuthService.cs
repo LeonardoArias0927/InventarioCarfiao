@@ -357,7 +357,14 @@ namespace Finanzauto.Plaza.Identity.Services
             var changePass = await _userManager.ResetPasswordAsync(user, request.ResetToken, request.NewPassword);
 
             if (!changePass.Succeeded)
-                throw new BadRequestException("No se ha podido restablecer la contraseña");
+            {
+                string errors = "";
+                foreach (var item in changePass.Errors)
+                {
+                    errors += " " + item.Description;
+                }
+                throw new BadRequestException("Error: " + errors);
+            }
 
             passwordRecovery.IsUsed = true;
             passwordRecovery.LastModifiedDate = DateTime.Now;

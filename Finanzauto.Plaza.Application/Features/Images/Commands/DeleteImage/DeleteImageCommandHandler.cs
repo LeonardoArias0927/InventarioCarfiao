@@ -51,9 +51,9 @@ namespace Finanzauto.Plaza.Application.Features.Images.Commands.DeleteImage
                     _logger.LogInformation($"La imagen con el Id {Id}, ha sido eliminada del directorio exitosamente.");
                 }
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                _logger.LogInformation($"La imagen con el Id {Id}, no pudo ser eliminada del directorio. Error: " + e.Message);
+                _logger.LogInformation($"La imagen con el Id {Id}, no pudo ser eliminada del directorio. Error: " + ex.Message);
             }
         }
     }

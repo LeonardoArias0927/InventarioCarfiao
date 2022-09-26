@@ -10,6 +10,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using Finanzauto.Plaza.Identity.Configurations;
 
 namespace Finanzauto.Plaza.Identity
 {
@@ -25,7 +26,8 @@ namespace Finanzauto.Plaza.Identity
 
             services.AddIdentity<ApplicationUser, IdentityRole>()
                 .AddEntityFrameworkStores<PlazaIdentityContext>()
-                .AddDefaultTokenProviders();
+                .AddDefaultTokenProviders()
+                .AddErrorDescriber<IdentityErrorConfiguration>();
 
             services.AddTransient<IAuthService, AuthService>();
 

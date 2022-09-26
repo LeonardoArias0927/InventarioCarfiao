@@ -25,12 +25,8 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
         [StringLength(50)]
         public string Engine { get; set; }      // Motor
         public DateTime DateEntry { get; set; } // Fecha Ingreso
-        public int LineId1 { get; set; }        //Referencia 1
-        public string Line1 { get; set; }       //Referencia 1 - nombre
-        public int? LineId2 { get; set; }        //Referencia 2
-        public string? Line2 { get; set; }       //Referencia 2 - nombre
-        public int? LineId3 { get; set; }        //Referencia 3
-        public string? Line3 { get; set; }       //Referencia 3 - nombre
+        public int LineId { get; set; }        //Referencia 1
+        public string Line { get; set; }       //Referencia 1 - nombre
 
         [StringLength(150)]
         public string MainColor { get; set; }   // Color Principal
@@ -38,10 +34,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
         [StringLength(150)]
         public string SecondaryColor { get; set; }
         public int ConditionId { get; set; }     // Usado / Nuevo
-        public Decimal? GrossValue { get; set; } // valor bruto / Valor Vehiculo 
-        public Decimal RealValue { get; set; }   // valor real / Valor Venta
-        public Decimal? InitialFee { get; set; } // Cuota inicial
-        public Decimal? Discount { get; set; }   // % descuento
+        public Decimal GrossValue { get; set; } // valor bruto / Valor Vehiculo 
         public int StatusVehicleId { get; set; } // Por Publicar, libre, comprado, transaccion*
 
         [StringLength(500)]

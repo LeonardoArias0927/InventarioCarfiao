@@ -10,8 +10,6 @@ namespace Finanzauto.Plaza.Domain
 {
     public class Term : BaseDomainModel
     {
-        [StringLength(50)]
-        public string Name { get; set; }
-        public int? NumDays { get; set; } 
+        public int NumMonths { get; set; } 
     }
 }

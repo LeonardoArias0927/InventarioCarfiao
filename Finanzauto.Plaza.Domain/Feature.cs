@@ -10,12 +10,11 @@ namespace Finanzauto.Plaza.Domain
 {
     public class Feature : BaseDomainModel
     {
-        public int TypeFeatureId { get; set; }
 
-        [StringLength(350)]
-        public string Description { get; set; }
-        public virtual TypeFeature TypeFeature { get; set; }
-        public virtual ICollection<VehicleFeature>? VehicleFeatures { get; set; }
+        [StringLength(250)]
+        public string Name { get; set; }
+        public decimal Value { get; set; }
+        public bool IsPorcentage { get; set; }
 
     }
 }

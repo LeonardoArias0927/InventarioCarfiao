@@ -13,7 +13,9 @@ namespace Finanzauto.Plaza.Application.Models.Identity
 
         [Required]
         [DataType(DataType.Password)]
-        [StringLength(100, ErrorMessage = "El número de caracteres de {0} debe ser al menos {2}.", MinimumLength = 8)]
+        [StringLength(250, ErrorMessage = "El número de caracteres de {0} debe ser al menos {2}.", MinimumLength = 8)]
+        //[RegularExpression("^((?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])|(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[^a-zA-Z0-9])|(?=.*?[A-Z])(?=.*?[0-9])(?=.*?[^a-zA-Z0-9])|(?=.*?[a-z])(?=.*?[0-9])(?=.*?[^a-zA-Z0-9])).{8,}$", 
+        //    ErrorMessage = "La contraseña deben tener al menos 3 de 4 de los siguientes: mayúsculas (A-Z), minúsculas (a-z), números (0-9) y caracteres especiales (por ejemplo, !@#$%^&*)")]
         [Display(Name = "Contraseña")]
         public string NewPassword { get; set; }
     }

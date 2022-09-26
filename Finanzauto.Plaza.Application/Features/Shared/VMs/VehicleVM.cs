@@ -31,12 +31,9 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
         [StringLength(50)]
         public string Engine { get; set; }      // Motor
         public DateTime DateEntry { get; set; } // Fecha Ingreso
-        public int LineId1 { get; set; }        //Referencia 1
-        public string Line1 { get; set; }       //Referencia 1 - nombre
-        public int? LineId2 { get; set; }        //Referencia 2
-        public string Line2 { get; set; }       //Referencia 2 - nombre
-        public int? LineId3 { get; set; }        //Referencia 3
-        public string Line3 { get; set; }       //Referencia 3 - nombre
+        public int LineId { get; set; }        //Referencia 1
+        public string Line { get; set; }       //Referencia 1 - nombre
+        public int TermId { get; set; }        //Referencia 3
 
         [StringLength(150)]
         public string MainColor { get; set; }   // Color Principal

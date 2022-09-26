@@ -18,9 +18,7 @@ namespace Finanzauto.Plaza.Application.Specifications.Vehicles
         public int? OriginId { get; set; }        //Finanzauto, Fasecolda
         public string ClassId { get; set; }
         public DateTime? DateEntry { get; set; } // Fecha Ingreso
-        public int? LineId1 { get; set; }        //Referencia 1
-        public int? LineId2 { get; set; }        //Referencia 2
-        public int? LineId3 { get; set; }        //Referencia 3
+        public int? LineId { get; set; }        //Referencia 1
         public int? ConditionId { get; set; }    // Usado / Nuevo
         public int? StatusVehicleId { get; set; }// Por Publicar, libre, comprado, transaccion*
         public int? TypeFuelId { get; set; }     // Tipo Combustible
