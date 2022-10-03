@@ -16,7 +16,6 @@ using Finanzauto.Plaza.Application.Features.TypeTransmissions.Queries.GetAllType
 using Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle;
 using Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle;
 using Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicleStatus;
-using Finanzauto.Plaza.Application.Features.Vehicles.Queries.GetAllVehiclesQuery;
 using Finanzauto.Plaza.Application.Features.Vehicles.Queries.GetVehicleById;
 using Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehiclesByFilters;
 using Finanzauto.Plaza.Domain;
@@ -40,16 +39,6 @@ namespace Finanzauto.Plaza.API.Controllers
         {
             _mediator = mediator;
             _apiKey = _mediator.Send(new GetConfigurationByKeyQuery("ApiKey")).Result.Value;
-        }
-
-#if !DEBUG
-        [Authorize(Roles = "Administrator,Operator")]
-#endif
-        [HttpGet]
-        public async Task<ActionResult<VehicleVM>> Get()
-        {
-            var vehicles = await _mediator.Send(new GetAllVehiclesQuery());
-            return Ok(vehicles);
         }
 
         [HttpGet("{id}")]
@@ -79,7 +68,7 @@ namespace Finanzauto.Plaza.API.Controllers
 #if !DEBUG
         [Authorize(Roles = "Administrator,Operator")]
 #endif
-        [HttpPut("UpdateVehicle")]
+        [HttpPost("UpdateVehicle")]
         public async Task<ActionResult<Guid>> UpdateVehicle([FromBody] UpdateVehicleCommand command)
         {
             return await _mediator.Send(command);
@@ -88,7 +77,7 @@ namespace Finanzauto.Plaza.API.Controllers
 #if !DEBUG
         [Authorize(Roles = "Administrator,Operator")]
 #endif
-        [HttpPut("UpdateVehicleStatus")]
+        [HttpPost("UpdateVehicleStatus")]
         public async Task<ActionResult<Guid>> UpdateVehicleStatus([FromBody] UpdateVehicleStatusCommand command)
         {
             return await _mediator.Send(command);

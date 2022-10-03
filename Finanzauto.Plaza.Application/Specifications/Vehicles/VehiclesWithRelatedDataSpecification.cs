@@ -7,8 +7,17 @@ namespace Finanzauto.Plaza.Application.Specifications.Vehicles
         public VehiclesWithRelatedDataSpecification(VehiclesWithRelatedDataSpecificationParams specificationParams) : base
             (
             so =>
+                (
+                    (string.IsNullOrEmpty(specificationParams.Search) || so.LicencePlate.Contains(specificationParams.Search)) ||
+                    (string.IsNullOrEmpty(specificationParams.Search) || so.Class.Contains(specificationParams.Search)) ||
+                    (string.IsNullOrEmpty(specificationParams.Search) || so.Model.Contains(specificationParams.Search)) ||
+                    (string.IsNullOrEmpty(specificationParams.Search) || so.Origin.Name.Contains(specificationParams.Search)) ||
+                    (string.IsNullOrEmpty(specificationParams.Search) || so.MainColor.Contains(specificationParams.Search)) ||
+                    (string.IsNullOrEmpty(specificationParams.Search) || so.SecondaryColor.Contains(specificationParams.Search)) || 
+                    (string.IsNullOrEmpty(specificationParams.Search) || so.Brand.Contains(specificationParams.Search)) 
+                ) &&
                 (!specificationParams.VehicleId.HasValue || so.VehicleId == specificationParams.VehicleId) &&
-                (!specificationParams.CodeFasecolda.HasValue || so.CodeFasecolda == specificationParams.CodeFasecolda) &&
+                (string.IsNullOrEmpty(specificationParams.CodeFasecolda) || so.CodeFasecolda == specificationParams.CodeFasecolda) &&
                 (string.IsNullOrEmpty(specificationParams.LicencePlate) || so.LicencePlate == specificationParams.LicencePlate) &&
                 (string.IsNullOrEmpty(specificationParams.BrandId) || so.BrandId == specificationParams.BrandId) &&
                 (string.IsNullOrEmpty(specificationParams.ClassId) || so.ClassId == specificationParams.ClassId) &&
@@ -20,7 +29,9 @@ namespace Finanzauto.Plaza.Application.Specifications.Vehicles
                 (!specificationParams.OfficeId.HasValue || so.OfficeId == specificationParams.OfficeId) &&
                 (!specificationParams.TypeTransmissionId.HasValue || so.TypeTransmissionId == specificationParams.TypeTransmissionId) &&
                 (!specificationParams.StatusVehicleId.HasValue || so.StatusVehicleId == specificationParams.StatusVehicleId) &&
-                (!specificationParams.TypeBodyworkId.HasValue || so.TypeBodyworkId == specificationParams.TypeBodyworkId)
+                (!specificationParams.TypeBodyworkId.HasValue || so.TypeBodyworkId == specificationParams.TypeBodyworkId) &&
+                (!specificationParams.PriceMin.HasValue || so.RealValue >= specificationParams.PriceMin) &&
+                (!specificationParams.PriceMax.HasValue || so.RealValue <= specificationParams.PriceMax)
             )
         {
             AddInclude(so => so.Condition);

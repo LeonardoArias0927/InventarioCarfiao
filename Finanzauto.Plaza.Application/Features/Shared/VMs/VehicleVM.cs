@@ -10,7 +10,7 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
     public class VehicleVM
     {
         public Guid VehicleId { get; set; }
-        public int CodeFasecolda { get; set; }
+        public string CodeFasecolda { get; set; }
 
         [StringLength(6)] // placa
         public string LicencePlate { get; set; }
@@ -33,7 +33,6 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
         public DateTime DateEntry { get; set; } // Fecha Ingreso
         public int LineId { get; set; }        //Referencia 1
         public string Line { get; set; }       //Referencia 1 - nombre
-        public int TermId { get; set; }        //Referencia 3
 
         [StringLength(150)]
         public string MainColor { get; set; }   // Color Principal

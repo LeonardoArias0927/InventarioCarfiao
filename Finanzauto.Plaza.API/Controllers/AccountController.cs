@@ -1,5 +1,6 @@
 ﻿using Finanzauto.Plaza.Application.Contracts.Identity;
 using Finanzauto.Plaza.Application.Contracts.Persistence;
+using Finanzauto.Plaza.Application.Exceptions;
 using Finanzauto.Plaza.Application.Features.Configurations.Queries.GetConfigurationByKey;
 using Finanzauto.Plaza.Application.Models.Identity;
 using Finanzauto.Plaza.Identity.Models;
@@ -15,9 +16,14 @@ namespace Finanzauto.Plaza.API.Controllers
     public class AccountController : ControllerBase
     {
         private readonly IAuthService _authService;
-        public AccountController(IAuthService authService)
+        private readonly IMediator _mediator;
+
+        private readonly string _apiKey;
+        public AccountController(IAuthService authService, IMediator mediator)
         {
             _authService = authService;
+            _mediator = mediator;
+            _apiKey = _mediator.Send(new GetConfigurationByKeyQuery("ApiKey")).Result.Value;
         }
 
         [HttpPost("Login")]
@@ -39,11 +45,10 @@ namespace Finanzauto.Plaza.API.Controllers
         }
 
         [HttpGet("GetRoles")]
-        #if !DEBUG
-            [Authorize(Roles = "Administrator")]
-        #endif
-        public async Task<ActionResult<AuthResponse>> GetRoles()
+        public async Task<ActionResult<AuthResponse>> GetRoles([FromHeader] string apiKey)
         {
+            if (_apiKey != apiKey)
+                throw new BadRequestException("apikey no valida.");
             return Ok(await _authService.GetRoles());
         }
 

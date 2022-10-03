@@ -10,7 +10,7 @@ namespace Finanzauto.Plaza.Application.Specifications.Vehicles
     public class VehiclesWithRelatedDataSpecificationParams : SpecificationParams
     {
         public Guid? VehicleId { get; set; }
-        public int? CodeFasecolda { get; set; }
+        public string? CodeFasecolda { get; set; }
         public string? LicencePlate { get; set; }
         public string ModelId { get; set; }         // año 
         public int? ServiceId { get; set; }       // publico , particular
@@ -25,6 +25,8 @@ namespace Finanzauto.Plaza.Application.Specifications.Vehicles
         public int? OfficeId { get; set; }       // Sede
         public int? TypeBodyworkId { get; set; } // tipo carroceria
         public int? TypeTransmissionId { get; set; } // Automatica/Manual*
+        public decimal? PriceMin { get; set; } // Precio minimo
+        public decimal? PriceMax { get; set; } // Precio Maximo 
         public bool PagingEnable { get; set; } = true;
     }
 }

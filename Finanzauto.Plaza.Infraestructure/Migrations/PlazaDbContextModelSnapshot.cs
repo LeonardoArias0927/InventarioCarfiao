@@ -126,36 +126,6 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                     b.ToTable("Configurations", "P");
                 });
 
-            modelBuilder.Entity("Finanzauto.Plaza.Domain.DeliveryOpt", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("LastModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("LastModifiedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("DeliveryOpts", "P");
-                });
-
             modelBuilder.Entity("Finanzauto.Plaza.Domain.Feature", b =>
                 {
                     b.Property<int>("Id")
@@ -331,36 +301,6 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Services", "P");
-                });
-
-            modelBuilder.Entity("Finanzauto.Plaza.Domain.StatusOrder", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("LastModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("LastModifiedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("StatusOrders", "P");
                 });
 
             modelBuilder.Entity("Finanzauto.Plaza.Domain.StatusVehicle", b =>
@@ -542,8 +482,9 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
-                    b.Property<int>("CodeFasecolda")
-                        .HasColumnType("int");
+                    b.Property<string>("CodeFasecolda")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("ConditionId")
                         .HasColumnType("int");

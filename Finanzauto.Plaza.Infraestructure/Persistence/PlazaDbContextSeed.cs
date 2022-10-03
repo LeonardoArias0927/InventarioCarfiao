@@ -338,7 +338,7 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                 new Configuration
                 {
                     Key = "PorcentajeCuotaInicial",
-                    Description = "porcentaje para el calculo de lacuota inicial, colocar el valor real y no como porcentaje, por ejemplo 50% -> 0.50",
+                    Description = "porcentaje para el calculo de lacuota inicial, colocar el valor real y no como porcentaje, por ejemplo 50% -> 0,50",
                     Value = "1"
                 }
 

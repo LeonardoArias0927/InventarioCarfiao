@@ -27,10 +27,10 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehic
             var spec = new VehiclesWithRelatedDataSpecification(vehicleParameters);
             var vehicle = await _unitOfWork.Repository<Vehicle>().GetAllWithSpec(spec);
 
-            var specCount = new VehiclesWithRelatedDataForCountingSpecification(vehicleParameters);
-            var totalVehicles = await _unitOfWork.Repository<Vehicle>().CountAsync(specCount);
+            //var specCount = new VehiclesWithRelatedDataForCountingSpecification(vehicleParameters);
+            //var totalVehicles = await _unitOfWork.Repository<Vehicle>().CountAsync(specCount);
 
-            var rounded = Math.Ceiling(Convert.ToDecimal(totalVehicles) / Convert.ToDecimal(request.PageSize));
+            var rounded = Math.Ceiling(Convert.ToDecimal(vehicle.Count) / Convert.ToDecimal(request.PageSize));
             var totalPages = Convert.ToInt32(rounded);
 
             var orders = _mapper.Map<IReadOnlyList<VehicleVM>>(vehicle);
@@ -55,7 +55,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehic
             var pagination = new PaginationVM<VehicleVM>
             {
                 Data = orders,
-                Count = totalVehicles,
+                Count = orders.Count,
                 PageCount = totalPages,
                 PageIndex = request.PageIndex,
                 PageSize = request.PageSize

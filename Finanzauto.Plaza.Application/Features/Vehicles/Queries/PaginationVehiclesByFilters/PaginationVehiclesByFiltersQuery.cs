@@ -21,14 +21,14 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehic
         public int? OriginId { get; set; }        //Finanzauto, Fasecolda
         public int? ClassId { get; set; }
         public DateTime? DateEntry { get; set; } // Fecha Ingreso
-        public int? LineId1 { get; set; }        //Referencia 1
-        public int? LineId2 { get; set; }        //Referencia 2
-        public int? LineId3 { get; set; }        //Referencia 3
+        public int? LineId { get; set; }        //Referencia 1
         public int? ConditionId { get; set; }    // Usado / Nuevo
         public int? StatusVehicleId { get; set; }// Por Publicar, libre, comprado, transaccion*
         public int? TypeFuelId { get; set; }     // Tipo Combustible
         public int? OfficeId { get; set; }       // Sede
         public int? TypeBodyworkId { get; set; } // tipo carroceria
         public int? TypeTransmissionId { get; set; } // Automatica/Manual*
+        public decimal? PriceMin { get; set; } // Precio minimo
+        public decimal? PriceMax { get; set; } // Precio Maximo 
     }
 }

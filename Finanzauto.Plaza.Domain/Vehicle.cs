@@ -11,7 +11,7 @@ namespace Finanzauto.Plaza.Domain
     public class Vehicle : BaseDomainModel
     {
         public Guid VehicleId { get; set; }
-        public int CodeFasecolda { get; set; }
+        public string CodeFasecolda { get; set; }
         
         [StringLength(6)] // placa
         public string LicencePlate { get; set; }

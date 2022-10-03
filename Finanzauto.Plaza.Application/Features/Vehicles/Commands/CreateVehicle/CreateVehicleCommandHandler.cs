@@ -1,9 +1,12 @@
 ﻿using AutoMapper;
 using Finanzauto.Plaza.Application.Contracts.Persistence;
+using Finanzauto.Plaza.Application.Exceptions;
 using Finanzauto.Plaza.Application.Features.Configurations.Queries.GetConfigurationByKey;
+using Finanzauto.Plaza.Application.Specifications.Vehicles;
 using Finanzauto.Plaza.Domain;
 using MediatR;
 using Microsoft.Extensions.Logging;
+using System.Security.Cryptography.X509Certificates;
 
 namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
 {
@@ -23,15 +26,18 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
 
         public async Task<Guid> Handle(CreateVehicleCommand request, CancellationToken cancellationToken)
         {
-            var porcentaje = Decimal.Parse(_mediator.Send(new GetConfigurationByKeyQuery("PorcentajeCuotaInicial")).Result.Value);
+            var spec = new VehiclesWithRelatedDataSpecification(new VehiclesWithRelatedDataSpecificationParams() { LicencePlate = request.LicencePlate });
+            var vehicleExist = await _unitOfWork.Repository<Vehicle>().GetAllWithSpec(spec);
+
+            if (vehicleExist.Any() && !string.IsNullOrEmpty(vehicleExist.FirstOrDefault(x => x.StatusVehicleId != 4).ModelId))
+                throw new BadRequestException("Error: ya exite un vehiculo (no vendido) con esa placa");
+
+            decimal porcentaje = Decimal.Parse(_mediator.Send(new GetConfigurationByKeyQuery("PorcentajeCuotaInicial")).Result.Value);
             List<Feature> features = (List<Feature>)await _unitOfWork.Repository<Feature>().GetAllAsync();
+           
             decimal valores = 0;
             foreach (var item in features)
-            {
-                valores +=  item.IsPorcentage? 
-                         (request.GrossValue * item.Value) / 100
-                        : item.Value;
-            }
+                valores +=  item.IsPorcentage? (request.GrossValue * item.Value) / 100 : item.Value;
 
             var vehicleEntity = _mapper.Map<Vehicle>(request);
             vehicleEntity.InitialFee = (request.GrossValue * porcentaje) / 100;

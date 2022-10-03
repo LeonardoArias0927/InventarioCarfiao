@@ -271,10 +271,18 @@ namespace Finanzauto.Plaza.Identity.Services
             if (!_userManager.CheckPasswordAsync(user, request.CurrentPassword).Result)
                 throw new BadRequestException("La contraseña actual no es correcta.");
 
-            var result = await _userManager.ChangePasswordAsync(user, user.PasswordHash, request.NewPassword);
+            var result = await _userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword);
+
             if (!result.Succeeded)
-                throw new BadRequestException("Ocurrio un error al intentar cambiar la contraseña. Por favor intentelo mas tarde.");
-            
+            {
+                string errors = "";
+                foreach (var item in result.Errors)
+                {
+                    errors += " " + item.Description;
+                }
+                throw new BadRequestException("Error: " + errors);
+            }
+
             return "La contraseña se cambio exitosamente.";
         }
 
