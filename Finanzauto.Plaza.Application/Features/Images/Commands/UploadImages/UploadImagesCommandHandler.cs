@@ -96,9 +96,12 @@ namespace Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages
                         var validationFile = ValidateUpload(file, fileName);
                         if (validationFile.Item1)
                         {
+                            // LR | Kiwan no permite utilizar Path.Combine(), ni colocar el nombre directo como path , file.Name
                             string route = Path.GetFullPath(path + $"\\{fileName.Item1}");
                             using (var stream = new FileStream(route, FileMode.Create))
                             {
+                                // LR | Kiuwan saca error en esta linea porque pide validacion del archivo que se esta ingresando,
+                                //      parece que no reconoce las validaciones que se hacen en ValidateUpload (que se realizo como el ejm de sugerencia en kiwan)
                                 await file.CopyToAsync(stream);
                                 stream.Dispose();
                             }

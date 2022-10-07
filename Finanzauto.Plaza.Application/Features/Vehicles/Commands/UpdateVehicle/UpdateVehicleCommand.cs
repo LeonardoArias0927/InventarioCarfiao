@@ -17,13 +17,16 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle
         [StringLength(6)] // placa
         public string? LicencePlate { get; set; }
         public int? ModelId { get; set; }         // año 
+        public string? Model { get; set; }         // año 
         public int? ServiceId { get; set; }       // publico , particular
         public int? BrandId { get; set; }         // Marca 
+        public string? Brand { get; set; }         // Marca 
 
         [StringLength(50)]
         public string? ChassisNumber { get; set; }
         public int? OriginId { get; set; }        //Finanzauto, Fasecolda
         public int? ClassId { get; set; }
+        public string? Class { get; set; }
 
         [StringLength(50)]
         public string? Engine { get; set; }      // Motor

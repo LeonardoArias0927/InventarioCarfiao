@@ -27,9 +27,6 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehic
             var spec = new VehiclesWithRelatedDataSpecification(vehicleParameters);
             var vehicle = await _unitOfWork.Repository<Vehicle>().GetAllWithSpec(spec);
 
-            //var specCount = new VehiclesWithRelatedDataForCountingSpecification(vehicleParameters);
-            //var totalVehicles = await _unitOfWork.Repository<Vehicle>().CountAsync(specCount);
-
             var rounded = Math.Ceiling(Convert.ToDecimal(vehicle.Count) / Convert.ToDecimal(request.PageSize));
             var totalPages = Convert.ToInt32(rounded);
 
