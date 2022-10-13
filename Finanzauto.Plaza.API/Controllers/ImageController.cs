@@ -8,6 +8,11 @@ using Finanzauto.Plaza.Application.Features.Vehicles.Queries.GetVehicleById;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.StaticFiles;
+using System.IO;
+using System.Net;
+using System.Net.Http.Headers;
+using IHostingEnvironment = Microsoft.AspNetCore.Hosting.IHostingEnvironment;
 
 namespace Finanzauto.Plaza.API.Controllers
 {
@@ -17,11 +22,13 @@ namespace Finanzauto.Plaza.API.Controllers
     {
         private readonly IMediator _mediator;
         private readonly string _apiKey;
+        private readonly IHostingEnvironment _env;
 
-        public ImageController(IMediator mediator)
+        public ImageController(IMediator mediator, IHostingEnvironment env)
         {
             _mediator = mediator;
             _apiKey = _mediator.Send(new GetConfigurationByKeyQuery("ApiKey")).Result.Value;
+            _env = env;
         }
 
         [HttpGet("{vehicleId}")]
@@ -30,7 +37,22 @@ namespace Finanzauto.Plaza.API.Controllers
             if (_apiKey != apiKey)
                 throw new BadRequestException("apikey no valida.");
             return await _mediator.Send(new GetImagesByVehicleIdQuery(vehicleId));
-        } 
+        }
+
+        [HttpGet("GetFileImageVehicle/{fileName}")]
+        public async Task<ActionResult<List<ImageVM>>> GetImageVehicle(string fileName, [FromHeader] string apiKey)
+        {
+            if (_apiKey != apiKey)
+                throw new BadRequestException("apikey no valida.");
+
+            var path = Path.Combine(Directory.GetCurrentDirectory(), "ImagesVehicle", fileName);
+            var stream = new FileStream(path, FileMode.Open);
+            if (stream == null) return NotFound();
+
+            new FileExtensionContentTypeProvider().TryGetContentType(stream.Name, out string? contentType);
+            return new FileStreamResult(stream, contentType ?? "application/octet-stream");
+
+        }
 
         [HttpPost("UploadImagesVehicle")]
 #if !DEBUG

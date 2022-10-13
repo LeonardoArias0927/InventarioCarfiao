@@ -12,7 +12,8 @@ using MediatR;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using System.Drawing;
-using System.Drawing.Imaging;
+using Image = Finanzauto.Plaza.Domain.Image;
+using Img = System.Drawing.Image;
 
 namespace Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages
 {
@@ -23,6 +24,7 @@ namespace Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages
         private readonly IMediator _mediator;
         private readonly string[] supportedTypes;
         private readonly int maxLength;
+        private readonly string[] resolutionImg;
         public UploadImagesCommandHandler(IUnitOfWork unitOfWork, ILogger<UpdateVehicleCommandHandler> logger, IMediator mediator)
         {
             _unitOfWork = unitOfWork;
@@ -30,6 +32,7 @@ namespace Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages
             _mediator = mediator;
             supportedTypes = _mediator.Send(new GetConfigurationByKeyQuery("ExtensionsImageVehicle")).Result.Value.ToLower().Split(",");
             maxLength = Int32.Parse(_mediator.Send(new GetConfigurationByKeyQuery("SizeImageVehicle")).Result.Value);
+            resolutionImg = _mediator.Send(new GetConfigurationByKeyQuery("ResolucionImagenVehiculo")).Result.Value.ToLower().Split(","); 
         }
 
         public async Task<ImageVehicleVM> Handle(UploadImagesCommand request, CancellationToken cancellationToken)
@@ -96,12 +99,9 @@ namespace Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages
                         var validationFile = ValidateUpload(file, fileName);
                         if (validationFile.Item1)
                         {
-                            // LR | Kiwan no permite utilizar Path.Combine(), ni colocar el nombre directo como path , file.Name
                             string route = Path.GetFullPath(path + $"\\{fileName.Item1}");
                             using (var stream = new FileStream(route, FileMode.Create))
                             {
-                                // LR | Kiuwan saca error en esta linea porque pide validacion del archivo que se esta ingresando,
-                                //      parece que no reconoce las validaciones que se hacen en ValidateUpload (que se realizo como el ejm de sugerencia en kiwan)
                                 await file.CopyToAsync(stream);
                                 stream.Dispose();
                             }
@@ -131,7 +131,38 @@ namespace Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages
                 throw new BadRequestException("File Copy Failed - " + ex.Message);
             }
         }
-        
+
+        private Tuple<bool, string> ValidateUpload(IFormFile file, Tuple<string, string> fileName)
+        {
+            try
+            {
+
+                using (var image = Img.FromStream(file.OpenReadStream()))
+                {
+                    if (image.Width < Int32.Parse(resolutionImg[0]))
+                        return new Tuple<bool, string>(false, $"La resolución de la imagen debe ser superior a {resolutionImg[0]}x{resolutionImg[1]}. Resolución actual {image.Width}x{image.Height} " );
+
+                    if (image.Height < Int32.Parse(resolutionImg[1]))
+                        return new Tuple<bool, string>(false, $"La resolución de la imagen debe ser superior a {resolutionImg[0]}x{resolutionImg[1]}. Resolución actual {image.Width}x{image.Height} ");
+                }
+
+                if (!supportedTypes.Contains(fileName.Item2.ToLower()))
+                    return new Tuple<bool, string>(false, $"Tipo de archivo ({fileName.Item2.ToLower()}) no valido.");
+
+                if (!supportedTypes.Contains(file.ContentType.Split("/")[1]))
+                    return new Tuple<bool, string>(false, $"Tipo de archivo ({file.ContentType}) no valido.");
+
+                if (file.Length > maxLength)
+                    return new Tuple<bool, string>(false, "El archivo supera el tamaño permitido.");
+
+                return new Tuple<bool, string>(true, "OK");
+            }
+            catch
+            {
+                return new Tuple<bool, string>(false, "ha ocurrido un error al intententar validar el archivo");
+            }
+        }
+
         private Tuple<string,string> GetFileName(IFormFile file)
         {
             int splitCount = file.FileName.Split(".").Count();
@@ -168,25 +199,6 @@ namespace Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages
             }
         }
 
-        private Tuple<bool, string> ValidateUpload(IFormFile file, Tuple<string, string> fileName)
-        {
-            try
-            {
-                if (!supportedTypes.Contains(fileName.Item2.ToLower()))
-                    return new Tuple<bool, string>(false, $"Tipo de archivo ({fileName.Item2.ToLower()}) no valido.");
-
-                if (!supportedTypes.Contains(file.ContentType.Split("/")[1]))
-                    return new Tuple<bool, string>(false, $"Tipo de archivo ({file.ContentType}) no valido.");
-
-                if (file.Length > maxLength)
-                    return new Tuple<bool, string>(false, "El archivo supera el tamaño permitido.");
-
-                return new Tuple<bool, string>(true, "OK");
-            }
-            catch 
-            {
-                throw;
-            }
-        }
+        
     }
 }
