@@ -22,4 +22,8 @@
     <ProjectReference Include="..\Finanzauto.Plaza.Domain\Finanzauto.Plaza.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Features\VehicleFeatures\Common\" />
+  </ItemGroup>
+
 </Project>

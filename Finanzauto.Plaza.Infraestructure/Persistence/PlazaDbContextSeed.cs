@@ -340,6 +340,12 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                     Key = "PorcentajeCuotaInicial",
                     Description = "porcentaje para el calculo de lacuota inicial, colocar el valor real y no como porcentaje, por ejemplo 50% -> 0,50",
                     Value = "1"
+                },
+                new Configuration
+                {
+                    Key = "PorcentajeInteresVehiculo",
+                    Description = "porcentaje de intereses por defecto con el que se hacen los calculos al registrar o actualizar el vehiculo (decimales deben ir separados por [,] )",
+                    Value = "2,25"
                 }
 
 
@@ -351,27 +357,33 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
             {
                 new Term
                 {
-                    NumMonths = 6
+                    NumMonths = 6,
+                    Default = false
                 },
                 new Term
                 {
-                    NumMonths = 12
+                    NumMonths = 12,
+                    Default = false
                 },
                 new Term
                 {
-                    NumMonths = 24
+                    NumMonths = 24,
+                    Default = false
                 },
                 new Term
                 {
-                    NumMonths = 36
+                    NumMonths = 36,
+                    Default = false
                 },
                 new Term
                 {
-                    NumMonths = 60
+                    NumMonths = 60,
+                    Default = true
                 },
                 new Term
                 {
-                    NumMonths = 72
+                    NumMonths = 72,
+                    Default = false
                 }
             };
         }
@@ -381,22 +393,54 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
             {
                 new Feature
                 {
-                    Name = "LavadasIlimitadas",
-                    Value = 0,
+                    Name = "Seguro de vida",
+                    Value = 1300,
                     IsPorcentage = false,
+                    CalculationPeriod = 1000000
                 },
                 new Feature
                 {
-                    Name = "Seguros",
-                    Value = 0,//0.03M,
+                    Name = "Seguro de VH",
+                    Value = 2,//0.03M,
+                    IsPorcentage = true,
+                    CalculationPeriod = 0
+                },
+                new Feature
+                {
+                    Name = "Seguro Protección financiera desempleo",
+                    Value = 5,
+                    IsPorcentage = true,
+                    CalculationPeriod = 0
+                },
+                new Feature
+                {
+                    Name = "Seguro Metlife",
+                    Value = 11300,
                     IsPorcentage = false,
+                    CalculationPeriod = 0
+                },
+                new Feature
+                {
+                    Name = "Lavadas Ilimitadas",
+                    Value = 50000,
+                    IsPorcentage = false,
+                    CalculationPeriod = 0
                 },
                 new Feature
                 {
                     Name = "GPS",
-                    Value = 0,
+                    Value = 60000,
                     IsPorcentage = false,
+                    CalculationPeriod = 0
+                },
+                new Feature
+                {
+                    Name = "Cambio Aceite",
+                    Value = 10000,
+                    IsPorcentage = false,
+                    CalculationPeriod = 0
                 }
+
             };
         }
     }

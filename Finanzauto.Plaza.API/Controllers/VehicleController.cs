@@ -17,6 +17,7 @@ using Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle;
 using Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle;
 using Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicleStatus;
 using Finanzauto.Plaza.Application.Features.Vehicles.Queries.GetVehicleById;
+using Finanzauto.Plaza.Application.Features.Vehicles.Queries.GetVehiclePriceCalculator;
 using Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehiclesByFilters;
 using Finanzauto.Plaza.Domain;
 using MediatR;
@@ -81,6 +82,15 @@ namespace Finanzauto.Plaza.API.Controllers
         public async Task<ActionResult<Guid>> UpdateVehicleStatus([FromBody] UpdateVehicleStatusCommand command)
         {
             return await _mediator.Send(command);
+        }
+
+#if !DEBUG
+        [Authorize(Roles = "Administrator,Operator")]
+#endif
+        [HttpPost("GetVehiclePriceCalculator")]
+        public async Task<ActionResult<PriceCalculatorVM>> GetVehiclePriceCalculator(GetVehiclePriceCalculatorQuery query)
+        {
+            return await _mediator.Send(query);
         }
 
         // Type List

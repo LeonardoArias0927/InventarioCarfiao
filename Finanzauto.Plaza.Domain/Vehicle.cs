@@ -49,6 +49,8 @@ namespace Finanzauto.Plaza.Domain
         public Decimal? GrossValue { get; set; } // valor bruto / Valor Vehiculo 
         public Decimal RealValue { get; set; }   // valor real / Valor Venta
         public Decimal? InitialFee { get; set; } // Cuota inicial
+        public Decimal? MonthlyFee { get; set; } // Cuota Mensual
+        public int? Term { get; set; } // Plazo 
         public Decimal? Discount { get; set; } = 0; // % descuento
         public int StatusVehicleId { get; set; } // Por Publicar, libre, comprado, transaccion*
 

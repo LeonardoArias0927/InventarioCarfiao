@@ -41,6 +41,8 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle
         public string? SecondaryColor { get; set; }
         public int? ConditionId { get; set; }     // Usado / Nuevo
         public Decimal? GrossValue { get; set; } // valor bruto / Valor Vehiculo 
+        public Decimal? Interest { get; set; }   // interest
+        public int? Term { get; set; }           // Plazo
         public int? StatusVehicleId { get; set; } // Por Publicar, libre, comprado, transaccion*
 
         [StringLength(500)]

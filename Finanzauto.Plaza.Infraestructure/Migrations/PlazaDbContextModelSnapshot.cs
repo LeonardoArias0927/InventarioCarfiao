@@ -134,6 +134,9 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
 
+                    b.Property<decimal?>("CalculationPeriod")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("CreatedBy")
                         .HasColumnType("nvarchar(max)");
 
@@ -347,6 +350,9 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                     b.Property<DateTime?>("CreatedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("Default")
+                        .HasColumnType("bit");
+
                     b.Property<string>("LastModifiedBy")
                         .HasColumnType("nvarchar(max)");
 
@@ -553,6 +559,9 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
+                    b.Property<decimal?>("MonthlyFee")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int?>("OfficeId")
                         .HasColumnType("int");
 
@@ -571,6 +580,9 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<int>("StatusVehicleId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Term")
                         .HasColumnType("int");
 
                     b.Property<int>("TypeBodyworkId")

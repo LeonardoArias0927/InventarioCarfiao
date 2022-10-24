@@ -11,5 +11,6 @@ namespace Finanzauto.Plaza.Domain
     public class Term : BaseDomainModel
     {
         public int NumMonths { get; set; } 
+        public bool Default { get; set; }
     }
 }

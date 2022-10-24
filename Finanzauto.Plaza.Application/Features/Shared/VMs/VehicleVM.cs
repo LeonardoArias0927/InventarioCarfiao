@@ -1,9 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using Finanzauto.Plaza.Domain;
+using MediatR;
 using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Reflection;
 
 namespace Finanzauto.Plaza.Application.Features.Shared.VMs
 {
@@ -63,5 +61,43 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
         public int TypeTransmissionId { get; set; } // Automatica/Manual*
         public string TypeTransmission { get; set; } // Automatica/Manual*
         public string RouteImageMain { get; set; } // Ruta imagen principal
+
+        public PriceCalculatorVM GetTotalValueVehicle(List<Feature> features,decimal featuresValue, decimal GrossValue,decimal InitialFee, decimal Term, decimal Interest )
+        {
+            PriceCalculatorVM priceCalculatorVM = new PriceCalculatorVM()
+            {
+                // LR | 2/10/2022 | Calcular valor restante del valor bruto - la cuota inicial
+                Remaining = GrossValue - InitialFee,
+                Term = (int?)Term
+            };
+
+            // LR | 21/10/2022 | Calculo valores adicionales
+            decimal values = 0;
+            if (features != null)
+            {
+                foreach (var item in features)
+                {
+                    // LR | 21/10/2022 | Calculo valor adicional por regla de 3 (ej: seguro cobra 1300 por millon)
+                    decimal value = (decimal)(item.CalculationPeriod > 0 ? (item.Value * GrossValue) / item.CalculationPeriod : item.Value);
+                    // LR | 21/10/2022 | Calculo acumulado cuando es valor fijo o cuando es por porcentaje
+                    values += item.IsPorcentage ? (GrossValue * item.Value) / 100 : value;
+                }
+            }
+            else
+            {
+                values = featuresValue;
+            }
+            
+            // LR | 24/10/2022 | Calculo de intereses (por cuota)
+            priceCalculatorVM.InterestValue = (priceCalculatorVM.Remaining * Interest) / 100;
+
+            // LR | 24/10/2022 | Calculo del valor de la cuota
+            priceCalculatorVM.MonthlyFee = ((priceCalculatorVM.Remaining + values) / Term) + priceCalculatorVM.InterestValue;
+
+            // LR | 24/10/2022 | Calculo del valor total del vehiculo a pagar
+            priceCalculatorVM.RealValue = (priceCalculatorVM.MonthlyFee * Term) ;
+
+            return priceCalculatorVM;
+        }
     }
 }

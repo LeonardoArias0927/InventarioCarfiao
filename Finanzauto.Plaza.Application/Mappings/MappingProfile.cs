@@ -50,6 +50,7 @@ namespace Finanzauto.Plaza.Application.Mappings
             CreateMap<Image, ImageVM>();
             CreateMap<Configuration,ConfigurationVM>();
             CreateMap<Term, TermVM>();
+            CreateMap<Feature, FeatureVM>();
             #endregion
 
             #region Commands

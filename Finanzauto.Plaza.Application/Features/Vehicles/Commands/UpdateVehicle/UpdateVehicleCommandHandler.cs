@@ -2,6 +2,7 @@
 using Finanzauto.Plaza.Application.Contracts.Persistence;
 using Finanzauto.Plaza.Application.Exceptions;
 using Finanzauto.Plaza.Application.Features.Configurations.Queries.GetConfigurationByKey;
+using Finanzauto.Plaza.Application.Features.Shared.VMs;
 using Finanzauto.Plaza.Domain;
 using MediatR;
 using Microsoft.Extensions.Logging;
@@ -38,17 +39,20 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle
                 throw new NotFoundException($"No se encontró el vehiculo con id {request.VehicleId}");
             }
 
-            decimal porcentaje = Decimal.Parse(_mediator.Send(new GetConfigurationByKeyQuery("PorcentajeCuotaInicial")).Result.Value);
             List<Feature> features = (List<Feature>)await _unitOfWork.Repository<Feature>().GetAllAsync();
-            decimal valores = 0;
+            decimal interest = request.Interest > 0 ? (decimal)request.Interest : Decimal.Parse(_mediator.Send(new GetConfigurationByKeyQuery("PorcentajeInteresVehiculo")).Result.Value);
+            decimal grossValue = (decimal) (request.GrossValue.HasValue || request.GrossValue > 0 ? request.GrossValue : vehicleToUpdate.GrossValue);
+            decimal term = request.Term.HasValue && request.Term > 0 ? (decimal)request.Term : _unitOfWork.Repository<Term>().GetAllAsync().Result.FirstOrDefault(x => x.Default == true).NumMonths;
 
-            foreach (var item in features)
+            // LR | 24/10/2022 | Valida que el carro no esté vendido para poder actualizar los valores adicionales, la cuota inicial y el plazo
+            if (vehicleToUpdate.StatusVehicleId != 4)
             {
-                valores += item.IsPorcentage ? ((decimal)request.GrossValue * item.Value) / 100 : item.Value;
-            }
+                PriceCalculatorVM priceCalculator = new VehicleVM().GetTotalValueVehicle(features,0, grossValue, (decimal)vehicleToUpdate.InitialFee, term, interest);
 
-            vehicleToUpdate.InitialFee = (request.GrossValue * porcentaje) / 100;
-            vehicleToUpdate.RealValue = (decimal)(vehicleToUpdate.GrossValue - vehicleToUpdate.InitialFee) + valores;
+                vehicleToUpdate.RealValue = priceCalculator.RealValue;
+                vehicleToUpdate.MonthlyFee = priceCalculator.MonthlyFee;
+                vehicleToUpdate.Term = priceCalculator.Term;
+            }
 
             _mapper.Map(request, vehicleToUpdate, typeof(UpdateVehicleCommand), typeof(Vehicle));
 

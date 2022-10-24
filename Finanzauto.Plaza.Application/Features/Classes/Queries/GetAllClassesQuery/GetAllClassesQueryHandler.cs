@@ -1,7 +1,6 @@
 ﻿using AutoMapper;
 using Finanzauto.Plaza.Application.Contracts.Persistence;
 using Finanzauto.Plaza.Application.Exceptions;
-using Finanzauto.Plaza.Application.Features.Brands.Queries.GetAllBrandsQuery;
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
 using Finanzauto.Plaza.Domain;
 using MediatR;

@@ -98,6 +98,9 @@ namespace Finanzauto.Plaza.Application.Specifications.Vehicles
                     case "ServiceDesc":
                         AddOrderByDescending(so => so.Service.Name);
                         break;
+                    case "DateEntryDesc":
+                        AddOrderByDescending(s => s.DateEntry);
+                        break;
                     default:
                         AddOrderBy(s => s.DateEntry);
                         break;
