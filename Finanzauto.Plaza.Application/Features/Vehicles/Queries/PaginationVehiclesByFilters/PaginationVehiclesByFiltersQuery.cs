@@ -15,6 +15,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehic
         public Guid? VehicleId { get; set; }
         public int? CodeFasecolda { get; set; }
         public string? LicencePlate { get; set; }
+        public bool? LicencePlatePair { get; set; } // Placa par o implar
         public int? ModelId { get; set; }         // año 
         public int? ServiceId { get; set; }       // publico , particular
         public int? BrandId { get; set; }         // Marca 
@@ -28,7 +29,11 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehic
         public int? OfficeId { get; set; }       // Sede
         public int? TypeBodyworkId { get; set; } // tipo carroceria
         public int? TypeTransmissionId { get; set; } // Automatica/Manual*
+        public int? TypeTractionId { get; set; }
         public decimal? PriceMin { get; set; } // Precio minimo
         public decimal? PriceMax { get; set; } // Precio Maximo 
+        public decimal? MileageMin { get; set; } // Precio minimo
+        public decimal? MileageMax { get; set; } // Precio Maximo 
+        public decimal? InitialFee { get; set; } // Cuota inicial
     }
 }

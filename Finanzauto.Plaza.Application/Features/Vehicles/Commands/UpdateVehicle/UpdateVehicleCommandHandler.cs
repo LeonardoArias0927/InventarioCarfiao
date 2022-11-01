@@ -52,6 +52,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle
                 vehicleToUpdate.RealValue = priceCalculator.RealValue;
                 vehicleToUpdate.MonthlyFee = priceCalculator.MonthlyFee;
                 vehicleToUpdate.Term = priceCalculator.Term;
+                vehicleToUpdate.LicencePlatePair = Int32.Parse(vehicleToUpdate.LicencePlate.Substring(vehicleToUpdate.LicencePlate.Length - 1, 1)) % 2 == 0 ? true : false;
             }
 
             _mapper.Map(request, vehicleToUpdate, typeof(UpdateVehicleCommand), typeof(Vehicle));

@@ -11,9 +11,6 @@ namespace Finanzauto.Plaza.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-#if !DEBUG
-        [Authorize(Roles = "Administrator,Operator")]
-#endif
     public class FeatureController : Controller
     {
         private readonly IMediator _mediator;

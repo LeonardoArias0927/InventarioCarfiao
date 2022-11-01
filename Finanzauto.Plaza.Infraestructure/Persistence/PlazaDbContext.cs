@@ -65,5 +65,6 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
         public DbSet<TypeFuel> TypeFuels { get; set; }
         public DbSet<TypeTransmission> TypeTransmissions { get; set; }
         public DbSet<Vehicle> Vehicles { get; set; }
+        public DbSet<TypeTraction> TypeTractions { get; set; }
     }
 }

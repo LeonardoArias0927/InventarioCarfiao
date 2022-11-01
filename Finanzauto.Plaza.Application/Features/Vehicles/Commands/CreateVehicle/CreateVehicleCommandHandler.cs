@@ -50,6 +50,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
             vehicleEntity.RealValue = priceCalculator.RealValue;
             vehicleEntity.MonthlyFee = priceCalculator.MonthlyFee;
             vehicleEntity.Term = priceCalculator.Term;
+            vehicleEntity.LicencePlatePair = Int32.Parse(vehicleEntity.LicencePlate.Substring(vehicleEntity.LicencePlate.Length - 1, 1)) % 2 == 0 ? true : false;
 
             // LR | 21/10/2022 | Guarda
             var newVehicle = await _unitOfWork.Repository<Vehicle>().AddAsync(vehicleEntity);

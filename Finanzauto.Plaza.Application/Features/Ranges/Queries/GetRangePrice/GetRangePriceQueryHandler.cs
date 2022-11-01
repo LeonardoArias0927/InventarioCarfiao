@@ -1,0 +1,36 @@
+﻿using AutoMapper;
+using Finanzauto.Plaza.Application.Contracts.Persistence;
+using Finanzauto.Plaza.Application.Exceptions;
+using Finanzauto.Plaza.Application.Features.Shared.VMs;
+using Finanzauto.Plaza.Application.Features.Terms.Queries.GetAllTermsQuery;
+using Finanzauto.Plaza.Domain;
+using MediatR;
+
+namespace Finanzauto.Plaza.Application.Features.Ranges.Queries.GetRangePrice
+{
+    public class GetRangePriceQueryHandler : IRequestHandler<GetRangePriceQuery, RangeVM>
+    {
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly IMapper _mapper;
+
+        public GetRangePriceQueryHandler(IUnitOfWork unitOfWork, IMapper mapper)
+        {
+            _unitOfWork = unitOfWork;
+            _mapper = mapper;
+        }
+
+        public async Task<RangeVM> Handle(GetRangePriceQuery request, CancellationToken cancellationToken)
+        {
+            var vehicles = await _unitOfWork.Repository<Vehicle>().GetAllAsync();
+            if (!vehicles.Any()) throw new NotFoundException("No hay precios registrados en el sistema.");
+
+            RangeVM range = new RangeVM()
+            {
+                Min = vehicles.OrderBy(o => o.RealValue).FirstOrDefault().RealValue.ToString(),
+                Max = vehicles.OrderByDescending(o => o.RealValue).FirstOrDefault().RealValue.ToString(),
+            };
+
+            return range;
+        }
+    }
+}

@@ -15,6 +15,7 @@ namespace Finanzauto.Plaza.Domain
         
         [StringLength(6)] // placa
         public string LicencePlate { get; set; }
+        public bool LicencePlatePair { get; set; }  // Placa par o impar
         [StringLength(150)]
         public string ModelId { get; set; }         // año 
         [StringLength(15)]
@@ -64,6 +65,7 @@ namespace Finanzauto.Plaza.Domain
         public string Mileage { get; set; }     // Kilometraje
         public string? Description { get; set; }
         public int TypeTransmissionId { get; set; } // Automatica/Manual*
+        public int TypeTractionId { get; set; }
 
         public virtual StatusVehicle StatusVehicle { get; set; }
         public virtual TypeTransmission TypeTransmission { get; set; }
@@ -73,6 +75,7 @@ namespace Finanzauto.Plaza.Domain
         public virtual TypeBodywork TypeBodywork { get; set; }
         public virtual Service Service { get; set; }
         public virtual Origin Origin { get; set; }
+        public virtual TypeTraction TypeTraction { get; set; }
 
 
     }

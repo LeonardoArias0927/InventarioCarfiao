@@ -107,6 +107,14 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                 await context.SaveChangesAsync();
                 logger.LogInformation("Insertando datos predeterminados - Features");
             }
+
+            if (!context.TypeTractions!.Any())
+            {
+                var logger = loggerFactory.CreateLogger<PlazaDbContext>();
+                context.TypeTractions!.AddRange(GetDefaultTypeTraction());
+                await context.SaveChangesAsync();
+                logger.LogInformation("Insertando datos predeterminados - Traction");
+            }
         }
         public static IEnumerable<StatusVehicle> GetDefaultStatusVehicles()
         {
@@ -170,11 +178,15 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                 },
                 new TypeFuel
                 {
-                    Name = "Electricidad",
+                    Name = "Electrico",
                 },
                 new TypeFuel
                 {
-                    Name = "Gas natural",
+                    Name = "Gasolina",
+                },
+                new TypeFuel
+                {
+                    Name = "Híbrido",
                 }
             };
         }
@@ -441,6 +453,20 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                     CalculationPeriod = 0
                 }
 
+            };
+        }
+        public static IEnumerable<TypeTraction> GetDefaultTypeTraction()
+        {
+            return new List<TypeTraction>
+            {
+                new TypeTraction
+                {
+                    Name = "4x2",
+                },
+                new TypeTraction
+                {
+                    Name = "4x4",
+                }
             };
         }
     }

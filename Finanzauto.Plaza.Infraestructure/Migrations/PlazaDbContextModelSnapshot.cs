@@ -427,6 +427,36 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                     b.ToTable("TypeFuels", "P");
                 });
 
+            modelBuilder.Entity("Finanzauto.Plaza.Domain.TypeTraction", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("LastModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TypeTractions", "P");
+                });
+
             modelBuilder.Entity("Finanzauto.Plaza.Domain.TypeTransmission", b =>
                 {
                     b.Property<int>("Id")
@@ -532,6 +562,9 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                         .HasMaxLength(6)
                         .HasColumnType("nvarchar(6)");
 
+                    b.Property<bool>("LicencePlatePair")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Line")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
@@ -591,6 +624,9 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                     b.Property<int>("TypeFuelId")
                         .HasColumnType("int");
 
+                    b.Property<int>("TypeTractionId")
+                        .HasColumnType("int");
+
                     b.Property<int>("TypeTransmissionId")
                         .HasColumnType("int");
 
@@ -614,6 +650,8 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                     b.HasIndex("TypeBodyworkId");
 
                     b.HasIndex("TypeFuelId");
+
+                    b.HasIndex("TypeTractionId");
 
                     b.HasIndex("TypeTransmissionId");
 
@@ -684,6 +722,12 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Finanzauto.Plaza.Domain.TypeTraction", "TypeTraction")
+                        .WithMany()
+                        .HasForeignKey("TypeTractionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("Finanzauto.Plaza.Domain.TypeTransmission", "TypeTransmission")
                         .WithMany()
                         .HasForeignKey("TypeTransmissionId")
@@ -703,6 +747,8 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                     b.Navigation("TypeBodywork");
 
                     b.Navigation("TypeFuel");
+
+                    b.Navigation("TypeTraction");
 
                     b.Navigation("TypeTransmission");
                 });

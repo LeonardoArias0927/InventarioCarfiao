@@ -6,6 +6,7 @@ using Finanzauto.Plaza.Application.Specifications.Images;
 using Finanzauto.Plaza.Application.Specifications.Vehicles;
 using Finanzauto.Plaza.Domain;
 using MediatR;
+using System.Data.Common;
 
 namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehiclesByFilters
 {
@@ -27,7 +28,10 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehic
             var spec = new VehiclesWithRelatedDataSpecification(vehicleParameters);
             var vehicle = await _unitOfWork.Repository<Vehicle>().GetAllWithSpec(spec);
 
-            var rounded = Math.Ceiling(Convert.ToDecimal(vehicle.Count) / Convert.ToDecimal(request.PageSize));
+            var specCount = new VehiclesWithRelatedDataCountingSpecification(vehicleParameters);
+            var totalVehicle = await _unitOfWork.Repository<Vehicle>().CountAsync(specCount);
+
+            var rounded = Math.Ceiling(Convert.ToDecimal(totalVehicle) / Convert.ToDecimal(request.PageSize));
             var totalPages = Convert.ToInt32(rounded);
 
             var orders = _mapper.Map<IReadOnlyList<VehicleVM>>(vehicle);
@@ -47,15 +51,16 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehic
                 item.Office = _unitOfWork.Repository<Office>().GetByIdAsync((int)item.OfficeId).Result.Name;
                 item.TypeBodywork = _unitOfWork.Repository<TypeBodywork>().GetByIdAsync(item.TypeBodyworkId).Result.Name;
                 item.TypeTransmission = _unitOfWork.Repository<TypeTransmission>().GetByIdAsync(item.TypeTransmissionId).Result.Name;
+                item.TypeTraction = _unitOfWork.Repository<TypeTraction>().GetByIdAsync(item.TypeTractionId).Result.Name;
             }
 
             var pagination = new PaginationVM<VehicleVM>
             {
                 Data = orders,
-                Count = orders.Count,
+                Count = totalVehicle,
                 PageCount = totalPages,
                 PageIndex = request.PageIndex,
-                PageSize = request.PageSize
+                PageSize = request.PageSize,
             };
             return pagination;
         }

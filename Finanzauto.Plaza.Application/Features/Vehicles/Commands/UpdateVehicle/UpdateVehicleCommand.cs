@@ -55,6 +55,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle
         public string? Mileage { get; set; }     // Kilometraje
         public string? Description { get; set; }
         public int? TypeTransmissionId { get; set; }
+        public int? TypeTractionId { get; set; }
 
     }
 }

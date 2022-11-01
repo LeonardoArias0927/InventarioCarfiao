@@ -12,6 +12,7 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
 
         [StringLength(6)] // placa
         public string LicencePlate { get; set; }
+        public bool LicencePlatePair { get; set; }
         public string ModelId { get; set; }          // año 
         public string Model { get; set; }         
         public int ServiceId { get; set; }        // publico , particular
@@ -60,6 +61,8 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
         public string? Description { get; set; }
         public int TypeTransmissionId { get; set; } // Automatica/Manual*
         public string TypeTransmission { get; set; } // Automatica/Manual*
+        public int TypeTractionId { get; set; } 
+        public string TypeTraction { get; set; }
         public string RouteImageMain { get; set; } // Ruta imagen principal
 
         public PriceCalculatorVM GetTotalValueVehicle(List<Feature> features,decimal featuresValue, decimal GrossValue,decimal InitialFee, decimal Term, decimal Interest )

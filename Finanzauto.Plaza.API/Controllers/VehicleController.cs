@@ -6,12 +6,15 @@ using Finanzauto.Plaza.Application.Features.Configurations.Queries.GetConfigurat
 using Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages;
 using Finanzauto.Plaza.Application.Features.Models.Queries.GetAllModelsQuery;
 using Finanzauto.Plaza.Application.Features.Origins.Queries.GetAllOriginsQuery;
+using Finanzauto.Plaza.Application.Features.Ranges.Queries.GetRangeMileage;
+using Finanzauto.Plaza.Application.Features.Ranges.Queries.GetRangePrice;
 using Finanzauto.Plaza.Application.Features.Shared.Queries;
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
 using Finanzauto.Plaza.Application.Features.StatusVehicles.GetAllStatusVehiclesQuery;
 using Finanzauto.Plaza.Application.Features.Terms.Queries.GetAllTermsQuery;
 using Finanzauto.Plaza.Application.Features.TypeBodyworks.Queries.GetAllTypeBodyworksQuery;
 using Finanzauto.Plaza.Application.Features.TypeFuels.Queries.GetAllTypeFuelsQuery;
+using Finanzauto.Plaza.Application.Features.TypeTractions.Queries.GetAllTypeTractionsQuery;
 using Finanzauto.Plaza.Application.Features.TypeTransmissions.Queries.GetAllTypeTransmissionsQuery;
 using Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle;
 using Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle;
@@ -25,6 +28,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Newtonsoft.Json.Linq;
+using System;
 using System.Text;
 
 namespace Finanzauto.Plaza.API.Controllers
@@ -84,9 +88,6 @@ namespace Finanzauto.Plaza.API.Controllers
             return await _mediator.Send(command);
         }
 
-#if !DEBUG
-        [Authorize(Roles = "Administrator,Operator")]
-#endif
         [HttpPost("GetVehiclePriceCalculator")]
         public async Task<ActionResult<PriceCalculatorVM>> GetVehiclePriceCalculator(GetVehiclePriceCalculatorQuery query)
         {
@@ -144,6 +145,16 @@ namespace Finanzauto.Plaza.API.Controllers
             return Ok(Origins);
         }
 
+        [HttpGet("GetAllTypeTractions")]
+        public async Task<ActionResult<ConditionVM>> GetAllTypeTractions([FromHeader] string apiKey)
+        {
+            if (_apiKey != apiKey)
+                throw new BadRequestException("apikey no valida.");
+
+            var Origins = await _mediator.Send(new GetAllTypeTractionsQuery());
+            return Ok(Origins);
+        }
+
         [HttpGet("GetAllTypeFuels")]
         public async Task<ActionResult<ConditionVM>> GetAllTypeFuels([FromHeader] string apiKey)
         {
@@ -192,6 +203,26 @@ namespace Finanzauto.Plaza.API.Controllers
 
             var Classes = await _mediator.Send(new GetAllClassesQuery());
             return Ok(Classes);
+        }
+
+        [HttpGet("GetRangeMileage")]
+        public async Task<ActionResult<List<RangeVM>>> GetRangeMileage([FromHeader] string apiKey)
+        {
+            if (_apiKey != apiKey)
+                throw new BadRequestException("apikey no valida.");
+
+            var range = await _mediator.Send(new GetRangeMileageQuery());
+            return Ok(range);
+        }
+
+        [HttpGet("GetRangePrice")]
+        public async Task<ActionResult<List<RangeVM>>> GetRangePrice([FromHeader] string apiKey)
+        {
+            if (_apiKey != apiKey)
+                throw new BadRequestException("apikey no valida.");
+
+            var range = await _mediator.Send(new GetRangePriceQuery());
+            return Ok(range);
         }
 
 
