@@ -5,9 +5,11 @@ using Finanzauto.Plaza.Application.Features.Conditions.Queries.GetAllConditionsQ
 using Finanzauto.Plaza.Application.Features.Configurations.Queries.GetConfigurationByKey;
 using Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages;
 using Finanzauto.Plaza.Application.Features.Models.Queries.GetAllModelsQuery;
+using Finanzauto.Plaza.Application.Features.Offices.Queries.GetAllOfficesQuery;
 using Finanzauto.Plaza.Application.Features.Origins.Queries.GetAllOriginsQuery;
 using Finanzauto.Plaza.Application.Features.Ranges.Queries.GetRangeMileage;
 using Finanzauto.Plaza.Application.Features.Ranges.Queries.GetRangePrice;
+using Finanzauto.Plaza.Application.Features.Services.Queries.GetAllServicesQuery;
 using Finanzauto.Plaza.Application.Features.Shared.Queries;
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
 using Finanzauto.Plaza.Application.Features.StatusVehicles.GetAllStatusVehiclesQuery;
@@ -223,6 +225,26 @@ namespace Finanzauto.Plaza.API.Controllers
 
             var range = await _mediator.Send(new GetRangePriceQuery());
             return Ok(range);
+        }
+
+        [HttpGet("GetAllOffices")]
+        public async Task<ActionResult<List<RangeVM>>> GetAllOffices([FromHeader] string apiKey)
+        {
+            if (_apiKey != apiKey)
+                throw new BadRequestException("apikey no valida.");
+
+            var range = await _mediator.Send(new GetAllOfficesQuery());
+            return Ok(range);
+        }
+
+        [HttpGet("GetAllServices")]
+        public async Task<ActionResult<List<ServiceVM>>> GetAllServices([FromHeader] string apiKey)
+        {
+            if (_apiKey != apiKey)
+                throw new BadRequestException("apikey no valida.");
+
+            var service = await _mediator.Send(new GetAllServicesQuery());
+            return Ok(service);
         }
 
 

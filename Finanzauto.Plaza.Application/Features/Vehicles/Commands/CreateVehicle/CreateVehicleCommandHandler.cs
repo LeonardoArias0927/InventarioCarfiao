@@ -7,7 +7,11 @@ using Finanzauto.Plaza.Application.Specifications.Vehicles;
 using Finanzauto.Plaza.Domain;
 using MediatR;
 using Microsoft.Extensions.Logging;
+using Newtonsoft.Json;
 using System.Collections.Generic;
+using System.Net;
+using System.Net.Http.Headers;
+using System.Reflection;
 using System.Security.Cryptography.X509Certificates;
 
 namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
@@ -35,17 +39,14 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
                 throw new BadRequestException("Error: ya exite un vehiculo (no vendido) con esa placa");
 
             decimal percentage = Decimal.Parse(_mediator.Send(new GetConfigurationByKeyQuery("PorcentajeCuotaInicial")).Result.Value);
-            decimal interestDefault = Decimal.Parse(_mediator.Send(new GetConfigurationByKeyQuery("PorcentajeInteresVehiculo")).Result.Value);
-            decimal termDefault = _unitOfWork.Repository<Term>().GetAllAsync().Result.FirstOrDefault(x=> x.Default ==  true).NumMonths;
-
-            List<Feature> features = (List<Feature>)await _unitOfWork.Repository<Feature>().GetAllAsync();
+            int termDefault = _unitOfWork.Repository<Term>().GetAllAsync().Result.FirstOrDefault(x=> x.Default ==  true).NumMonths;
 
             var vehicleEntity = _mapper.Map<Vehicle>(request);
             // LR | 21/10/2022 | Calculo cuota inicial
             vehicleEntity.InitialFee = (request.GrossValue * percentage);
 
             // LR | 24/10/2022 | Calculo valor total del vehiculo
-            PriceCalculatorVM priceCalculator = new VehicleVM().GetTotalValueVehicle(features, 0, (decimal)vehicleEntity.GrossValue, (decimal)vehicleEntity.InitialFee, termDefault, interestDefault);
+            PriceCalculatorVM priceCalculator = await new PriceCalculatorVM(_unitOfWork, _mediator).GetTotalValueVehicleAsync((decimal)vehicleEntity.GrossValue, (decimal)vehicleEntity.InitialFee, termDefault, 0);
 
             vehicleEntity.RealValue = priceCalculator.RealValue;
             vehicleEntity.MonthlyFee = priceCalculator.MonthlyFee;

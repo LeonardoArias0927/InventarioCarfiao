@@ -1,7 +1,12 @@
 ﻿using AutoMapper;
+using Finanzauto.Plaza.Application.Features.Colserautos.Command.CreateColserauto;
+using Finanzauto.Plaza.Application.Features.Colserautos.Command.CreateColserautoVehicle;
+using Finanzauto.Plaza.Application.Features.Colserautos.Command.UpdateColserauto;
+using Finanzauto.Plaza.Application.Features.Colserautos.Command.UpdateColserautoVehicle;
 using Finanzauto.Plaza.Application.Features.Images.Commands.DeleteImage;
 using Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages;
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
+using Finanzauto.Plaza.Application.Features.VehicleFeatures.Common.UpdateVehicleFeature;
 using Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle;
 using Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle;
 using Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicleStatus;
@@ -52,15 +57,25 @@ namespace Finanzauto.Plaza.Application.Mappings
             CreateMap<Term, TermVM>();
             CreateMap<Feature, FeatureVM>();
             CreateMap<TypeTraction, TypeTractionVM>();
+            CreateMap<Office, OfficeVM>();
+            CreateMap<Service, ServiceVM>();
+            CreateMap<Colserauto, ColserautoVM>();
+            CreateMap<ColserautoVM, Colserauto>();
+            CreateMap<ColserautoVehicle, ColserautoVehicleVM>();
+            CreateMap<ColserautoVehicleVM, ColserautoVehicle>();
             #endregion
 
             #region Commands
             CreateMap<CreateVehicleCommand, Vehicle>();
+            CreateMap<CreateColserautoCommand, ColserautoVM>();
+            CreateMap<CreateColserautoVehicleCommand, ColserautoVehicle>();
             CreateMap<UpdateVehicleCommand, Vehicle>().ReverseMap();
             CreateMap<UpdateVehicleStatusCommand, Vehicle>();
+            CreateMap<UpdateVehicleFeatureCommand, Feature>();
+            CreateMap<UpdateColserautoCommand, Colserauto>();
+            CreateMap<UpdateColserautoVehicleCommand, ColserautoVehicle>();
 
             CreateMap<UploadImagesCommand, ImageVehicleVM>();
-            //CreateMap<DeleteImageCommand, string>();
             #endregion
 
             #region Specifications

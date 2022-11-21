@@ -1,7 +1,9 @@
 ﻿using Finanzauto.Plaza.Application.Exceptions;
 using Finanzauto.Plaza.Application.Features.Configurations.Queries.GetConfigurationByKey;
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
+using Finanzauto.Plaza.Application.Features.VehicleFeatures.Common.UpdateVehicleFeature;
 using Finanzauto.Plaza.Application.Features.VehicleFeatures.Queries.GetAllVehicleFeaturesQuery;
+using Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle;
 using Finanzauto.Plaza.Application.Features.Vehicles.Queries.GetVehicleById;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -25,12 +27,19 @@ namespace Finanzauto.Plaza.API.Controllers
         [HttpGet]
         public async Task<ActionResult<List<FeatureVM>>> GetAllVehicleFeatures([FromHeader] string apiKey)
         {
-#if !DEBUG
-        if (_apiKey != apiKey)
+            if (_apiKey != apiKey)
                 throw new BadRequestException("apikey no valida.");
-#endif
             var VehicleFeatures = await _mediator.Send(new GetAllVehicleFeaturesQuery());
             return Ok(VehicleFeatures);
+        }
+
+#if !DEBUG
+        [Authorize(Roles = "Administrator,Operator")]
+#endif
+        [HttpPost("UpdateVehicleFeature")]
+        public async Task<ActionResult<int>> UpdateVehicleFeature([FromBody] UpdateVehicleFeatureCommand command)
+        {
+            return await _mediator.Send(command);
         }
     }
 }

@@ -38,15 +38,14 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.GetVehiclePrice
                 GrossValue = request.GrossValue,
                 InitialFee = request.InitialFee,
                 Remaining = request.GrossValue - request.InitialFee,
-                Features = request.Features,
                 Term = request.Term,
-                InterestValue = request.Interest,
             };
 
-            PriceCalculatorVM priceCalculator = new VehicleVM().GetTotalValueVehicle(null, (decimal)priceCalculatorVM.Features, request.GrossValue, request.InitialFee, (decimal)request.Term, request.Interest);
+            PriceCalculatorVM priceCalculator = await new PriceCalculatorVM(_unitOfWork, _mediator).GetTotalValueVehicleAsync(request.GrossValue, request.InitialFee, request.Term, 0);
 
             priceCalculatorVM.RealValue = priceCalculator.RealValue;
             priceCalculatorVM.MonthlyFee = priceCalculator.MonthlyFee;
+            priceCalculatorVM.InterestValue = priceCalculator.InterestValue;
 
             return priceCalculatorVM;
 

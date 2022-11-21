@@ -7,8 +7,6 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.GetVehiclePrice
     {
         public decimal GrossValue { get; set; }
         public decimal InitialFee { get; set; }
-        public decimal Features { get; set; }
-        public decimal Interest { get; set; }
         public int? Term { get; set; }
     }
 }

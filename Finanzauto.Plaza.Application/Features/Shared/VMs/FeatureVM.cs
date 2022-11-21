@@ -9,6 +9,7 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
 {
     public class FeatureVM
     {
+        public int Id { get; set; }
         [StringLength(250)]
         public string Name { get; set; }
         public decimal Value { get; set; }

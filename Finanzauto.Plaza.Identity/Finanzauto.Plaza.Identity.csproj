@@ -22,8 +22,4 @@
     <ProjectReference Include="..\Finanzauto.Plaza.Application\Finanzauto.Plaza.Application.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Migrations\" />
-  </ItemGroup>
-
 </Project>

@@ -20,16 +20,24 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
         {
             modelBuilder.HasDefaultSchema("P");
 
-            modelBuilder.Entity<Vehicle>().HasKey(v => new { v.VehicleId });                                                 
+            modelBuilder.Entity<Vehicle>().HasKey(v => new { v.VehicleId });
             modelBuilder.Entity<Vehicle>().Ignore(v => v.Id);
 
-            //modelBuilder.Entity<VehicleFeatureException>().HasKey(vf => new { vf.VehicleId, vf.FeatureId });
-            //modelBuilder.Entity<VehicleFeatureException>()
-            //    .HasOne(vf => vf.Vehicle)
-            //    .WithMany(p => p.VehicleFeatures)
-            //    .HasForeignKey(ap => ap.VehicleId);
-            //modelBuilder.Entity<VehicleFeatureException>().Ignore(vf => vf.Id);
+            modelBuilder.Entity<ColserautoVehicle>()
+                .HasKey(ap => new { ap.ColserautoId, ap.VehicleId });
 
+            modelBuilder.Entity<ColserautoVehicle>()
+                .HasOne(ap => ap.Colserauto)
+                .WithMany(p => p.ColserautoVehicles)
+                .HasForeignKey(ap => ap.ColserautoId);
+
+            modelBuilder.Entity<ColserautoVehicle>()
+               .HasOne(ap => ap.Vehicle)
+               .WithMany(p => p.ColserautoVehicles)
+               .HasForeignKey(ap => ap.VehicleId);
+
+            modelBuilder.Entity<ColserautoVehicle>()
+                .Ignore(ap => ap.Id);
         }
 
         public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
@@ -66,5 +74,7 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
         public DbSet<TypeTransmission> TypeTransmissions { get; set; }
         public DbSet<Vehicle> Vehicles { get; set; }
         public DbSet<TypeTraction> TypeTractions { get; set; }
+        public DbSet<Colserauto> Colserautos { get; set; }
+        public DbSet<ColserautoVehicle> ColserautoVehicles { get; set; }
     }
 }

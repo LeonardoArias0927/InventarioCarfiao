@@ -27,6 +27,8 @@ namespace Finanzauto.Plaza.Application.Contracts.Persistence
         Task<T[]> AddRangeAsync(T[] entities);
         Task<List<T>> AddRangeAsync(List<T> entities);
         Task<T> UpdateAsync(T entity);
+        void UpdateRangeAsync(T[] entities);
+        Task<List<T>> UpdateRangeAsync(List<T> entities);
         Task DeleteAsync(T entity);
 
         void AddEntity(T entity);

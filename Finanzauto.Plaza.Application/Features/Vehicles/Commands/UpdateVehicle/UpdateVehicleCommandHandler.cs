@@ -39,15 +39,13 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle
                 throw new NotFoundException($"No se encontró el vehiculo con id {request.VehicleId}");
             }
 
-            List<Feature> features = (List<Feature>)await _unitOfWork.Repository<Feature>().GetAllAsync();
-            decimal interest = request.Interest > 0 ? (decimal)request.Interest : Decimal.Parse(_mediator.Send(new GetConfigurationByKeyQuery("PorcentajeInteresVehiculo")).Result.Value);
             decimal grossValue = (decimal) (request.GrossValue.HasValue || request.GrossValue > 0 ? request.GrossValue : vehicleToUpdate.GrossValue);
-            decimal term = request.Term.HasValue && request.Term > 0 ? (decimal)request.Term : _unitOfWork.Repository<Term>().GetAllAsync().Result.FirstOrDefault(x => x.Default == true).NumMonths;
+            int? term = request.Term.HasValue && request.Term > 0 ? request.Term : _unitOfWork.Repository<Term>().GetAllAsync().Result.FirstOrDefault(x => x.Default == true).NumMonths;
 
             // LR | 24/10/2022 | Valida que el carro no esté vendido para poder actualizar los valores adicionales, la cuota inicial y el plazo
             if (vehicleToUpdate.StatusVehicleId != 4)
             {
-                PriceCalculatorVM priceCalculator = new VehicleVM().GetTotalValueVehicle(features,0, grossValue, (decimal)vehicleToUpdate.InitialFee, term, interest);
+                PriceCalculatorVM priceCalculator = await new PriceCalculatorVM(_unitOfWork, _mediator).GetTotalValueVehicleAsync(grossValue, (decimal)vehicleToUpdate.InitialFee, term, (decimal)request.Interest);
 
                 vehicleToUpdate.RealValue = priceCalculator.RealValue;
                 vehicleToUpdate.MonthlyFee = priceCalculator.MonthlyFee;

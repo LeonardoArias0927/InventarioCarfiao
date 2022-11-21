@@ -115,6 +115,14 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                 await context.SaveChangesAsync();
                 logger.LogInformation("Insertando datos predeterminados - Traction");
             }
+
+            if (!context.Colserautos!.Any())
+            {
+                var logger = loggerFactory.CreateLogger<PlazaDbContext>();
+                context.Colserautos!.AddRange(GetDefaultColserautos());
+                await context.SaveChangesAsync();
+                logger.LogInformation("Insertando datos predeterminados - colserautos");
+            }
         }
         public static IEnumerable<StatusVehicle> GetDefaultStatusVehicles()
         {
@@ -351,13 +359,31 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                 {
                     Key = "PorcentajeCuotaInicial",
                     Description = "porcentaje para el calculo de lacuota inicial, colocar el valor real y no como porcentaje, por ejemplo 50% -> 0,50",
-                    Value = "1"
+                    Value = "0,01"
                 },
                 new Configuration
                 {
                     Key = "PorcentajeInteresVehiculo",
                     Description = "porcentaje de intereses por defecto con el que se hacen los calculos al registrar o actualizar el vehiculo (decimales deben ir separados por [,] )",
                     Value = "2,25"
+                },
+                new Configuration
+                {
+                    Key = "TasaGaviota",
+                    Description = "Dato de tipo booleano que define somar la tasa de interes que trae los servicios maestros conectados a gaviota, o si toma la tasa de intue esta por defecto ta tabla de configuracion [PorcentajeInteresVehiculo] (acepta: true/false o 1/0)",
+                    Value = "True"
+                },
+                new Configuration
+                {
+                    Key = "ServicioTasaGaviota",
+                    Description = "Estructura: url del servicio mastro para obtener la tasa de interes de gaviota, key, clave, (cada uno de los elementos deben ir separados por coma [,] y solo son permitidas 3 llaves en el orden en el que se indicaron al inicio de la descripción, el apykey se envia en el header)",
+                    Value = "http://localhost:8081/api/v1/Fee,XApiKey,pgH7QzFHfI~5Uzsd3wRvtTwlasdS"
+                },
+                new Configuration
+                {
+                    Key = "LetraTasaGaviota",
+                    Description = "es el id de la tasa que se debe tomar del listado de la respuesta del ServicioTasaGaviota",
+                    Value = "B"
                 }
 
 
@@ -451,6 +477,13 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                     Value = 10000,
                     IsPorcentage = false,
                     CalculationPeriod = 0
+                },
+                new Feature
+                {
+                    Name = "Bonaparte",
+                    Value = 0,
+                    IsPorcentage = false,
+                    CalculationPeriod = 0
                 }
 
             };
@@ -466,6 +499,77 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                 new TypeTraction
                 {
                     Name = "4x4",
+                }
+            };
+        }
+        public static IEnumerable<Colserauto> GetDefaultColserautos()
+        {
+            return new List<Colserauto>
+            {
+                new Colserauto
+                {
+                    Name = "Dirección",
+                    Type = "string"
+                },
+                new Colserauto
+                {
+                    Name = "Aire acondicionado",
+                    Type = "bool"
+                },
+                new Colserauto
+                {
+                    Name = "Sonido",
+                    Type = "bool"
+                },
+                new Colserauto
+                {
+                    Name = "Radio",
+                    Type = "bool"
+                },
+                new Colserauto
+                {
+                    Name = "Epejos eléctricos",
+                    Type = "bool"
+                },
+                new Colserauto
+                {
+                    Name = "Alarma",
+                    Type = "bool"
+                },
+                new Colserauto
+                {
+                    Name = "Sensor de parqueo",
+                    Type = "bool"
+                },
+                new Colserauto
+                {
+                    Name = "Latoneria",
+                    Type = "Numerico"
+                },
+                new Colserauto
+                {
+                    Name = "Pintura",
+                    Type = "Numerico"
+                },
+                new Colserauto
+                {
+                    Name = "Vidrios",
+                    Type = "Numerico"
+                },
+                new Colserauto
+                {
+                    Name = "Chasis",
+                    Type = "Numerico"
+                },
+                new Colserauto
+                {
+                    Name = "Tapiceria",
+                    Type = "Numerico"
+                },
+                new Colserauto
+                {
+                    Name = "Fugas de fluidos",
+                    Type = "Numerico"
                 }
             };
         }

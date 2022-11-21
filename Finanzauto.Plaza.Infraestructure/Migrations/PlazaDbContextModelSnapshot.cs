@@ -53,6 +53,77 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                     b.ToTable("Cities", "P");
                 });
 
+            modelBuilder.Entity("Finanzauto.Plaza.Domain.Colserauto", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("LastModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Colserautos", "P");
+                });
+
+            modelBuilder.Entity("Finanzauto.Plaza.Domain.ColserautoVehicle", b =>
+                {
+                    b.Property<int>("ColserautoId")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("VehicleId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool?>("BoolValue")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("LastModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("NumericValue")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("StringValue")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.HasKey("ColserautoId", "VehicleId");
+
+                    b.HasIndex("VehicleId");
+
+                    b.ToTable("ColserautoVehicles", "P");
+                });
+
             modelBuilder.Entity("Finanzauto.Plaza.Domain.Condition", b =>
                 {
                     b.Property<int>("Id")
@@ -503,6 +574,9 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
+                    b.Property<int>("Capacity")
+                        .HasColumnType("int");
+
                     b.Property<string>("ChassisNumber")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -539,6 +613,13 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
 
                     b.Property<decimal?>("Discount")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Distplacement")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Doors")
+                        .HasColumnType("int");
 
                     b.Property<string>("Engine")
                         .IsRequired()
@@ -577,10 +658,9 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
-                    b.Property<string>("Mileage")
-                        .IsRequired()
+                    b.Property<decimal>("Mileage")
                         .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("Model")
                         .IsRequired()
@@ -609,6 +689,10 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
+                    b.Property<string>("Serie")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("ServiceId")
                         .HasColumnType("int");
 
@@ -635,6 +719,10 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<string>("VinNumber")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("VehicleId");
 
                     b.HasIndex("ConditionId");
@@ -656,6 +744,25 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                     b.HasIndex("TypeTransmissionId");
 
                     b.ToTable("Vehicles", "P");
+                });
+
+            modelBuilder.Entity("Finanzauto.Plaza.Domain.ColserautoVehicle", b =>
+                {
+                    b.HasOne("Finanzauto.Plaza.Domain.Colserauto", "Colserauto")
+                        .WithMany("ColserautoVehicles")
+                        .HasForeignKey("ColserautoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Finanzauto.Plaza.Domain.Vehicle", "Vehicle")
+                        .WithMany("ColserautoVehicles")
+                        .HasForeignKey("VehicleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Colserauto");
+
+                    b.Navigation("Vehicle");
                 });
 
             modelBuilder.Entity("Finanzauto.Plaza.Domain.Image", b =>
@@ -751,6 +858,16 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                     b.Navigation("TypeTraction");
 
                     b.Navigation("TypeTransmission");
+                });
+
+            modelBuilder.Entity("Finanzauto.Plaza.Domain.Colserauto", b =>
+                {
+                    b.Navigation("ColserautoVehicles");
+                });
+
+            modelBuilder.Entity("Finanzauto.Plaza.Domain.Vehicle", b =>
+                {
+                    b.Navigation("ColserautoVehicles");
                 });
 #pragma warning restore 612, 618
         }

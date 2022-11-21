@@ -62,10 +62,15 @@ namespace Finanzauto.Plaza.Domain
         public int TypeBodyworkId { get; set; } // tipo carroceria
         
         [StringLength(30)]
-        public string Mileage { get; set; }     // Kilometraje
+        public decimal Mileage { get; set; }     // Kilometraje
         public string? Description { get; set; }
         public int TypeTransmissionId { get; set; } // Automatica/Manual*
         public int TypeTractionId { get; set; }
+        public string Distplacement { get; set; } //cilindraje
+        public string Serie { get; set; } // numero de serie
+        public int Doors { get; set; } //Puertas
+        public int Capacity { get; set; } //Capacidad
+        public string VinNumber { get; set; } // ' numero de vin
 
         public virtual StatusVehicle StatusVehicle { get; set; }
         public virtual TypeTransmission TypeTransmission { get; set; }
@@ -76,7 +81,7 @@ namespace Finanzauto.Plaza.Domain
         public virtual Service Service { get; set; }
         public virtual Origin Origin { get; set; }
         public virtual TypeTraction TypeTraction { get; set; }
-
+        public virtual ICollection<ColserautoVehicle> ColserautoVehicles { get; set; }
 
     }
 }

@@ -26,6 +26,7 @@ namespace Finanzauto.Plaza.Application.Specifications.Vehicles
         public int? OfficeId { get; set; }       // Sede
         public int? TypeBodyworkId { get; set; } // tipo carroceria
         public int? TypeTransmissionId { get; set; } // Automatica/Manual*
+        public int? TypeTractionId { get; set; } // Automatica/Manual*
         public decimal? PriceMin { get; set; } // Precio minimo
         public decimal? PriceMax { get; set; } // Precio Maximo 
         public decimal? MileageMin { get; set; } // Kilometraje minimo

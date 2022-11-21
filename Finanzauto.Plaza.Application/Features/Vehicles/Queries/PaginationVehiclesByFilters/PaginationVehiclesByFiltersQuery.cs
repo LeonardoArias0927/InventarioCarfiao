@@ -16,11 +16,11 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehic
         public int? CodeFasecolda { get; set; }
         public string? LicencePlate { get; set; }
         public bool? LicencePlatePair { get; set; } // Placa par o implar
-        public int? ModelId { get; set; }         // año 
+        public string? ModelId { get; set; }         // año 
         public int? ServiceId { get; set; }       // publico , particular
-        public int? BrandId { get; set; }         // Marca 
+        public string? BrandId { get; set; }         // Marca 
         public int? OriginId { get; set; }        //Finanzauto, Fasecolda
-        public int? ClassId { get; set; }
+        public string? ClassId { get; set; }
         public DateTime? DateEntry { get; set; } // Fecha Ingreso
         public int? LineId { get; set; }        //Referencia 1
         public int? ConditionId { get; set; }    // Usado / Nuevo

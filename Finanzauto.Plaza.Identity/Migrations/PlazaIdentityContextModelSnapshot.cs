@@ -136,16 +136,16 @@ namespace Finanzauto.Plaza.Identity.Migrations
                         {
                             Id = "8113E511-2B51-43A6-AE54-87FEE00C9546",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "580ad2ce-8f26-4bfa-8be9-aee00ec12ee6",
+                            ConcurrencyStamp = "6403624f-1230-4f1a-8bc2-f10bc1e23475",
                             Email = "admin@gmail.com",
                             EmailConfirmed = true,
                             LastName = "Admin",
                             LockoutEnabled = false,
                             Name = "Usuario",
                             NormalizedEmail = "ADMIN@GMAIL.COM",
-                            PasswordHash = "AQAAAAEAACcQAAAAEOpfl4pOjtOwwYroG9CEJiNT9VJtMst3rA3Ith50rIhNu2RSmsGozA4v477RpfjmUg==",
+                            PasswordHash = "AQAAAAEAACcQAAAAEJtfxYqyn0TCHZPXFFE8HjqDXb4g/q/PVGPb6WE3zttXR1GapuJn0qN0dQ5YeE34Dg==",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "0aaba8a6-14c5-4c9c-a115-3b521272070a",
+                            SecurityStamp = "0641d0bc-321a-4cc2-b871-ec4369a79c4b",
                             TwoFactorEnabled = false,
                             UserName = "10102103"
                         },
@@ -153,16 +153,16 @@ namespace Finanzauto.Plaza.Identity.Migrations
                         {
                             Id = "F9225B41-479A-4FF5-B06D-8FAD2C322094",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "12392ec3-b11b-498e-8242-84a4821bfccc",
+                            ConcurrencyStamp = "a381dbd4-39e2-48dc-8aac-795f526fda71",
                             Email = "operador@gmail.com",
                             EmailConfirmed = true,
                             LastName = "Operador",
                             LockoutEnabled = false,
                             Name = "Usuario",
                             NormalizedEmail = "OPERADOR@GMAIL.COM",
-                            PasswordHash = "AQAAAAEAACcQAAAAEHQlK5lwlqPXv+16Qi5hLuDeA1YaH16OsB+2kkqudhQcC8OCgLv4rgpMxx+eCnF1OQ==",
+                            PasswordHash = "AQAAAAEAACcQAAAAECCf01AZB/t+nnJD5OpAMAtQKKNpPvZyVnEBqsb8eYAuK0fDovIk8ciBwomsqeMcIQ==",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "6a7024a2-db3a-4a63-b91a-19de3797a4cc",
+                            SecurityStamp = "faa9f3e8-5b04-4202-9200-b3dbb8a0a08b",
                             TwoFactorEnabled = false,
                             UserName = "10203104"
                         });
@@ -243,14 +243,14 @@ namespace Finanzauto.Plaza.Identity.Migrations
                         new
                         {
                             Id = "A5BEDA3F-DA46-4909-8425-99D569F1171B",
-                            ConcurrencyStamp = "81ff887a-dc5d-43ff-8366-0e67f9e8fd21",
+                            ConcurrencyStamp = "b4d91c17-8666-468f-a622-7411b0fcfccb",
                             Name = "Administrator",
                             NormalizedName = "ADMINISTRATOR"
                         },
                         new
                         {
                             Id = "2AFAAFDE-163C-4380-9705-507EEE6E66CA",
-                            ConcurrencyStamp = "b1aa3a3b-6042-454a-9141-51d62f3a4bc1",
+                            ConcurrencyStamp = "d9e337f8-668d-4c1d-9765-93dc05587de9",
                             Name = "Operator",
                             NormalizedName = "OPERATOR"
                         });

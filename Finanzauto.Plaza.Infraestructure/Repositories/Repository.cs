@@ -97,12 +97,20 @@ namespace Finanzauto.Plaza.Infrastructure.Repositories
             return entity;
         }
 
+        public void UpdateRangeAsync(T[] entities) => _context.Set<T>().AttachRange(entities);
+        public async Task<List<T>> UpdateRangeAsync(List<T> entities)
+        {
+            _context.Set<T>().AttachRange(entities);
+            entities.ForEach(x => { _context.Entry(x).State = EntityState.Modified; });
+            await _context.SaveChangesAsync();
+            return entities;
+        }
+
         public void UpdateEntity(T entity)
         {
             _context.Set<T>().Attach(entity);
             _context.Entry(entity).State = EntityState.Modified;
         }
 
-        
     }
 }
