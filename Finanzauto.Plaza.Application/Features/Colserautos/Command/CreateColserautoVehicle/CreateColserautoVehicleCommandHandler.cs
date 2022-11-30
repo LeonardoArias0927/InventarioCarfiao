@@ -36,7 +36,7 @@ namespace Finanzauto.Plaza.Application.Features.Colserautos.Command.CreateColser
             {
                 var colserautoVehicle = _unitOfWork.Repository<ColserautoVehicle>().GetAllAsync().Result.FirstOrDefault(x => x.VehicleId == item.VehicleId && x.ColserautoId == item.ColserautoId);
                 if (colserautoVehicle == null)
-                    colserautoVHEntity.Add(colserautoVehicle);
+                    colserautoVHEntity.Add(_mapper.Map<ColserautoVehicle>(item));
             }
 
             if (colserautoVHEntity.Count > 0)

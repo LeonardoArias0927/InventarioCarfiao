@@ -41,7 +41,8 @@ namespace Finanzauto.Plaza.Application.Specifications.Vehicles
                (!specificationParams.MileageMax.HasValue || so.Mileage <= specificationParams.MileageMax) &&
                (!specificationParams.InitialFee.HasValue || so.InitialFee <= specificationParams.InitialFee) &&
                (!specificationParams.TypeTractionId.HasValue || so.TypeTractionId == specificationParams.TypeTractionId) &&
-               (!specificationParams.LicencePlatePair.HasValue || so.LicencePlatePair == specificationParams.LicencePlatePair )
+               (!specificationParams.LicencePlatePair.HasValue || so.LicencePlatePair == specificationParams.LicencePlatePair) &&
+               (!specificationParams.DateEntry.HasValue || so.DateEntry == specificationParams.DateEntry)
            )
         { }
     }

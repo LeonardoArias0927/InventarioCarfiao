@@ -13,7 +13,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehic
     public class PaginationVehiclesByFiltersQuery : PaginationBaseQuery, IRequest<PaginationVM<VehicleVM>>
     {
         public Guid? VehicleId { get; set; }
-        public int? CodeFasecolda { get; set; }
+        public string? CodeFasecolda { get; set; }
         public string? LicencePlate { get; set; }
         public bool? LicencePlatePair { get; set; } // Placa par o implar
         public string? ModelId { get; set; }         // año 

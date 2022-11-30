@@ -36,7 +36,7 @@ namespace Finanzauto.Plaza.API.Controllers
         }
 
         [HttpGet("GetColserautosByVehicleId")]
-        public async Task<ActionResult<List<ColserautoVehicleVM>>> GetColserautosByVehicleId([FromHeader] string apiKey, Guid VehicleId)
+        public async Task<ActionResult<List<ColserautoVehicleResponseVM>>> GetColserautosByVehicleId([FromHeader] string apiKey, Guid VehicleId)
         {
             if (_apiKey != apiKey)
                 throw new BadRequestException("apikey no valida.");

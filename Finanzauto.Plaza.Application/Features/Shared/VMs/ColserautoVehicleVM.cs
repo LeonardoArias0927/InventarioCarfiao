@@ -13,8 +13,6 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
         public Guid VehicleId { get; set; }
 
         [StringLength(250)]
-        public string? StringValue { get; set; }
-        public bool? BoolValue { get; set; }
-        public decimal? NumericValue { get; set; }
+        public string? Value { get; set; }
     }
 }

@@ -95,9 +95,6 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                     b.Property<Guid>("VehicleId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<bool?>("BoolValue")
-                        .HasColumnType("bit");
-
                     b.Property<string>("CreatedBy")
                         .HasColumnType("nvarchar(max)");
 
@@ -110,10 +107,7 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                     b.Property<DateTime?>("LastModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<decimal?>("NumericValue")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<string>("StringValue")
+                    b.Property<string>("value")
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
 

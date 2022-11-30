@@ -10,6 +10,7 @@ using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Net;
 using System.Text;
@@ -37,9 +38,9 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
         public int? Term { get; set; }
         public decimal MonthlyFee { get; set; }
         public decimal RealValue { get; set; }
-        public decimal InterestValue { get; set; }
+        public decimal Tasa { get; set; }
 
-        public async Task<PriceCalculatorVM> GetTotalValueVehicleAsync(decimal GrossValue, decimal InitialFee, int? Term, decimal Interest)
+        public async Task<PriceCalculatorVM> GetTotalValueVehicleAsync(decimal GrossValue, decimal InitialFee, int? Term, decimal Tasa)
         {
             PriceCalculatorVM priceCalculatorVM = new PriceCalculatorVM()
             {
@@ -50,11 +51,11 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
 
             List<Feature> features = (List<Feature>)await _unitOfWork.Repository<Feature>().GetAllAsync();
 
-            if (Interest == 0)
+            if (Tasa == 0)
             {
                 if (!Boolean.Parse(_mediator.Send(new GetConfigurationByKeyQuery("TasaGaviota")).Result.Value))
                 {
-                    Interest = Decimal.Parse(_mediator.Send(new GetConfigurationByKeyQuery("PorcentajeInteresVehiculo")).Result.Value);
+                    Tasa = Decimal.Parse(_mediator.Send(new GetConfigurationByKeyQuery("PorcentajeInteresVehiculo")).Result.Value);
                 }
                 else
                 {
@@ -95,8 +96,12 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
                     {
                         throw new BadRequestException("Error: " + ex.Message);
                     }
-                    // (taza)
-                    Interest = modelo.FirstOrDefault(m => m.Id == LetraTasaGaviota).Value / 10;
+
+                    var formatProvider = (CultureInfo)CultureInfo.InvariantCulture.Clone();
+                    formatProvider.NumberFormat.NumberDecimalSeparator = ",";
+                    formatProvider.NumberFormat.NumberGroupSeparator = ".";
+
+                    Tasa = decimal.Parse(modelo.FirstOrDefault(m => m.Id == LetraTasaGaviota).Value.Replace(".", ","), formatProvider) / 10;
                 }
             }
 
@@ -111,7 +116,7 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
             }
 
             // LR | 24/10/2022 | Calculo de intereses (por cuota)
-            //priceCalculatorVM.InterestValue = (priceCalculatorVM.Remaining * Interest) / 100;
+            //priceCalculatorVM.TasaValue = (priceCalculatorVM.Remaining * Tasa) / 100;
 
             // LR | 16/11/2022 | Calculo de intereses (Taza amortización para calculo de intereses total)
             double capital = 0;
@@ -120,10 +125,10 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
             decimal saldo = priceCalculatorVM.Remaining;
             for (int i = 0; i < Term; i++)
             {
-                double taza = (double)Interest;
-                double iTaza = Math.Pow((double)(1 + Interest), i);
-                capital += (taza * iTaza) * (double)priceCalculatorVM.Remaining / (Math.Pow((double)(1 + Interest), (double)Term) - 1);
-                intereses += Interest * saldo;
+                double taza = (double)Tasa;
+                double iTaza = Math.Pow((double)(1 + Tasa), i);
+                capital += (taza * iTaza) * (double)priceCalculatorVM.Remaining / (Math.Pow((double)(1 + Tasa), (double)Term) - 1);
+                intereses += Tasa * saldo;
                 saldo = priceCalculatorVM.Remaining - (decimal)capital;
                 cuota = i == 0 ? Math.Round((decimal)capital, 0) + Math.Round(intereses, 0) : cuota;
             }
@@ -131,6 +136,7 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
 
             // LR | 24/10/2022 | Calculo del valor de la cuota
             priceCalculatorVM.MonthlyFee = cuota + values;
+            priceCalculatorVM.Tasa = Tasa;
 
             // LR | 24/10/2022 | Calculo del valor total del vehiculo a pagar
             priceCalculatorVM.RealValue = (priceCalculatorVM.MonthlyFee * (decimal)Term);

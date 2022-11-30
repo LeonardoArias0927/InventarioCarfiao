@@ -3,7 +3,6 @@ using Finanzauto.Plaza.Application.Features.Colserautos.Command.CreateColserauto
 using Finanzauto.Plaza.Application.Features.Colserautos.Command.CreateColserautoVehicle;
 using Finanzauto.Plaza.Application.Features.Colserautos.Command.UpdateColserauto;
 using Finanzauto.Plaza.Application.Features.Colserautos.Command.UpdateColserautoVehicle;
-using Finanzauto.Plaza.Application.Features.Images.Commands.DeleteImage;
 using Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages;
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
 using Finanzauto.Plaza.Application.Features.VehicleFeatures.Common.UpdateVehicleFeature;
@@ -61,7 +60,8 @@ namespace Finanzauto.Plaza.Application.Mappings
             CreateMap<Service, ServiceVM>();
             CreateMap<Colserauto, ColserautoVM>();
             CreateMap<ColserautoVM, Colserauto>();
-            CreateMap<ColserautoVehicle, ColserautoVehicleVM>();
+            CreateMap<ColserautoVehicle, ColserautoVehicleResponseVM>()
+                .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Colserauto.Name));
             CreateMap<ColserautoVehicleVM, ColserautoVehicle>();
             #endregion
 

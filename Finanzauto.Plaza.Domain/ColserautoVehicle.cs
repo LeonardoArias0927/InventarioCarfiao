@@ -14,9 +14,7 @@ namespace Finanzauto.Plaza.Domain
         public Guid VehicleId { get; set; }
 
         [StringLength(250)]
-        public string? StringValue { get; set; }
-        public bool? BoolValue { get; set; }
-        public decimal? NumericValue { get; set; }
+        public string? value { get; set; }
         public virtual Vehicle Vehicle { get; set; }
         public virtual Colserauto Colserauto { get; set; }
 
