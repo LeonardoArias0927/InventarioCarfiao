@@ -405,7 +405,17 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                 },
                 new Term
                 {
+                    NumMonths = 18,
+                    Default = false
+                },
+                new Term
+                {
                     NumMonths = 24,
+                    Default = false
+                },
+                new Term
+                {
+                    NumMonths = 30,
                     Default = false
                 },
                 new Term
@@ -415,8 +425,23 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                 },
                 new Term
                 {
+                    NumMonths = 42,
+                    Default = false
+                },
+                new Term
+                {
+                    NumMonths = 54,
+                    Default = false
+                },
+                new Term
+                {
                     NumMonths = 60,
                     Default = true
+                },
+                new Term
+                {
+                    NumMonths = 66,
+                    Default = false
                 },
                 new Term
                 {
