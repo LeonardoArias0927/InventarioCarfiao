@@ -6,7 +6,6 @@ using Finanzauto.Plaza.Application.Specifications.Images;
 using Finanzauto.Plaza.Application.Specifications.Vehicles;
 using Finanzauto.Plaza.Domain;
 using MediatR;
-using System.Data.Common;
 
 namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehiclesByFilters
 {

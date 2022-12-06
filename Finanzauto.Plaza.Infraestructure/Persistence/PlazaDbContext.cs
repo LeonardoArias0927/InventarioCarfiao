@@ -76,5 +76,12 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
         public DbSet<TypeTraction> TypeTractions { get; set; }
         public DbSet<Colserauto> Colserautos { get; set; }
         public DbSet<ColserautoVehicle> ColserautoVehicles { get; set; }
+        public DbSet<DetailRequest> DetailRequests { get; set; }
+        public DbSet<Observation> Observations { get; set; }
+        public DbSet<Request> Request { get; set; }
+        public DbSet<TypeObservation> TypeObservations { get; set; }
+        public DbSet<TypeRequest> TypeRequests { get; set; }
+        public DbSet<TypeVisit> TypeVisits { get; set; }
+        public DbSet<UserTypeRequest> UsersTypeRequest { get; set; }
     }
 }

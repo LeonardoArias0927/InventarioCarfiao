@@ -191,6 +191,46 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                     b.ToTable("Configurations", "P");
                 });
 
+            modelBuilder.Entity("Finanzauto.Plaza.Domain.DetailRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
+
+                    b.Property<bool?>("Acepted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("LastModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("RequestId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("Value")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RequestId");
+
+                    b.ToTable("DetailRequests", "P");
+                });
+
             modelBuilder.Entity("Finanzauto.Plaza.Domain.Feature", b =>
                 {
                     b.Property<int>("Id")
@@ -278,6 +318,52 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                     b.ToTable("Images", "P");
                 });
 
+            modelBuilder.Entity("Finanzauto.Plaza.Domain.Observation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DetailRequestId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DetalRequestId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("LastModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("StatusVehicleId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TypeObservationId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Value")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DetailRequestId");
+
+                    b.HasIndex("StatusVehicleId");
+
+                    b.HasIndex("TypeObservationId");
+
+                    b.ToTable("Observations", "P");
+                });
+
             modelBuilder.Entity("Finanzauto.Plaza.Domain.Office", b =>
                 {
                     b.Property<int>("Id")
@@ -340,6 +426,60 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Origins", "P");
+                });
+
+            modelBuilder.Entity("Finanzauto.Plaza.Domain.Request", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("LastModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Location")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("ProviderId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("ScheduledDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("StatusVehicleId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TypeRequestId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TypeVisitId")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("VehicleId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StatusVehicleId");
+
+                    b.HasIndex("TypeRequestId");
+
+                    b.HasIndex("TypeVisitId");
+
+                    b.HasIndex("VehicleId");
+
+                    b.ToTable("Request", "P");
                 });
 
             modelBuilder.Entity("Finanzauto.Plaza.Domain.Service", b =>
@@ -492,6 +632,69 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                     b.ToTable("TypeFuels", "P");
                 });
 
+            modelBuilder.Entity("Finanzauto.Plaza.Domain.TypeObservation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("LastModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TypeObservations", "P");
+                });
+
+            modelBuilder.Entity("Finanzauto.Plaza.Domain.TypeRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("LastModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TypeRequests", "P");
+                });
+
             modelBuilder.Entity("Finanzauto.Plaza.Domain.TypeTraction", b =>
                 {
                     b.Property<int>("Id")
@@ -550,6 +753,72 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("TypeTransmissions", "P");
+                });
+
+            modelBuilder.Entity("Finanzauto.Plaza.Domain.TypeVisit", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("LastModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TypeVisits", "P");
+                });
+
+            modelBuilder.Entity("Finanzauto.Plaza.Domain.UserTypeRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("LastModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("TypeRequestId")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TypeRequestId");
+
+                    b.ToTable("UsersTypeRequest", "P");
                 });
 
             modelBuilder.Entity("Finanzauto.Plaza.Domain.Vehicle", b =>
@@ -759,6 +1028,17 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                     b.Navigation("Vehicle");
                 });
 
+            modelBuilder.Entity("Finanzauto.Plaza.Domain.DetailRequest", b =>
+                {
+                    b.HasOne("Finanzauto.Plaza.Domain.Request", "Request")
+                        .WithMany()
+                        .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Request");
+                });
+
             modelBuilder.Entity("Finanzauto.Plaza.Domain.Image", b =>
                 {
                     b.HasOne("Finanzauto.Plaza.Domain.Vehicle", "Vehicle")
@@ -770,6 +1050,33 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                     b.Navigation("Vehicle");
                 });
 
+            modelBuilder.Entity("Finanzauto.Plaza.Domain.Observation", b =>
+                {
+                    b.HasOne("Finanzauto.Plaza.Domain.DetailRequest", "DetailRequest")
+                        .WithMany()
+                        .HasForeignKey("DetailRequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Finanzauto.Plaza.Domain.StatusVehicle", "StatusVehicle")
+                        .WithMany()
+                        .HasForeignKey("StatusVehicleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Finanzauto.Plaza.Domain.TypeObservation", "TypeObservation")
+                        .WithMany()
+                        .HasForeignKey("TypeObservationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("DetailRequest");
+
+                    b.Navigation("StatusVehicle");
+
+                    b.Navigation("TypeObservation");
+                });
+
             modelBuilder.Entity("Finanzauto.Plaza.Domain.Office", b =>
                 {
                     b.HasOne("Finanzauto.Plaza.Domain.City", "City")
@@ -779,6 +1086,50 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("City");
+                });
+
+            modelBuilder.Entity("Finanzauto.Plaza.Domain.Request", b =>
+                {
+                    b.HasOne("Finanzauto.Plaza.Domain.StatusVehicle", "StatusVehicle")
+                        .WithMany()
+                        .HasForeignKey("StatusVehicleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Finanzauto.Plaza.Domain.TypeRequest", "TypeRequest")
+                        .WithMany()
+                        .HasForeignKey("TypeRequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Finanzauto.Plaza.Domain.TypeVisit", "TypeVisit")
+                        .WithMany()
+                        .HasForeignKey("TypeVisitId");
+
+                    b.HasOne("Finanzauto.Plaza.Domain.Vehicle", "Vehicle")
+                        .WithMany()
+                        .HasForeignKey("VehicleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("StatusVehicle");
+
+                    b.Navigation("TypeRequest");
+
+                    b.Navigation("TypeVisit");
+
+                    b.Navigation("Vehicle");
+                });
+
+            modelBuilder.Entity("Finanzauto.Plaza.Domain.UserTypeRequest", b =>
+                {
+                    b.HasOne("Finanzauto.Plaza.Domain.TypeRequest", "TypeRequest")
+                        .WithMany()
+                        .HasForeignKey("TypeRequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TypeRequest");
                 });
 
             modelBuilder.Entity("Finanzauto.Plaza.Domain.Vehicle", b =>

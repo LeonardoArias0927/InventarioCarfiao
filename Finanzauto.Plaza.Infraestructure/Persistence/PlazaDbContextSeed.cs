@@ -123,6 +123,14 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                 await context.SaveChangesAsync();
                 logger.LogInformation("Insertando datos predeterminados - colserautos");
             }
+
+            if (!context.TypeRequests!.Any())
+            {
+                var logger = loggerFactory.CreateLogger<PlazaDbContext>();
+                context.TypeRequests!.AddRange(GetDefaultTypeRequests());
+                await context.SaveChangesAsync();
+                logger.LogInformation("Insertando datos predeterminados - Type Requests");
+            }
         }
         public static IEnumerable<StatusVehicle> GetDefaultStatusVehicles()
         {
@@ -143,6 +151,30 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                 new StatusVehicle
                 {
                     Name = "Comprado",
+                },
+                new StatusVehicle
+                {
+                    Name = "En Limpieza",
+                },
+                new StatusVehicle
+                {
+                    Name = "En Instalacion GPS",
+                },
+                new StatusVehicle
+                {
+                    Name = "En Alistamiento",
+                },
+                new StatusVehicle
+                {
+                    Name = "En Reparacion",
+                },
+                new StatusVehicle
+                {
+                    Name = "Reservado",
+                },
+                new StatusVehicle
+                {
+                    Name = "En Vitrina",
                 }
             };
         }
@@ -595,6 +627,32 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                 {
                     Name = "Fugas de fluidos",
                     Type = "Numerico"
+                }
+            };
+        }
+        public static IEnumerable<TypeRequest> GetDefaultTypeRequests()
+        {
+            return new List<TypeRequest>
+            {
+                new TypeRequest
+                {
+                    Name = "Reparación",
+                    Active = true
+                },
+                new TypeRequest
+                {
+                    Name = "Limpieza",
+                    Active = true
+                },
+                new TypeRequest
+                {
+                    Name = "Alistamiento",
+                    Active = true
+                },
+                new TypeRequest
+                {
+                    Name = "Instalación GPS",
+                    Active = true
                 }
             };
         }

@@ -38,7 +38,8 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
         public int? Term { get; set; }
         public decimal MonthlyFee { get; set; }
         public decimal RealValue { get; set; }
-        public decimal Tasa { get; set; }
+        public decimal Rate { get; set; }
+        public string RateId { get; set; }
 
         public async Task<PriceCalculatorVM> GetTotalValueVehicleAsync(decimal GrossValue, decimal InitialFee, int? Term, decimal Tasa)
         {
@@ -100,7 +101,7 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
                     var formatProvider = (CultureInfo)CultureInfo.InvariantCulture.Clone();
                     formatProvider.NumberFormat.NumberDecimalSeparator = ",";
                     formatProvider.NumberFormat.NumberGroupSeparator = ".";
-
+                    priceCalculatorVM.RateId = LetraTasaGaviota;
                     Tasa = decimal.Parse(modelo.FirstOrDefault(m => m.Id == LetraTasaGaviota).Value.Replace(".", ","), formatProvider) / 10;
                 }
             }
@@ -136,7 +137,7 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
 
             // LR | 24/10/2022 | Calculo del valor de la cuota
             priceCalculatorVM.MonthlyFee = cuota + values;
-            priceCalculatorVM.Tasa = Tasa;
+            priceCalculatorVM.Rate = Tasa;
 
             // LR | 24/10/2022 | Calculo del valor total del vehiculo a pagar
             priceCalculatorVM.RealValue = (priceCalculatorVM.MonthlyFee * (decimal)Term);
