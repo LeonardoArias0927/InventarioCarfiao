@@ -10,11 +10,9 @@ namespace Finanzauto.Plaza.Domain
 {
     public class Observation : BaseDomainModel
     {
-        public decimal Value { get; set; }   
-        public int TypeObservationId { get; set; }
+        public string Value { get; set; }   
         public int StatusVehicleId { get; set; }
-        public int DetalRequestId { get; set; }
-        public virtual TypeObservation TypeObservation { get; set; }
+        public int DetailRequestId { get; set; }
         public virtual StatusVehicle StatusVehicle { get; set; }
         public virtual DetailRequest DetailRequest { get; set; }
 

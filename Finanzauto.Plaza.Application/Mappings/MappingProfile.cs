@@ -24,31 +24,7 @@ namespace Finanzauto.Plaza.Application.Mappings
         public MappingProfile()
         {
             #region Queries
-            CreateMap<Vehicle, VehicleVM>()
-                .ForMember(dest => dest.CodeFasecolda, opt => opt.MapFrom(src => src.CodeFasecolda))
-                .ForMember(dest => dest.VehicleId, opt => opt.MapFrom(src => src.VehicleId))
-                .ForMember(dest => dest.LicencePlate, opt => opt.MapFrom(src => src.LicencePlate))
-                .ForMember(dest => dest.BrandId, opt => opt.MapFrom(src => src.BrandId))
-                .ForMember(dest => dest.ClassId, opt => opt.MapFrom(src => src.ClassId))
-                .ForMember(dest => dest.LineId, opt => opt.MapFrom(src => src.LineId))
-                .ForMember(dest => dest.ModelId, opt => opt.MapFrom(src => src.ModelId))
-                .ForMember(dest => dest.ConditionId, opt => opt.MapFrom(src => src.ConditionId))
-                .ForMember(dest => dest.MainColor, opt => opt.MapFrom(src => src.MainColor))
-                .ForMember(dest => dest.SecondaryColor, opt => opt.MapFrom(src => src.SecondaryColor))
-                .ForMember(dest => dest.TypeFuelId, opt => opt.MapFrom(src => src.TypeFuelId))
-                .ForMember(dest => dest.TypeFuel, opt => opt.MapFrom(src => src.TypeFuel.Name))
-                .ForMember(dest => dest.OfficeId, opt => opt.MapFrom(src => src.OfficeId))
-                .ForMember(dest => dest.Office, opt => opt.MapFrom(src => src.Office.Name))
-                .ForMember(dest => dest.Engine, opt => opt.MapFrom(src => src.Engine))
-                .ForMember(dest => dest.TypeTransmissionId, opt => opt.MapFrom(src => src.TypeTransmissionId))
-                .ForMember(dest => dest.TypeTransmission, opt => opt.MapFrom(src => src.TypeTransmission.Name))
-                .ForMember(dest => dest.Mileage, opt => opt.MapFrom(src => src.Mileage))
-                .ForMember(dest => dest.Description, opt => opt.MapFrom(src => src.Description))
-                .ForMember(dest => dest.GrossValue, opt => opt.MapFrom(src => src.GrossValue))
-                .ForMember(dest => dest.RealValue, opt => opt.MapFrom(src => src.RealValue))
-                .ForMember(dest => dest.Discount, opt => opt.MapFrom(src => src.Discount))
-                .ForMember(dest => dest.StatusVehicleId, opt => opt.MapFrom(src => src.StatusVehicleId));
-
+            CreateMap<Vehicle, VehicleVM>();
             CreateMap<Condition, ConditionVM>();
             CreateMap<Origin, OriginVM>();
             CreateMap<TypeFuel, TypeFuelVM>();
@@ -72,6 +48,8 @@ namespace Finanzauto.Plaza.Application.Mappings
             CreateMap<DetailRequestVM, DetailRequest>();
             CreateMap<TypeRequest, TypeRequestVM>();
             CreateMap<TypeVisit, TypeVisitVM>();
+            CreateMap<ObservationVM, Observation>();
+            CreateMap<Observation, ObservationVM>();
             #endregion
 
             #region Commands
@@ -85,7 +63,6 @@ namespace Finanzauto.Plaza.Application.Mappings
             CreateMap<UpdateVehicleFeatureCommand, Feature>();
             CreateMap<UpdateColserautoCommand, Colserauto>();
             CreateMap<UpdateColserautoVehicleCommand, ColserautoVehicle>();
-
             CreateMap<UploadImagesCommand, ImageVehicleVM>();
             #endregion
 

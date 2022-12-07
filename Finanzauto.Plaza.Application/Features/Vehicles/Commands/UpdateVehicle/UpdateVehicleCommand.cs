@@ -61,6 +61,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle
         public int Doors { get; set; } //Puertas
         public int Capacity { get; set; } //Capacidad
         public string VinNumber { get; set; } // ' numero de vin
-
+        public decimal VHInsurance { get; set; } // Seguro de vehiculo
+        public decimal BasicMaintenance { get; set; } // valor del mantenimiento basico
     }
 }

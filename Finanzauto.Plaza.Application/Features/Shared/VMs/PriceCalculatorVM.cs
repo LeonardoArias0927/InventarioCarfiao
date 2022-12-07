@@ -43,6 +43,7 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
 
         public async Task<PriceCalculatorVM> GetTotalValueVehicleAsync(decimal GrossValue, decimal InitialFee, int? Term, decimal Tasa)
         {
+
             PriceCalculatorVM priceCalculatorVM = new PriceCalculatorVM()
             {
                 // LR | 2/10/2022 | Calcular valor restante del valor bruto - la cuota inicial

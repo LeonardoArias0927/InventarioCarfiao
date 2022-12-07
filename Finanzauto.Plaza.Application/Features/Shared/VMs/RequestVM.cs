@@ -11,7 +11,10 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
     {
         public int Id { get; set; }
         public Guid VehicleId { get; set; }
+        public string? LicencePlate { get; set; }
+        public string? Brand { get; set; }
         public int StatusVehicleId { get; set; }
+        public string? Status { get; set; }
         public DateTime? ScheduledDate { get; set; }
         public int TypeRequestId { get; set; }
         public string? TypeRequest { get; set; }

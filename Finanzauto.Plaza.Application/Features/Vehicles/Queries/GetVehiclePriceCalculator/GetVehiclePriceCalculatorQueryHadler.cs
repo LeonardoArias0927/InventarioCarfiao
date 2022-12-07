@@ -46,6 +46,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.GetVehiclePrice
             priceCalculatorVM.RealValue = priceCalculator.RealValue;
             priceCalculatorVM.MonthlyFee = priceCalculator.MonthlyFee;
             priceCalculatorVM.Rate = priceCalculator.Rate;
+            priceCalculatorVM.RateId = priceCalculator.RateId;
 
             return priceCalculatorVM;
 

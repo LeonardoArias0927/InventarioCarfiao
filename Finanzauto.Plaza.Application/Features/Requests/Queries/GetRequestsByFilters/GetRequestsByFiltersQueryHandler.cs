@@ -36,11 +36,26 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Queries.GetRequestsByFi
 
             foreach (var item in orders)
             {
+                item.LicencePlate = _unitOfWork.Repository<Vehicle>().GetByIdAsync(item.VehicleId).Result.LicencePlate;
+                item.Brand = _unitOfWork.Repository<Vehicle>().GetByIdAsync(item.VehicleId).Result.Brand;
+                item.Status = _unitOfWork.Repository<StatusVehicle>().GetByIdAsync(item.StatusVehicleId).Result.Name;
+                item.TypeRequest = _unitOfWork.Repository<TypeRequest>().GetByIdAsync(item.TypeRequestId).Result.Name;
+                item.TypeVisit = item.TypeVisitId != null? _unitOfWork.Repository<TypeVisit>().GetByIdAsync((int)item.TypeVisitId).Result.Name : null;
+
                 var _spec = new DetailRequestsByIdSpecification(item.Id);
                 var detailRequests = await _unitOfWork.Repository<DetailRequest>().GetAllWithSpec(_spec);
-                var detailRequestsVM = _mapper.Map<List<DetailRequestVM>>(detailRequests);
+                item.DetailRequests = _mapper.Map<List<DetailRequestVM>>(detailRequests);
+                
+                foreach (var detail in item.DetailRequests)
+                {
+                    var observations = _unitOfWork.Repository<Observation>().GetAllAsync().Result.Where(x => x.DetailRequestId == detail.Id);
+                    detail.Observations = _mapper.Map<List<ObservationVM>>(observations);
 
-                item.DetailRequests = detailRequestsVM;
+                    foreach (var observation in detail.Observations)
+                    {
+                        observation.Status = _unitOfWork.Repository<StatusVehicle>().GetByIdAsync(observation.StatusVehicleId).Result.Name;
+                    }
+                }
             }
 
             var pagination = new PaginationVM<RequestVM>

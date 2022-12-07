@@ -16,9 +16,17 @@ namespace Finanzauto.Plaza.Infrastructure.Repositories
         
         public async Task<T> AddAsync(T entity)
         {
-            _context.Set<T>().Add(entity);  
-            await _context.SaveChangesAsync();
-            return entity;
+            try
+            {
+                _context.Set<T>().Add(entity);
+                await _context.SaveChangesAsync();
+                return entity;
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+            
         }
 
         public async Task<T[]> AddRangeAsync(T[] entities)

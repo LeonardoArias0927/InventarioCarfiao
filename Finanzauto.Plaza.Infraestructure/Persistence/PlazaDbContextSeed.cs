@@ -1,4 +1,5 @@
-﻿using Finanzauto.Plaza.Domain;
+﻿using Finanzauto.Plaza.Application.Features.Shared.VMs;
+using Finanzauto.Plaza.Domain;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
@@ -130,6 +131,14 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                 context.TypeRequests!.AddRange(GetDefaultTypeRequests());
                 await context.SaveChangesAsync();
                 logger.LogInformation("Insertando datos predeterminados - Type Requests");
+            }
+
+            if (!context.TypeVisits!.Any())
+            {
+                var logger = loggerFactory.CreateLogger<PlazaDbContext>();
+                context.TypeVisits!.AddRange(GetDefaultTypeVisits());
+                await context.SaveChangesAsync();
+                logger.LogInformation("Insertando datos predeterminados - TypeVisits");
             }
         }
         public static IEnumerable<StatusVehicle> GetDefaultStatusVehicles()
@@ -652,6 +661,22 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                 new TypeRequest
                 {
                     Name = "Instalación GPS",
+                    Active = true
+                }
+            };
+        }
+        public static IEnumerable<TypeVisit> GetDefaultTypeVisits()
+        {
+            return new List<TypeVisit>
+            {
+                new TypeVisit
+                {
+                    Name = "Visita en taller",
+                    Active = true
+                },
+                new TypeVisit
+                {
+                    Name = "Visita a domicilio",
                     Active = true
                 }
             };

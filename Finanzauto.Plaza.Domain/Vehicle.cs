@@ -71,6 +71,8 @@ namespace Finanzauto.Plaza.Domain
         public int Doors { get; set; } //Puertas
         public int Capacity { get; set; } //Capacidad
         public string VinNumber { get; set; } // ' numero de vin
+        public decimal VHInsurance { get; set; } // Seguro de vehiculo
+        public decimal BasicMaintenance { get; set; } // valor del mantenimiento basico
 
         public virtual StatusVehicle StatusVehicle { get; set; }
         public virtual TypeTransmission TypeTransmission { get; set; }

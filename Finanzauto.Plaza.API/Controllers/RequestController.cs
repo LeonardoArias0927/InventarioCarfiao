@@ -1,15 +1,11 @@
-﻿using Finanzauto.Plaza.Application.Features.Configurations.Queries.GetConfigurationByKey;
-using Finanzauto.Plaza.Application.Features.Requests.Command.CreateRequest;
+﻿using Finanzauto.Plaza.Application.Features.Requests.Command.CreateRequest;
 using Finanzauto.Plaza.Application.Features.Requests.Command.UpdateRequest;
 using Finanzauto.Plaza.Application.Features.Requests.Queries.GetRequestsByFilters;
 using Finanzauto.Plaza.Application.Features.Shared.Queries;
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
-using Finanzauto.Plaza.Application.Features.StatusVehicles.GetAllStatusVehiclesQuery;
 using Finanzauto.Plaza.Application.Features.TypeRequests.Queries.GetAllTypeRequestsQuery;
 using Finanzauto.Plaza.Application.Features.TypeVisits.Queries.GetAllTypeVisitsQuery;
-using Finanzauto.Plaza.Domain;
 using MediatR;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Finanzauto.Plaza.API.Controllers

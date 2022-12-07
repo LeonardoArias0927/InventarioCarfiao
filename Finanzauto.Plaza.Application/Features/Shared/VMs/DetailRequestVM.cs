@@ -13,5 +13,6 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
         public string Description { get; set; }
         public decimal? Value { get; set; }
         public bool? Acepted { get; set; }
+        public List<ObservationVM>? Observations { get; set; }
     }
 }
