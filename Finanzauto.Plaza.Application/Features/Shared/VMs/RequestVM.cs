@@ -18,11 +18,12 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
         public DateTime? ScheduledDate { get; set; }
         public int TypeRequestId { get; set; }
         public string? TypeRequest { get; set; }
-        public Guid ProviderId { get; set; }
+        public string ProviderId { get; set; }
         public string? Provider { get; set; }
         public string? Location { get; set; }
         public int? TypeVisitId { get; set; }
         public string? TypeVisit { get; set; }
+        public DateTime? CreatedDate { get; set; }
         public List<DetailRequestVM>? DetailRequests { get; set; }
     }
 }

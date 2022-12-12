@@ -34,7 +34,7 @@ namespace Finanzauto.Plaza.API.Controllers
         }
 
 #if !DEBUG
-        [Authorize(Roles = "Administrator,Operator")]
+        [Authorize(Roles = "Administrator,Provider")]
 #endif
         [HttpPost("UpdateVehicleFeature")]
         public async Task<ActionResult<int>> UpdateVehicleFeature([FromBody] UpdateVehicleFeatureCommand command)

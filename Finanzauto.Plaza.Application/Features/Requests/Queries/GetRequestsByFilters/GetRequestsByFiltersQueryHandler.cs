@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Finanzauto.Plaza.Application.Contracts.Identity;
 using Finanzauto.Plaza.Application.Contracts.Persistence;
 using Finanzauto.Plaza.Application.Features.Shared.Queries;
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
@@ -12,11 +13,13 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Queries.GetRequestsByFi
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
+        private readonly IAuthService _authService;
 
-        public GetRequestsByFiltersQueryHandler(IUnitOfWork unitOfWork, IMapper mapper)
+        public GetRequestsByFiltersQueryHandler(IUnitOfWork unitOfWork, IMapper mapper, IAuthService authService)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
+            _authService = authService;
         }
 
         public async Task<PaginationVM<RequestVM>> Handle(GetRequestsByFiltersQuery request, CancellationToken cancellationToken)
@@ -41,6 +44,8 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Queries.GetRequestsByFi
                 item.Status = _unitOfWork.Repository<StatusVehicle>().GetByIdAsync(item.StatusVehicleId).Result.Name;
                 item.TypeRequest = _unitOfWork.Repository<TypeRequest>().GetByIdAsync(item.TypeRequestId).Result.Name;
                 item.TypeVisit = item.TypeVisitId != null? _unitOfWork.Repository<TypeVisit>().GetByIdAsync((int)item.TypeVisitId).Result.Name : null;
+                item.Provider =  !String.IsNullOrEmpty(item.ProviderId)? _authService.GetUsers(item.ProviderId).Result.FirstOrDefault().Name 
+                    + " " + _authService.GetUsers(item.ProviderId).Result.FirstOrDefault().LastName : null;
 
                 var _spec = new DetailRequestsByIdSpecification(item.Id);
                 var detailRequests = await _unitOfWork.Repository<DetailRequest>().GetAllWithSpec(_spec);

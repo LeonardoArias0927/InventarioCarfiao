@@ -85,5 +85,14 @@ namespace Finanzauto.Plaza.API.Controllers
             return await _authService.ResetPassword(request);
         }
 
+        [HttpGet("GetUsers")]
+#if !DEBUG
+            [Authorize(Roles = "Administrator")]
+#endif
+        public async Task<ActionResult<AuthResponse>> GetUsers([FromQuery] string? UserId)
+        {
+            return Ok(await _authService.GetUsers(UserId));
+        }
+
     }
 }

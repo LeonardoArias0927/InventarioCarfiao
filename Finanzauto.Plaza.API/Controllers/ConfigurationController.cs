@@ -9,7 +9,7 @@ namespace Finanzauto.Plaza.API.Controllers
     [ApiController]
     [Route("api/[Controller]")]
 #if !DEBUG
-        [Authorize(Roles = "Administrator,Operator")]
+        [Authorize(Roles = "Administrator,Provider")]
 #endif
     public class ConfigurationController : ControllerBase
     {

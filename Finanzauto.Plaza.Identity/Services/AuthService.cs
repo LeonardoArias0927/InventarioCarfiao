@@ -383,5 +383,15 @@ namespace Finanzauto.Plaza.Identity.Services
 
             return true;
         }
+
+        public async Task<List<User>> GetUsers(string? UserId)
+        {
+            var users = await _userManager.Users
+                .Select(r => new User { Id = r.Id, Name = r.Name , LastName = r.LastName})
+                .Where(x => (String.IsNullOrEmpty(UserId) || x.Id == UserId)).ToListAsync();
+            if (!users.Any())
+                throw new NotFoundException($"No se encontraron usuarios registrados");
+            return users;
+        }
     }
 }

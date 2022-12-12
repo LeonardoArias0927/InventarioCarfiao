@@ -50,6 +50,8 @@ namespace Finanzauto.Plaza.Application.Mappings
             CreateMap<TypeVisit, TypeVisitVM>();
             CreateMap<ObservationVM, Observation>();
             CreateMap<Observation, ObservationVM>();
+            CreateMap<UserTypeRequest, UserTypeRequestVM>();
+            //CreateMap<UserTypeRequestVM, UserTypeRequest>();
             #endregion
 
             #region Commands

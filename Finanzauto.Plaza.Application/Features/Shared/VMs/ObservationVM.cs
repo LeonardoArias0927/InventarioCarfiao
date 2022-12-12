@@ -7,5 +7,6 @@
         public int StatusVehicleId { get; set; }
         public string Status { get; set; }
         public int DetailRequestId { get; set; }
+        public DateTime? CreatedDate { get; set; }
     }
 }

@@ -13,6 +13,7 @@ namespace Finanzauto.Plaza.Application.Contracts.Identity
         Task<string> ValidateTokenPasswordRecovery(Guid token);
         Task<bool> ResetPassword(ResetPassword request);
         Task<List<Role>> GetRoles();
+        Task<List<User>> GetUsers(string UserId);
 
     }
 }

@@ -4,15 +4,20 @@ using Finanzauto.Plaza.Application.Features.Requests.Queries.GetRequestsByFilter
 using Finanzauto.Plaza.Application.Features.Shared.Queries;
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
 using Finanzauto.Plaza.Application.Features.TypeRequests.Queries.GetAllTypeRequestsQuery;
+using Finanzauto.Plaza.Application.Features.TypeRequests.Queries.GetUserTypeRequestsQuery;
 using Finanzauto.Plaza.Application.Features.TypeVisits.Queries.GetAllTypeVisitsQuery;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace Finanzauto.Plaza.API.Controllers
 {
 #if !DEBUG
-        [Authorize(Roles = "Administrator,Operator")]
+        [Authorize]
 #endif
+    [ApiController]
+    [Route("api/[Controller]")]
     public class RequestController : Controller
     {
         private readonly IMediator _mediator;
@@ -20,6 +25,30 @@ namespace Finanzauto.Plaza.API.Controllers
         public RequestController(IMediator mediator)
         {
             _mediator = mediator;
+        }
+
+        [HttpPost("CreateRequest")]
+        public async Task<ActionResult<string>> CreateRequest([FromBody] CreateRequestCommand command)
+        {
+            return await _mediator.Send(command);
+        }
+
+        [HttpPost("UpdateRequest")]
+        public async Task<ActionResult<string>> UpdateRequest([FromBody] UpdateRequestCommand command)
+        {
+            return await _mediator.Send(command);
+        }
+
+        [HttpGet("GetRequestsByFilters")]
+        public async Task<ActionResult<PaginationVM<RequestVM>>> GetRequestsByFilters([FromQuery] GetRequestsByFiltersQuery command)
+        {
+            return await _mediator.Send(command);
+        }
+
+        [HttpGet("GetUserTypeRequests")]
+        public async Task<ActionResult<List<UserTypeRequestVM>>> GetUserTypeRequests([FromQuery] GetUserTypeRequestsQuery command)
+        {
+            return await _mediator.Send(command);
         }
 
         [HttpGet("GetTypeRequests")]
@@ -35,24 +64,5 @@ namespace Finanzauto.Plaza.API.Controllers
             var typeVisits = await _mediator.Send(new GetAllTypeVisitsQuery());
             return Ok(typeVisits);
         }
-
-        [HttpGet("GetRequestsByFilters")]
-        public async Task<ActionResult<PaginationVM<RequestVM>>> GetRequestsByFilters([FromQuery] GetRequestsByFiltersQuery command)
-        {
-            return await _mediator.Send(command);
-        }
-
-        [HttpPost("CreateRequest")]
-        public async Task<ActionResult<string>> CreateRequest([FromBody] CreateRequestCommand command)
-        {
-            return await _mediator.Send(command);
-        }
-
-        [HttpPost("UpdateRequest")]
-        public async Task<ActionResult<string>> UpdateRequest([FromBody] UpdateRequestCommand command)
-        {
-            return await _mediator.Send(command);
-        }
-
     }
 }

@@ -21,9 +21,9 @@ namespace Finanzauto.Plaza.Application.Features.TypeRequests.Queries.GetAllTypeR
 
         public async Task<List<TypeRequestVM>> Handle(GetAllTypeRequestsQuery request, CancellationToken cancellationToken)
         {
-            var typeRequest = await _unitOfWork.Repository<TypeRequest>().GetAllAsync();
-            if (!typeRequest.Any()) throw new NotFoundException("No hay tipos de tracción registradas");
-            var typeRequestVMs = _mapper.Map<List<TypeRequestVM>>(typeRequest);
+            var typeRequests = await _unitOfWork.Repository<TypeRequest>().GetAllAsync();
+            if (!typeRequests.Any()) throw new NotFoundException("No hay tipos de ordenes registradas");
+            var typeRequestVMs = _mapper.Map<List<TypeRequestVM>>(typeRequests);
 
             return typeRequestVMs;
         }

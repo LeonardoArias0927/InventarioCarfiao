@@ -64,7 +64,7 @@ namespace Finanzauto.Plaza.API.Controllers
         }
 
 #if !DEBUG
-        [Authorize(Roles = "Administrator,Operator")]
+        [Authorize(Roles = "Administrator,Provider")]
 #endif
         [HttpPost("CreateVehicle")]
         public async Task<ActionResult<Guid>> CreateVehicle([FromBody] CreateVehicleCommand command)
@@ -73,7 +73,7 @@ namespace Finanzauto.Plaza.API.Controllers
         }
 
 #if !DEBUG
-        [Authorize(Roles = "Administrator,Operator")]
+        [Authorize(Roles = "Administrator,Provider")]
 #endif
         [HttpPost("UpdateVehicle")]
         public async Task<ActionResult<Guid>> UpdateVehicle([FromBody] UpdateVehicleCommand command)
@@ -82,7 +82,7 @@ namespace Finanzauto.Plaza.API.Controllers
         }
 
 #if !DEBUG
-        [Authorize(Roles = "Administrator,Operator")]
+        [Authorize(Roles = "Administrator,Provider")]
 #endif
         [HttpPost("UpdateVehicleStatus")]
         public async Task<ActionResult<Guid>> UpdateVehicleStatus([FromBody] UpdateVehicleStatusCommand command)
