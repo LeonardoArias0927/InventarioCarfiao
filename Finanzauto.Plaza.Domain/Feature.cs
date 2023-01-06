@@ -15,6 +15,7 @@ namespace Finanzauto.Plaza.Domain
         public string Name { get; set; }
         public decimal Value { get; set; }
         public bool IsPorcentage { get; set; }
+        public bool Active { get; set; }
         public decimal? CalculationPeriod { get; set; }
 
     }

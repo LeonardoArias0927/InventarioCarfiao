@@ -12,7 +12,7 @@ namespace Finanzauto.Plaza.Application.Features.TypeRequests.Queries.GetUserType
 {
     public class GetUserTypeRequestsQuery : IRequest<List<UserTypeRequestVM>>
     {
-        [Required]
-        public string UserId { get; set; }
+        public string? UserId { get; set; }
+        public int? TypeRequestId { get; set; }
     }
 }

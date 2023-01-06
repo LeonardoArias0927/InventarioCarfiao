@@ -25,11 +25,22 @@ namespace Finanzauto.Plaza.Identity.Configurations
                 new ApplicationUser
                 {
                     Id = "F9225B41-479A-4FF5-B06D-8FAD2C322094",
-                    Email = "operador@gmail.com",
-                    NormalizedEmail = "OPERADOR@GMAIL.COM",
+                    Email = "provider@gmail.com",
+                    NormalizedEmail = "PROVIDER@GMAIL.COM",
                     Name = "Usuario",
-                    LastName = "Operador",
+                    LastName = "Provider",
                     UserName = "10203104",
+                    PasswordHash = hasher.HashPassword(null, "U53rPl424*"),
+                    EmailConfirmed = true
+                },
+                new ApplicationUser
+                {
+                    Id = "30627936-ad51-4640-b492-88d8c3f0690d",
+                    Email = "manager@gmail.com",
+                    NormalizedEmail = "MANAGER@GMAIL.COM",
+                    Name = "Manager",
+                    LastName = "carfiao",
+                    UserName = "10206106",
                     PasswordHash = hasher.HashPassword(null, "U53rPl424*"),
                     EmailConfirmed = true
                 }

@@ -1,18 +1,12 @@
-﻿using Finanzauto.Plaza.Domain;
-using MediatR;
-using System;
-using System.Collections.Generic;
+﻿using MediatR;
 using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle
 {
     public class UpdateVehicleCommand : IRequest<Guid>
     {
         public Guid VehicleId { get; set; }
-        public int CodeFasecolda { get; set; }
+        public int? CodeFasecolda { get; set; }
 
         [StringLength(6)] // placa
         public string? LicencePlate { get; set; }
@@ -56,12 +50,12 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle
         public string? Description { get; set; }
         public int? TypeTransmissionId { get; set; }
         public int? TypeTractionId { get; set; }
-        public string Distplacement { get; set; } //cilindraje
-        public string Serie { get; set; } // numero de serie
-        public int Doors { get; set; } //Puertas
-        public int Capacity { get; set; } //Capacidad
-        public string VinNumber { get; set; } // ' numero de vin
-        public decimal VHInsurance { get; set; } // Seguro de vehiculo
-        public decimal BasicMaintenance { get; set; } // valor del mantenimiento basico
+        public string? Distplacement { get; set; } //cilindraje
+        public string? Serie { get; set; } // numero de serie
+        public int? Doors { get; set; } //Puertas
+        public int? Capacity { get; set; } //Capacidad
+        public string? VinNumber { get; set; } // ' numero de vin
+        public decimal? VHInsurance { get; set; } // Seguro de vehiculo
+        public decimal? BasicMaintenance { get; set; } // valor del mantenimiento basico
     }
 }

@@ -64,7 +64,7 @@ namespace Finanzauto.Plaza.API.Controllers
         }
 
 #if !DEBUG
-        [Authorize(Roles = "Administrator,Provider")]
+        [Authorize]
 #endif
         [HttpPost("CreateVehicle")]
         public async Task<ActionResult<Guid>> CreateVehicle([FromBody] CreateVehicleCommand command)
@@ -73,7 +73,7 @@ namespace Finanzauto.Plaza.API.Controllers
         }
 
 #if !DEBUG
-        [Authorize(Roles = "Administrator,Provider")]
+        [Authorize]
 #endif
         [HttpPost("UpdateVehicle")]
         public async Task<ActionResult<Guid>> UpdateVehicle([FromBody] UpdateVehicleCommand command)
@@ -82,7 +82,7 @@ namespace Finanzauto.Plaza.API.Controllers
         }
 
 #if !DEBUG
-        [Authorize(Roles = "Administrator,Provider")]
+        [Authorize]
 #endif
         [HttpPost("UpdateVehicleStatus")]
         public async Task<ActionResult<Guid>> UpdateVehicleStatus([FromBody] UpdateVehicleStatusCommand command)
@@ -118,12 +118,14 @@ namespace Finanzauto.Plaza.API.Controllers
         }
 
         [HttpGet("GetAllTypeBodyworks")]
-        public async Task<ActionResult<ConditionVM>> GetAllTypeBodyworks([FromHeader] string apiKey)
+        public async Task<ActionResult<ConditionVM>> GetAllTypeBodyworks([FromHeader] string apiKey, [FromQuery] int? StatusVehicleId)
         {
             if (_apiKey != apiKey)
                 throw new BadRequestException("apikey no valida.");
 
-            var Origins = await _mediator.Send(new GetAllTypeBodyworksQuery());
+            var command = new GetAllTypeBodyworksQuery();
+            command.StatusVehicleId = StatusVehicleId;
+            var Origins = await _mediator.Send(command);
             return Ok(Origins);
         }
 
@@ -138,32 +140,38 @@ namespace Finanzauto.Plaza.API.Controllers
         }
 
         [HttpGet("GetAllTypeTransmissions")]
-        public async Task<ActionResult<ConditionVM>> GetAllTypeTransmissions([FromHeader] string apiKey)
+        public async Task<ActionResult<ConditionVM>> GetAllTypeTransmissions([FromHeader] string apiKey, [FromQuery] int? StatusVehicleId)
         {
             if (_apiKey != apiKey)
                 throw new BadRequestException("apikey no valida.");
 
-            var Origins = await _mediator.Send(new GetAllTypeTransmissionsQuery());
+            var command = new GetAllTypeTransmissionsQuery();
+            command.StatusVehicleId = StatusVehicleId;
+            var Origins = await _mediator.Send(command);
             return Ok(Origins);
         }
 
         [HttpGet("GetAllTypeTractions")]
-        public async Task<ActionResult<ConditionVM>> GetAllTypeTractions([FromHeader] string apiKey)
+        public async Task<ActionResult<ConditionVM>> GetAllTypeTractions([FromHeader] string apiKey, [FromQuery] int? StatusVehicleId)
         {
             if (_apiKey != apiKey)
                 throw new BadRequestException("apikey no valida.");
 
-            var Origins = await _mediator.Send(new GetAllTypeTractionsQuery());
+            var command = new GetAllTypeTractionsQuery();
+            command.StatusVehicleId = StatusVehicleId;
+            var Origins = await _mediator.Send(command);
             return Ok(Origins);
         }
 
         [HttpGet("GetAllTypeFuels")]
-        public async Task<ActionResult<ConditionVM>> GetAllTypeFuels([FromHeader] string apiKey)
+        public async Task<ActionResult<ConditionVM>> GetAllTypeFuels([FromHeader] string apiKey, [FromQuery] int? StatusVehicleId)
         {
             if (_apiKey != apiKey)
                 throw new BadRequestException("apikey no valida.");
 
-            var Origins = await _mediator.Send(new GetAllTypeFuelsQuery());
+            var command = new GetAllTypeFuelsQuery();
+            command.StatusVehicleId = StatusVehicleId;
+            var Origins = await _mediator.Send(command);
             return Ok(Origins);
         }
 

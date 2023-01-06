@@ -6,5 +6,6 @@ namespace Finanzauto.Plaza.Application.Features.TypeFuels.Queries.GetAllTypeFuel
 {
     public class GetAllTypeFuelsQuery : IRequest<List<TypeFuelVM>>
     {
+        public int? StatusVehicleId { get; set; }
     }
 }

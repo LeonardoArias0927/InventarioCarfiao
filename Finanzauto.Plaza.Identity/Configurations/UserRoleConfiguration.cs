@@ -1,11 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Finanzauto.Plaza.Identity.Configurations
 {
@@ -23,6 +18,11 @@ namespace Finanzauto.Plaza.Identity.Configurations
                 {
                     RoleId = "2AFAAFDE-163C-4380-9705-507EEE6E66CA",
                     UserId = "F9225B41-479A-4FF5-B06D-8FAD2C322094"
+                },
+                new IdentityUserRole<string>
+                {
+                    RoleId = "0FEDD65F-AAFA-4518-94E7-A0399D1BAA12",
+                    UserId = "30627936-ad51-4640-b492-88d8c3f0690d"
                 }
             );
         }

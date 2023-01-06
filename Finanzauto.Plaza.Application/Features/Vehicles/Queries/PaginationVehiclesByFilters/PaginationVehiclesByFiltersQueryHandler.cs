@@ -13,11 +13,12 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehic
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
-
-        public PaginationVehiclesByFiltersQueryHandler(IUnitOfWork unitOfWork, IMapper mapper)
+        private readonly IMediator _mediator;
+        public PaginationVehiclesByFiltersQueryHandler(IUnitOfWork unitOfWork, IMapper mapper, IMediator mediator)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
+            _mediator = mediator;
         }
 
         public async Task<PaginationVM<VehicleVM>> Handle(PaginationVehiclesByFiltersQuery request, CancellationToken cancellationToken)
@@ -51,6 +52,8 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehic
                 item.TypeBodywork = _unitOfWork.Repository<TypeBodywork>().GetByIdAsync(item.TypeBodyworkId).Result.Name;
                 item.TypeTransmission = _unitOfWork.Repository<TypeTransmission>().GetByIdAsync(item.TypeTransmissionId).Result.Name;
                 item.TypeTraction = _unitOfWork.Repository<TypeTraction>().GetByIdAsync(item.TypeTractionId).Result.Name;
+                item.GPSValue = _unitOfWork.Repository<Feature>().GetAllAsync().Result.FirstOrDefault(x => x.Name.Contains("GPS")).Value;
+                item.Rate = new PriceCalculatorVM(_unitOfWork, _mediator).getRate().Item1;
             }
 
             var pagination = new PaginationVM<VehicleVM>

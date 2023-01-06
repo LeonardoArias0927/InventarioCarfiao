@@ -10,5 +10,6 @@ namespace Finanzauto.Plaza.Application.Features.TypeTractions.Queries.GetAllType
 {
     public class GetAllTypeTractionsQuery : IRequest<List<TypeTractionVM>>
     {
+        public int? StatusVehicleId { get; set; }
     }
 }

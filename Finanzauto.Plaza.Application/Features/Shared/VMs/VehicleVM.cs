@@ -79,6 +79,9 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
         public string RouteImageMain { get; set; } // Ruta imagen principal
         public decimal VHInsurance { get; set; } // Seguro de vehiculo
         public decimal BasicMaintenance { get; set; } // valor del mantenimiento basico
+        public decimal AddValues { get; set; } // valor del mantenimiento basico
+        public decimal GPSValue { get; set; } // valor del mantenimiento basico
+        public decimal Rate { get; set; } // valor del mantenimiento basico
 
     }
 }

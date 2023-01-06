@@ -184,6 +184,30 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                 new StatusVehicle
                 {
                     Name = "En Vitrina",
+                },
+                new StatusVehicle
+                {
+                    Name = "Pendiente",
+                },
+                new StatusVehicle
+                {
+                    Name = "Agendado",
+                },
+                new StatusVehicle
+                {
+                    Name = "Completado",
+                },
+                new StatusVehicle
+                {
+                    Name = "Pendiente cotización",
+                },
+                new StatusVehicle
+                {
+                    Name = "Agenda cotización",
+                },
+                new StatusVehicle
+                {
+                    Name = "Cotizado",
                 }
             };
         }
@@ -425,6 +449,18 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                     Key = "LetraTasaGaviota",
                     Description = "es el id de la tasa que se debe tomar del listado de la respuesta del ServicioTasaGaviota",
                     Value = "B"
+                },
+                new Configuration
+                {
+                    Key = "EstadosProcesosFirma",
+                    Description = "Estados Firmado/no firmado de el procso de firma en la base de datos Request. Deben ir separados por comas (IdEstadoSinFirmar,IdEstadoFirmado)",
+                    Value = "6,8"
+                },
+                new Configuration
+                {
+                    Key = "CredencialesTokenAutentic",
+                    Description = "Para el logueo del token colocar datos separados por coma, en el siguiente orden: url,client_id,client_secret,audience,grant_type",
+                    Value = "https://stag-mpl-fabricacredito.us.auth0.com/oauth/token,q82gjyiNXzaxJzEj7F5BAhAjwb7xgdlP,gwTH8NOI7EPSNdBFL8OcZz8154V1AFDtQxj1yK4N72-E_UtBn5sEoACTGSWHSpqw,qa-mpl.autenticsign.com,client_credentials"
                 }
 
 
@@ -500,56 +536,56 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                     Name = "Seguro de vida",
                     Value = 1300,
                     IsPorcentage = false,
-                    CalculationPeriod = 1000000
+                    CalculationPeriod = 1000000,
+                    Active = true,
                 },
                 new Feature
                 {
                     Name = "Seguro de VH",
-                    Value = 2,//0.03M,
+                    Value = 0.02M,
                     IsPorcentage = true,
-                    CalculationPeriod = 0
+                    CalculationPeriod = 0,
+                    Active = false,
                 },
                 new Feature
                 {
-                    Name = "Seguro Protección financiera desempleo",
-                    Value = 5,
+                    Name = "Seguro Protección financiera",
+                    Value = 0.06M,
                     IsPorcentage = true,
-                    CalculationPeriod = 0
+                    CalculationPeriod = 0,
+                    Active = true,
                 },
                 new Feature
                 {
-                    Name = "Seguro Metlife",
-                    Value = 11300,
+                    Name = "Seguro Accidentes",
+                    Value = 12900,
                     IsPorcentage = false,
-                    CalculationPeriod = 0
+                    CalculationPeriod = 0,
+                    Active = true,
                 },
                 new Feature
                 {
                     Name = "Lavadas Ilimitadas",
                     Value = 50000,
                     IsPorcentage = false,
-                    CalculationPeriod = 0
+                    CalculationPeriod = 0,
+                    Active = true,
                 },
                 new Feature
                 {
                     Name = "GPS",
                     Value = 60000,
                     IsPorcentage = false,
-                    CalculationPeriod = 0
-                },
-                new Feature
-                {
-                    Name = "Cambio Aceite",
-                    Value = 10000,
-                    IsPorcentage = false,
-                    CalculationPeriod = 0
+                    CalculationPeriod = 0,
+                    Active = true,
                 },
                 new Feature
                 {
                     Name = "Bonaparte",
                     Value = 0,
                     IsPorcentage = false,
-                    CalculationPeriod = 0
+                    CalculationPeriod = 0,
+                    Active = true,
                 }
 
             };

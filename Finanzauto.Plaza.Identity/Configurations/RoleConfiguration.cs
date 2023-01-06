@@ -18,8 +18,14 @@ namespace Finanzauto.Plaza.Identity.Configurations
                 new IdentityRole
                 {
                     Id = "2AFAAFDE-163C-4380-9705-507EEE6E66CA",
-                    Name = "Operator",
-                    NormalizedName = "OPERATOR"
+                    Name = "Provider",
+                    NormalizedName = "PROVIDER"
+                },
+                new IdentityRole
+                {
+                    Id = "0FEDD65F-AAFA-4518-94E7-A0399D1BAA12",
+                    Name = "Manager",
+                    NormalizedName = "MANAGER"
                 }
             );
         }

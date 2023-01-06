@@ -3,7 +3,7 @@ using AutoMapper;
 using Finanzauto.Plaza.Application.Contracts.Persistence;
 using Finanzauto.Plaza.Application.Exceptions;
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
-using Finanzauto.Plaza.Application.Features.StatusVehicles.GetAllStatusVehiclesQuery;
+using Finanzauto.Plaza.Application.Specifications.Vehicles;
 using Finanzauto.Plaza.Domain;
 using MediatR;
 
@@ -22,11 +22,31 @@ namespace Finanzauto.Plaza.Application.Features.TypeFuels.Queries.GetAllTypeFuel
 
         public async Task<List<TypeFuelVM>> Handle(GetAllTypeFuelsQuery request, CancellationToken cancellationToken)
         {
-            var typeFuels = await _unitOfWork.Repository<TypeFuel>().GetAllAsync();
-            if (!typeFuels.Any()) throw new NotFoundException("No hay tipos de combustibles registrados");
-            var typeFuelVMs = _mapper.Map<List<TypeFuelVM>>(typeFuels);
+            if (!request.StatusVehicleId.HasValue)
+            {
+                var typeFuels = await _unitOfWork.Repository<TypeFuel>().GetAllAsync();
+                if (!typeFuels.Any()) throw new NotFoundException("No hay tipos de combustibles registrados");
+                var typeFuelVMs = _mapper.Map<List<TypeFuelVM>>(typeFuels);
 
-            return typeFuelVMs;
+                return typeFuelVMs;
+            }
+            else
+            {
+                var vehicleParameters = new VehiclesWithRelatedDataSpecificationParams() { StatusVehicleId = request.StatusVehicleId };
+                var spec = new VehiclesWithRelatedDataSpecification(vehicleParameters);
+                var vehicles = _unitOfWork.Repository<Vehicle>().GetAllWithSpec(spec).Result.DistinctBy(x => x.TypeFuelId).ToList();
+
+                List<TypeFuelVM> typeFuelVMs = new List<TypeFuelVM>();
+                foreach (var item in vehicles)
+                {
+                    var typeFuels = await _unitOfWork.Repository<TypeFuel>().GetByIdAsync(item.TypeFuelId);
+                    typeFuelVMs.Add(_mapper.Map<TypeFuelVM>(typeFuels));
+
+                }
+
+                return typeFuelVMs;
+
+            }
         }
     }
 }

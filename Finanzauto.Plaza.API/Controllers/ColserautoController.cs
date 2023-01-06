@@ -46,7 +46,7 @@ namespace Finanzauto.Plaza.API.Controllers
         }
 
 #if !DEBUG
-        [Authorize(Roles = "Administrator,Provider")]
+        [Authorize]
 #endif
         [HttpPost("CreateColserauto")]
         public async Task<ActionResult<string>> CreateColserauto([FromBody] CreateColserautoCommand command)
@@ -55,7 +55,7 @@ namespace Finanzauto.Plaza.API.Controllers
         }
 
 #if !DEBUG
-        [Authorize(Roles = "Administrator,Provider")]
+        [Authorize]
 #endif
         [HttpPost("UpdateColserauto")]
         public async Task<ActionResult<string>> UpdateColserauto([FromBody] UpdateColserautoCommand command)
@@ -64,7 +64,7 @@ namespace Finanzauto.Plaza.API.Controllers
         }
 
 #if !DEBUG
-        [Authorize(Roles = "Administrator,Provider")]
+        [Authorize]
 #endif
         [HttpPost("CreateColserautoVehicle")]
         public async Task<ActionResult<string>> CreateColserautoVehicle([FromBody] CreateColserautoVehicleCommand command)
@@ -73,7 +73,7 @@ namespace Finanzauto.Plaza.API.Controllers
         }
 
 #if !DEBUG
-        [Authorize(Roles = "Administrator,Provider")]
+        [Authorize]
 #endif
         [HttpPost("UpdateColserautoVehicle")]
         public async Task<ActionResult<string>> UpdateColserautoVehicle([FromBody] UpdateColserautoVehicleCommand command)

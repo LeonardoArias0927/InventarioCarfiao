@@ -73,6 +73,7 @@ namespace Finanzauto.Plaza.Domain
         public string VinNumber { get; set; } // ' numero de vin
         public decimal VHInsurance { get; set; } // Seguro de vehiculo
         public decimal BasicMaintenance { get; set; } // valor del mantenimiento basico
+        public decimal AddValues { get; set; } // valor del mantenimiento basico
 
         public virtual StatusVehicle StatusVehicle { get; set; }
         public virtual TypeTransmission TypeTransmission { get; set; }

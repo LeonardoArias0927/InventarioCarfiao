@@ -38,17 +38,9 @@ namespace Finanzauto.Plaza.Infrastructure.Repositories
 
         public async Task<List<T>> AddRangeAsync(List<T> entities)
         {
-            try
-            {
-                _context.Set<T>().AddRange(entities);
-                await _context.SaveChangesAsync();
-                return entities;
-            }
-            catch (Exception ex)
-            {
-                Console.Write(ex.Message);
-                throw ex;
-            }
+            _context.Set<T>().AddRange(entities);
+            await _context.SaveChangesAsync();
+            return entities;
         }
 
         public void AddEntity(T entity) => _context.Set<T>().Add(entity);  
@@ -104,7 +96,6 @@ namespace Finanzauto.Plaza.Infrastructure.Repositories
         public async Task<T> GetByIdAsync(int id) => await _context.Set<T>().FindAsync(id);
         public async Task<T> GetByIdAsync(Guid id) => await _context.Set<T>().FindAsync(id);
         public async Task<T> GetByIdWithSpec(ISpecification<T> spec) => await ApplySpecification(spec).FirstOrDefaultAsync();
-
         public async Task<T> UpdateAsync(T entity)
         {
             _context.Set<T>().Attach(entity);

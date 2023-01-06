@@ -40,10 +40,10 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
         public decimal RealValue { get; set; }
         public decimal Rate { get; set; }
         public string RateId { get; set; }
+        public decimal AddValues { get; set; } // valores adicionales
 
-        public async Task<PriceCalculatorVM> GetTotalValueVehicleAsync(decimal GrossValue, decimal InitialFee, int? Term, decimal Tasa)
+        public async Task<PriceCalculatorVM> GetTotalValueVehicleAsync(decimal GrossValue, decimal InitialFee, int? Term, decimal Tasa, decimal VhInsurance, decimal BasicMaintenance)
         {
-
             PriceCalculatorVM priceCalculatorVM = new PriceCalculatorVM()
             {
                 // LR | 2/10/2022 | Calcular valor restante del valor bruto - la cuota inicial
@@ -52,74 +52,15 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
             };
 
             List<Feature> features = (List<Feature>)await _unitOfWork.Repository<Feature>().GetAllAsync();
-
+            // 1. Tasa
             if (Tasa == 0)
             {
-                if (!Boolean.Parse(_mediator.Send(new GetConfigurationByKeyQuery("TasaGaviota")).Result.Value))
-                {
-                    Tasa = Decimal.Parse(_mediator.Send(new GetConfigurationByKeyQuery("PorcentajeInteresVehiculo")).Result.Value);
-                }
-                else
-                {
-                    string servicioGaviota = _mediator.Send(new GetConfigurationByKeyQuery("ServicioTasaGaviota")).Result.Value;
-                    if (String.IsNullOrEmpty(servicioGaviota) || servicioGaviota.Split(",").Count() == 0)
-                        throw new BadRequestException("Error: la configuracion del servicio para obtener las tasas de interes no existe o no tiene el formato correcto" +
-                                                      ", por favor verifique la tabla de configuración. Key [ServicioTasaGaviota]");
-
-                    string LetraTasaGaviota = _mediator.Send(new GetConfigurationByKeyQuery("LetraTasaGaviota")).Result.Value;
-                    if (String.IsNullOrEmpty(LetraTasaGaviota))
-                        throw new BadRequestException("Error: no existe la llave [LetraTasaGaviota] o no tiene valor en la tabla de configuración.");
-
-
-                    var url = servicioGaviota.Split(",")[0];
-                    var _request = (HttpWebRequest)WebRequest.Create(url);
-                    _request.Method = "GET";
-                    _request.ContentType = "application/json";
-                    _request.Accept = "application/json";
-                    _request.Headers.Add(servicioGaviota.Split(",")[1], servicioGaviota.Split(",")[2]);
-
-                    List<TasaGaviotaVM> modelo = new List<TasaGaviotaVM>();
-                    try
-                    {
-                        using (WebResponse _response = _request.GetResponse())
-                        {
-                            using (Stream strReader = _response.GetResponseStream())
-                            {
-                                //if (strReader == null) return;
-                                using (StreamReader objReader = new StreamReader(strReader))
-                                {
-                                    string responseBody = objReader.ReadToEnd();
-                                    modelo = JsonConvert.DeserializeObject<List<TasaGaviotaVM>>(responseBody);
-                                }
-                            }
-                        }
-                    }
-                    catch (WebException ex)
-                    {
-                        throw new BadRequestException("Error: " + ex.Message);
-                    }
-
-                    var formatProvider = (CultureInfo)CultureInfo.InvariantCulture.Clone();
-                    formatProvider.NumberFormat.NumberDecimalSeparator = ",";
-                    formatProvider.NumberFormat.NumberGroupSeparator = ".";
-                    priceCalculatorVM.RateId = LetraTasaGaviota;
-                    Tasa = decimal.Parse(modelo.FirstOrDefault(m => m.Id == LetraTasaGaviota).Value.Replace(".", ","), formatProvider) / 10;
-                }
+                var result = getRate();
+                Tasa = result.Item1;
+                priceCalculatorVM.RateId = result.Item2;
             }
 
-            // LR | 21/10/2022 | Calculo valores adicionales
-            decimal values = 0;
-            foreach (var item in features)
-            {
-                // LR | 21/10/2022 | Calculo valor adicional por regla de 3 (ej: seguro cobra 1300 por millon)
-                decimal value = (decimal)(item.CalculationPeriod > 0 ? (item.Value * priceCalculatorVM.Remaining) / item.CalculationPeriod : item.Value);
-                // LR | 21/10/2022 | Calculo acumulado cuando es valor fijo o cuando es por porcentaje
-                values += item.IsPorcentage ? (priceCalculatorVM.Remaining * item.Value) / 100 : value;
-            }
-
-            // LR | 24/10/2022 | Calculo de intereses (por cuota)
-            //priceCalculatorVM.TasaValue = (priceCalculatorVM.Remaining * Tasa) / 100;
-
+            // 2. intereses, 
             // LR | 16/11/2022 | Calculo de intereses (Taza amortización para calculo de intereses total)
             double capital = 0;
             decimal intereses = 0;
@@ -129,20 +70,111 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
             {
                 double taza = (double)Tasa;
                 double iTaza = Math.Pow((double)(1 + Tasa), i);
-                capital += (taza * iTaza) * (double)priceCalculatorVM.Remaining / (Math.Pow((double)(1 + Tasa), (double)Term) - 1);
-                intereses += Tasa * saldo;
+                capital += Math.Round((taza * iTaza) * (double)priceCalculatorVM.Remaining / (Math.Pow((double)(1 + Tasa), (double)Term) - 1),7);
+                intereses += Math.Round(Tasa * saldo,8);
                 saldo = priceCalculatorVM.Remaining - (decimal)capital;
-                cuota = i == 0 ? Math.Round((decimal)capital, 0) + Math.Round(intereses, 0) : cuota;
+                cuota = i == 0 ? (decimal)capital + intereses : cuota;
             }
 
+            // LR | 21/10/2022 | Calculo valores adicionales (seguros, mantenimientos, lavadas ilimitadas)
+            decimal seguroAccidentes = 0;
+            decimal seguroVida = 0;
+            decimal spf = 0;
+            decimal values = 0;
+            foreach (var item in features)
+            {
+                if (item.Active)
+                {
+                    decimal value = 0;
+                    if (item.Name == "Seguro de vida"){
+                        value = (decimal)(item.Value /item.CalculationPeriod);
+                        decimal baseVida = Math.Round((decimal)(priceCalculatorVM.Remaining + intereses + (VhInsurance * priceCalculatorVM.Term)),7);
+                        seguroVida = baseVida * value;
+                        value = seguroVida;
+                    } else if (item.Name == "Seguro Protección financiera"){
+                        spf = item.Value;
+                    }else{
+                        seguroAccidentes = item.Name == "Seguro Accidentes" ? item.Value : seguroAccidentes;
+                        // LR | 21/10/2022 | Calculo valor adicional por regla de 3 (ej: seguro cobra 1300 por millon)
+                        value = (decimal)(item.CalculationPeriod > 0 ? (item.Value * item.CalculationPeriod) * priceCalculatorVM.Remaining : item.Value);
+                    }
+                    // LR | 21/10/2022 | Calculo acumulado cuando es valor fijo o cuando es por porcentaje
+                    values += item.IsPorcentage && item.Name != "Seguro Protección financiera" && item.Name == "Seguro de vida" ? 
+                                (priceCalculatorVM.Remaining * item.Value) / 100 : value;
+                }
+            }
 
-            // LR | 24/10/2022 | Calculo del valor de la cuota
-            priceCalculatorVM.MonthlyFee = cuota + values;
+            values += BasicMaintenance + VhInsurance;
+
+            // LR | 16/12/2022 | Calculos seguro proteccion financiera
+            values += Math.Round((seguroAccidentes + seguroVida + VhInsurance + cuota) * spf,8) ;
+
+
+            // LR | 24/10/2022 | Calculo del valor de la cuota (cuota con intereses, mas valores adicionales)
+            priceCalculatorVM.MonthlyFee = Math.Round(cuota + values,0,MidpointRounding.AwayFromZero);
             priceCalculatorVM.Rate = Tasa;
+            priceCalculatorVM.AddValues = values;
 
             // LR | 24/10/2022 | Calculo del valor total del vehiculo a pagar
-            priceCalculatorVM.RealValue = (priceCalculatorVM.MonthlyFee * (decimal)Term);
+            priceCalculatorVM.RealValue = Math.Round(((cuota + values) * (decimal)Term) , 0, MidpointRounding.AwayFromZero);
             return priceCalculatorVM;
+        }
+        //LR | 16/12/2022 | Obtener tasa de gaviota
+        public Tuple<decimal, string> getRate()
+        {
+            decimal Tasa = 0;
+            string LetraTasaGaviota = "";
+            if (!Boolean.Parse(_mediator.Send(new GetConfigurationByKeyQuery("TasaGaviota")).Result.Value))
+            {
+                Tasa = Decimal.Parse(_mediator.Send(new GetConfigurationByKeyQuery("PorcentajeInteresVehiculo")).Result.Value);
+            }
+            else
+            {
+                string servicioGaviota = _mediator.Send(new GetConfigurationByKeyQuery("ServicioTasaGaviota")).Result.Value;
+                if (String.IsNullOrEmpty(servicioGaviota) || servicioGaviota.Split(",").Count() == 0)
+                    throw new BadRequestException("Error: la configuracion del servicio para obtener las tasas de interes no existe o no tiene el formato correcto" +
+                                                  ", por favor verifique la tabla de configuración. Key [ServicioTasaGaviota]");
+
+                LetraTasaGaviota = _mediator.Send(new GetConfigurationByKeyQuery("LetraTasaGaviota")).Result.Value;
+                if (String.IsNullOrEmpty(LetraTasaGaviota))
+                    throw new BadRequestException("Error: no existe la llave [LetraTasaGaviota] o no tiene valor en la tabla de configuración.");
+
+
+                var url = servicioGaviota.Split(",")[0];
+                var _request = (HttpWebRequest)WebRequest.Create(url);
+                _request.Method = "GET";
+                _request.ContentType = "application/json";
+                _request.Accept = "application/json";
+                _request.Headers.Add(servicioGaviota.Split(",")[1], servicioGaviota.Split(",")[2]);
+
+                List<TasaGaviotaVM> modelo = new List<TasaGaviotaVM>();
+                try
+                {
+                    using (WebResponse _response = _request.GetResponse())
+                    {
+                        using (Stream strReader = _response.GetResponseStream())
+                        {
+                            //if (strReader == null) return;
+                            using (StreamReader objReader = new StreamReader(strReader))
+                            {
+                                string responseBody = objReader.ReadToEnd();
+                                modelo = JsonConvert.DeserializeObject<List<TasaGaviotaVM>>(responseBody);
+                            }
+                        }
+                    }
+                }
+                catch (WebException ex)
+                {
+                    throw new BadRequestException("Error: " + ex.Message);
+                }
+
+                var formatProvider = (CultureInfo)CultureInfo.InvariantCulture.Clone();
+                formatProvider.NumberFormat.NumberDecimalSeparator = ",";
+                formatProvider.NumberFormat.NumberGroupSeparator = ".";
+                Tasa = decimal.Parse(modelo.FirstOrDefault(m => m.Id == LetraTasaGaviota).Value.Replace(".", ","), formatProvider) / 10;
+
+            }
+            return Tuple.Create(Tasa, LetraTasaGaviota);
         }
 
     }

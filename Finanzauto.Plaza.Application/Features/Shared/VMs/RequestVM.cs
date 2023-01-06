@@ -15,6 +15,8 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
         public string? Brand { get; set; }
         public int StatusVehicleId { get; set; }
         public string? Status { get; set; }
+        public int StatusRequestId { get; set; }
+        public string? StatusRequest { get; set; }
         public DateTime? ScheduledDate { get; set; }
         public int TypeRequestId { get; set; }
         public string? TypeRequest { get; set; }

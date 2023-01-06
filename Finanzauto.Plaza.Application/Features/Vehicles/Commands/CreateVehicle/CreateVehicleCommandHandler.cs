@@ -32,6 +32,8 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
 
         public async Task<Guid> Handle(CreateVehicleCommand request, CancellationToken cancellationToken)
         {
+            // LR | 16/12/2022
+            request.StatusVehicleId = 2; //Disponible
             var spec = new VehiclesWithRelatedDataSpecification(new VehiclesWithRelatedDataSpecificationParams() { LicencePlate = request.LicencePlate });
             var vehicleExist = await _unitOfWork.Repository<Vehicle>().GetAllWithSpec(spec);
 
@@ -39,13 +41,16 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
                 throw new BadRequestException("Error: ya exite un vehiculo (no vendido) con esa placa");
 
             var vehicleEntity = _mapper.Map<Vehicle>(request);
-            
+
             decimal percentage = Decimal.Parse(_mediator.Send(new GetConfigurationByKeyQuery("PorcentajeCuotaInicial")).Result.Value);
-            int termDefault = _unitOfWork.Repository<Term>().GetAllAsync().Result.FirstOrDefault(x=> x.Default ==  true).NumMonths;
-                
+            int termDefault = _unitOfWork.Repository<Term>().GetAllAsync().Result.FirstOrDefault(x => x.Default == true).NumMonths;
+
             // LR | 21/10/2022 | Calculo cuota inicial
             vehicleEntity.InitialFee = (request.GrossValue * percentage);
             vehicleEntity.LicencePlatePair = Int32.Parse(vehicleEntity.LicencePlate.Substring(vehicleEntity.LicencePlate.Length - 1, 1)) % 2 == 0 ? true : false;
+
+            vehicleEntity.MonthlyFee = 0;
+            vehicleEntity.Term = termDefault;
 
             // LR | 21/10/2022 | Guarda
             var newVehicle = await _unitOfWork.Repository<Vehicle>().AddAsync(vehicleEntity);

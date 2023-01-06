@@ -6,5 +6,6 @@ namespace Finanzauto.Plaza.Application.Features.TypeBodyworks.Queries.GetAllType
 {
     public class GetAllTypeBodyworksQuery : IRequest<List<TypeBodyworkVM>>
     {
+        public int? StatusVehicleId { get; set; }
     }
 }

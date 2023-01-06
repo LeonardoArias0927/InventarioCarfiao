@@ -39,16 +39,18 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle
                 throw new NotFoundException($"No se encontró el vehiculo con id {request.VehicleId}");
             }
 
-            decimal grossValue = (decimal) (request.GrossValue.HasValue || request.GrossValue > 0 ? request.GrossValue : vehicleToUpdate.GrossValue);
-            int? term = request.Term.HasValue && request.Term > 0 ? request.Term : _unitOfWork.Repository<Term>().GetAllAsync().Result.FirstOrDefault(x => x.Default == true).NumMonths;
-            request.Interest = request.Interest == null ? 0 : request.Interest;
-
             // LR | 24/10/2022 | Valida que el carro no esté vendido para poder actualizar los valores adicionales, la cuota inicial y el plazo
-            if (vehicleToUpdate.StatusVehicleId != 4)
+            // LR | 16/12/2022 | No se pueden realizar calculos sin el valor del seguro
+            if (vehicleToUpdate.StatusVehicleId != 4 && vehicleToUpdate.VHInsurance != 0)
             {
-                PriceCalculatorVM priceCalculator = await new PriceCalculatorVM(_unitOfWork, _mediator).GetTotalValueVehicleAsync(grossValue, (decimal)vehicleToUpdate.InitialFee, term, (decimal)request.Interest);
+                decimal grossValue = (decimal)(request.GrossValue.HasValue || request.GrossValue > 0 ? request.GrossValue : vehicleToUpdate.GrossValue);
+                int? term = request.Term.HasValue && request.Term > 0 ? request.Term : _unitOfWork.Repository<Term>().GetAllAsync().Result.FirstOrDefault(x => x.Default == true).NumMonths;
+                request.Interest = request.Interest == null ? 0 : request.Interest;
+
+                PriceCalculatorVM priceCalculator = await new PriceCalculatorVM(_unitOfWork, _mediator).GetTotalValueVehicleAsync(grossValue, (decimal)vehicleToUpdate.InitialFee, term, (decimal)request.Interest, vehicleToUpdate.VHInsurance, vehicleToUpdate.BasicMaintenance);
 
                 vehicleToUpdate.RealValue = priceCalculator.RealValue;
+                vehicleToUpdate.AddValues = priceCalculator.AddValues;
                 vehicleToUpdate.MonthlyFee = priceCalculator.MonthlyFee;
                 vehicleToUpdate.Term = priceCalculator.Term;
                 vehicleToUpdate.LicencePlatePair = Int32.Parse(vehicleToUpdate.LicencePlate.Substring(vehicleToUpdate.LicencePlate.Length - 1, 1)) % 2 == 0 ? true : false;

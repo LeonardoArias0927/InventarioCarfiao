@@ -47,14 +47,6 @@ namespace Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages
             var spec = new ImagesByVehicleIdSpecification(request.VehicleId);
             var imgsToRemove = await _unitOfWork.Repository<Image>().GetAllWithSpec(spec);
 
-            var isDeleted = DeleteFiles(imgsToRemove.ToArray());
-            if (!isDeleted)
-                DeleteFiles(imgsToRemove.ToArray());
-
-            _unitOfWork.Repository<Image>().DeleteRangeAsync(imgsToRemove.ToArray());
-
-            _logger.LogInformation($"Las ({imgsToRemove.Count}) imagenes del vehiculo {request.VehicleId} han sido eliminadas para actualización.");
-
             List<Image> savedFiles = await SaveFile(request.Files);
             
             var route = _mediator.Send(new GetConfigurationByKeyQuery("RouteImageVehicle")).Result.Value;
@@ -70,6 +62,14 @@ namespace Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages
             await _unitOfWork.Repository<Image>().AddRangeAsync(images.ToArray());
 
             _logger.LogInformation($"Se actualizan ({images.Count}) imagenes del vehiculo {request.VehicleId}.");
+
+            _unitOfWork.Repository<Image>().DeleteRangeAsync(imgsToRemove.ToArray());
+
+            _logger.LogInformation($"Las ({imgsToRemove.Count}) imagenes del vehiculo {request.VehicleId} han sido eliminadas para actualización.");
+
+            var isDeleted = DeleteFiles(imgsToRemove.ToArray());
+            if (!isDeleted)
+                DeleteFiles(imgsToRemove.ToArray());
 
             ImageVehicleVM imagesVehicles = new ImageVehicleVM()
             {

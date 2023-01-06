@@ -10,7 +10,9 @@ namespace Finanzauto.Plaza.Application.Specifications.Requests
 {
     public class UserTypeRequestsByIdSpecification : BaseSpecification<UserTypeRequest>
     {
-        public UserTypeRequestsByIdSpecification(string Id) : base(i => i.UserId == Id)    
+        public UserTypeRequestsByIdSpecification(string? userId,int? typeRequestId) : 
+            base(i => (i.UserId == userId || String.IsNullOrEmpty(userId)) &&
+                      (i.TypeRequestId == typeRequestId || !typeRequestId.HasValue))    
         { }
     }
 }

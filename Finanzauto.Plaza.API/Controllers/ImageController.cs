@@ -4,14 +4,10 @@ using Finanzauto.Plaza.Application.Features.Images.Commands.DeleteImage;
 using Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages;
 using Finanzauto.Plaza.Application.Features.Images.Queries.GetImagesByVehicleId;
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
-using Finanzauto.Plaza.Application.Features.Vehicles.Queries.GetVehicleById;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.StaticFiles;
-using System.IO;
-using System.Net;
-using System.Net.Http.Headers;
 using IHostingEnvironment = Microsoft.AspNetCore.Hosting.IHostingEnvironment;
 
 namespace Finanzauto.Plaza.API.Controllers
@@ -46,17 +42,23 @@ namespace Finanzauto.Plaza.API.Controllers
                 throw new BadRequestException("apikey no valida.");
 
             var path = Path.Combine(Directory.GetCurrentDirectory(), "ImagesVehicle", fileName);
-            var stream = new FileStream(path, FileMode.Open);
-            if (stream == null) return NotFound();
 
-            new FileExtensionContentTypeProvider().TryGetContentType(stream.Name, out string? contentType);
-            return new FileStreamResult(stream, contentType ?? "application/octet-stream");
+            //var stream = new FileStream(path, FileMode.Open);
+            //if (stream == null) return NotFound();
+            //new FileExtensionContentTypeProvider().TryGetContentType(stream.Name, out string? contentType);
+            //return new FileStreamResult(stream, contentType ?? "application/octet-stream");
 
+            using (var stream = new FileStream(path, FileMode.Open))
+            {
+                if (stream == null) return NotFound();
+                new FileExtensionContentTypeProvider().TryGetContentType(stream.Name, out string? contentType);
+                return new FileStreamResult(stream, contentType ?? "application/octet-stream");
+            }
         }
 
         [HttpPost("UploadImagesVehicle")]
 #if !DEBUG
-            [Authorize(Roles = "Administrator")]
+            [Authorize]
 #endif
         public async Task<ActionResult<ImageVehicleVM>> UploadImagesVehicle([FromForm] UploadImagesCommand request)
         {
@@ -66,7 +68,7 @@ namespace Finanzauto.Plaza.API.Controllers
 
         [HttpDelete("{id}")]
 #if !DEBUG
-            [Authorize(Roles = "Administrator")]
+            [Authorize]
 #endif
         public async Task<ActionResult<string>> DeleteImageVehicle(int id)
         {

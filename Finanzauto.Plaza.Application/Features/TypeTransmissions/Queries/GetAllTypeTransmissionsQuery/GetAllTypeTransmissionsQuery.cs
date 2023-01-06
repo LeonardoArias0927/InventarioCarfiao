@@ -6,5 +6,6 @@ namespace Finanzauto.Plaza.Application.Features.TypeTransmissions.Queries.GetAll
 {
     public class GetAllTypeTransmissionsQuery : IRequest<List<TypeTransmissionVM>>
     {
+        public int? StatusVehicleId { get; set; }
     }
 }

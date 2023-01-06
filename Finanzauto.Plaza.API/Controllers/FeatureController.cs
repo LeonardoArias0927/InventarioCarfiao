@@ -3,8 +3,6 @@ using Finanzauto.Plaza.Application.Features.Configurations.Queries.GetConfigurat
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
 using Finanzauto.Plaza.Application.Features.VehicleFeatures.Common.UpdateVehicleFeature;
 using Finanzauto.Plaza.Application.Features.VehicleFeatures.Queries.GetAllVehicleFeaturesQuery;
-using Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle;
-using Finanzauto.Plaza.Application.Features.Vehicles.Queries.GetVehicleById;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -34,7 +32,7 @@ namespace Finanzauto.Plaza.API.Controllers
         }
 
 #if !DEBUG
-        [Authorize(Roles = "Administrator,Provider")]
+        [Authorize]
 #endif
         [HttpPost("UpdateVehicleFeature")]
         public async Task<ActionResult<int>> UpdateVehicleFeature([FromBody] UpdateVehicleFeatureCommand command)

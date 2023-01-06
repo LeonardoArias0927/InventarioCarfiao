@@ -2,14 +2,9 @@
 using Finanzauto.Plaza.Application.Contracts.Persistence;
 using Finanzauto.Plaza.Application.Exceptions;
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
-using Finanzauto.Plaza.Application.Features.TypeTransmissions.Queries.GetAllTypeTransmissionsQuery;
+using Finanzauto.Plaza.Application.Specifications.Vehicles;
 using Finanzauto.Plaza.Domain;
 using MediatR;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Finanzauto.Plaza.Application.Features.TypeTractions.Queries.GetAllTypeTractionsQuery
 {
@@ -26,11 +21,31 @@ namespace Finanzauto.Plaza.Application.Features.TypeTractions.Queries.GetAllType
 
         public async Task<List<TypeTractionVM>> Handle(GetAllTypeTractionsQuery request, CancellationToken cancellationToken)
         {
-            var typeTraction = await _unitOfWork.Repository<TypeTraction>().GetAllAsync();
-            if (!typeTraction.Any()) throw new NotFoundException("No hay tipos de tracción registradas");
-            var typeTractionVMs = _mapper.Map<List<TypeTractionVM>>(typeTraction);
+            if (!request.StatusVehicleId.HasValue)
+            {
+                var typeTraction = await _unitOfWork.Repository<TypeTraction>().GetAllAsync();
+                if (!typeTraction.Any()) throw new NotFoundException("No hay tipos de tracción registradas");
+                var typeTractionVMs = _mapper.Map<List<TypeTractionVM>>(typeTraction);
 
-            return typeTractionVMs;
+                return typeTractionVMs;
+            }
+            else
+            {
+                var vehicleParameters = new VehiclesWithRelatedDataSpecificationParams() { StatusVehicleId = request.StatusVehicleId };
+                var spec = new VehiclesWithRelatedDataSpecification(vehicleParameters);
+                var vehicles = _unitOfWork.Repository<Vehicle>().GetAllWithSpec(spec).Result.DistinctBy(x => x.TypeTractionId).ToList();
+
+                List<TypeTractionVM> typeTractionVMs = new List<TypeTractionVM>();
+                foreach (var item in vehicles)
+                {
+                    var typeTraction = await _unitOfWork.Repository<TypeTraction>().GetByIdAsync(item.TypeTractionId);
+                    typeTractionVMs.Add(_mapper.Map<TypeTractionVM>(typeTraction));
+
+                }
+
+                return typeTractionVMs;
+
+            }
         }
     }
 }

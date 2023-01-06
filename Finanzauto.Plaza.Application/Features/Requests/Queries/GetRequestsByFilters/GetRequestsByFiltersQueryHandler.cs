@@ -42,8 +42,11 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Queries.GetRequestsByFi
                 item.LicencePlate = _unitOfWork.Repository<Vehicle>().GetByIdAsync(item.VehicleId).Result.LicencePlate;
                 item.Brand = _unitOfWork.Repository<Vehicle>().GetByIdAsync(item.VehicleId).Result.Brand;
                 item.Status = _unitOfWork.Repository<StatusVehicle>().GetByIdAsync(item.StatusVehicleId).Result.Name;
+                item.StatusRequest = item.StatusRequestId == 0? null : _unitOfWork.Repository<StatusVehicle>().GetByIdAsync(item.StatusRequestId).Result.Name;
                 item.TypeRequest = _unitOfWork.Repository<TypeRequest>().GetByIdAsync(item.TypeRequestId).Result.Name;
                 item.TypeVisit = item.TypeVisitId != null? _unitOfWork.Repository<TypeVisit>().GetByIdAsync((int)item.TypeVisitId).Result.Name : null;
+
+                item.ProviderId = item.ProviderId == "00000000-0000-0000-0000-000000000000" ? null : item.ProviderId;
                 item.Provider =  !String.IsNullOrEmpty(item.ProviderId)? _authService.GetUsers(item.ProviderId).Result.FirstOrDefault().Name 
                     + " " + _authService.GetUsers(item.ProviderId).Result.FirstOrDefault().LastName : null;
 
@@ -58,7 +61,7 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Queries.GetRequestsByFi
 
                     foreach (var observation in detail.Observations)
                     {
-                        observation.Status = _unitOfWork.Repository<StatusVehicle>().GetByIdAsync(observation.StatusVehicleId).Result.Name;
+                        observation.Status = _unitOfWork.Repository<StatusVehicle>().GetByIdAsync((int)observation.StatusVehicleId).Result.Name;
                     }
                 }
             }

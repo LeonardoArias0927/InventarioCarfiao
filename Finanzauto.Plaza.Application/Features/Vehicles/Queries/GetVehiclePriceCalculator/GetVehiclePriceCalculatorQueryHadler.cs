@@ -41,7 +41,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.GetVehiclePrice
                 Term = request.Term,
             };
 
-            PriceCalculatorVM priceCalculator = await new PriceCalculatorVM(_unitOfWork, _mediator).GetTotalValueVehicleAsync(request.GrossValue, request.InitialFee, request.Term, 0);
+            PriceCalculatorVM priceCalculator = await new PriceCalculatorVM(_unitOfWork, _mediator).GetTotalValueVehicleAsync(request.GrossValue, request.InitialFee, request.Term, 0, request.VhInsurance, request.BasicMaintenance);
 
             priceCalculatorVM.RealValue = priceCalculator.RealValue;
             priceCalculatorVM.MonthlyFee = priceCalculator.MonthlyFee;
