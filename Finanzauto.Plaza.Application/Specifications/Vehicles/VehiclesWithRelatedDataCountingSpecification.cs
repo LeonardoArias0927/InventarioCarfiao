@@ -1,9 +1,4 @@
 ﻿using Finanzauto.Plaza.Domain;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Finanzauto.Plaza.Application.Specifications.Vehicles
 {
@@ -22,6 +17,7 @@ namespace Finanzauto.Plaza.Application.Specifications.Vehicles
                    (string.IsNullOrEmpty(specificationParams.Search) || so.Brand.Contains(specificationParams.Search))
                ) &&
                (!specificationParams.VehicleId.HasValue || so.VehicleId == specificationParams.VehicleId) &&
+               (!specificationParams.VehicleIdExclude.HasValue || so.VehicleId != specificationParams.VehicleIdExclude) &&
                (string.IsNullOrEmpty(specificationParams.CodeFasecolda) || so.CodeFasecolda == specificationParams.CodeFasecolda) &&
                (string.IsNullOrEmpty(specificationParams.LicencePlate) || so.LicencePlate == specificationParams.LicencePlate) &&
                (string.IsNullOrEmpty(specificationParams.BrandId) || so.BrandId == specificationParams.BrandId) &&
@@ -35,8 +31,8 @@ namespace Finanzauto.Plaza.Application.Specifications.Vehicles
                (!specificationParams.TypeTransmissionId.HasValue || so.TypeTransmissionId == specificationParams.TypeTransmissionId) &&
                (!specificationParams.StatusVehicleId.HasValue || so.StatusVehicleId == specificationParams.StatusVehicleId) &&
                (!specificationParams.TypeBodyworkId.HasValue || so.TypeBodyworkId == specificationParams.TypeBodyworkId) &&
-               (!specificationParams.PriceMin.HasValue || so.RealValue >= specificationParams.PriceMin) &&
-               (!specificationParams.PriceMax.HasValue || so.RealValue <= specificationParams.PriceMax) &&
+               (!specificationParams.PriceMin.HasValue || so.GrossValue >= specificationParams.PriceMin) &&
+               (!specificationParams.PriceMax.HasValue || so.GrossValue <= specificationParams.PriceMax) &&
                (!specificationParams.MileageMin.HasValue || so.Mileage >= specificationParams.MileageMin) &&
                (!specificationParams.MileageMax.HasValue || so.Mileage <= specificationParams.MileageMax) &&
                (!specificationParams.InitialFee.HasValue || so.InitialFee <= specificationParams.InitialFee) &&

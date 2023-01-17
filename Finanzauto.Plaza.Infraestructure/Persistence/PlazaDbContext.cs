@@ -1,11 +1,6 @@
 ﻿using Finanzauto.Plaza.Domain;
 using Finanzauto.Plaza.Domain.Common;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Finanzauto.Plaza.Infrastructure.Persistence
 {
@@ -37,6 +32,17 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                .HasForeignKey(ap => ap.VehicleId);
 
             modelBuilder.Entity<ColserautoVehicle>()
+                .Ignore(ap => ap.Id);
+
+            modelBuilder.Entity<TypeRequestAlert>()
+              .HasKey(ap => new { ap.RoleId, ap.TypeRequestId });
+
+            modelBuilder.Entity<TypeRequestAlert>()
+               .HasOne(ap => ap.TypeRequest)
+               .WithMany(p => p.TypeRequestAlerts)
+               .HasForeignKey(ap => ap.TypeRequestId);
+
+            modelBuilder.Entity<TypeRequestAlert>()
                 .Ignore(ap => ap.Id);
         }
 
@@ -82,5 +88,7 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
         public DbSet<TypeRequest> TypeRequests { get; set; }
         public DbSet<TypeVisit> TypeVisits { get; set; }
         public DbSet<UserTypeRequest> UsersTypeRequest { get; set; }
+        public DbSet<TypeEstimate> TypeEstimates { get; set; }
+        public DbSet<TypeRequestAlert> TypeRequestAlerts { get; set; }
     }
 }

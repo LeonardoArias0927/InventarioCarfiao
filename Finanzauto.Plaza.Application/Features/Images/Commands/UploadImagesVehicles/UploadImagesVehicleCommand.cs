@@ -6,7 +6,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages
 {
-    public class UploadImagesCommand : IRequest<ImageVehicleVM>
+    public class UploadImagesVehicleCommand : IRequest<ImageVehicleVM>
     {
         public Guid VehicleId { get; set; }
         public List<IFormFile> Files { get; set; }

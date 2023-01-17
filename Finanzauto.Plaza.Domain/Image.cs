@@ -10,7 +10,8 @@ namespace Finanzauto.Plaza.Domain
 {
     public class Image : BaseDomainModel
     {
-        public Guid VehicleId { get; set; }
+        public Guid? VehicleId { get; set; }
+        public int? DetailRequestId { get; set; }
 
         [StringLength(250)]
         public string Name { get; set; }
@@ -22,6 +23,7 @@ namespace Finanzauto.Plaza.Domain
         public string Route { get; set; }
         public int Order { get; set; }
         public Vehicle Vehicle { get; set; }    
+        public DetailRequest DetailRequest { get; set; }    
 
 
     }

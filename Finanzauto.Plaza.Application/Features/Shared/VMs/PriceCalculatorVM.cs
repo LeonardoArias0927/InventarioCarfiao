@@ -41,6 +41,10 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
         public decimal Rate { get; set; }
         public string RateId { get; set; }
         public decimal AddValues { get; set; } // valores adicionales
+        public decimal? InsuraceFinancialProtection { get; set; } // Seguro de protección Financiera
+        public decimal? AccidentInsurance { get; set; } // Seguro de accidentes
+        public decimal? LifeInsurance { get; set; } // seguro de vida
+        public decimal? UnlimitedWashes { get; set; } // Lavadas Ilimitadas
 
         public async Task<PriceCalculatorVM> GetTotalValueVehicleAsync(decimal GrossValue, decimal InitialFee, int? Term, decimal Tasa, decimal VhInsurance, decimal BasicMaintenance)
         {
@@ -98,6 +102,16 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
                         // LR | 21/10/2022 | Calculo valor adicional por regla de 3 (ej: seguro cobra 1300 por millon)
                         value = (decimal)(item.CalculationPeriod > 0 ? (item.Value * item.CalculationPeriod) * priceCalculatorVM.Remaining : item.Value);
                     }
+
+                    priceCalculatorVM.InsuraceFinancialProtection = priceCalculatorVM.InsuraceFinancialProtection == 0 ? item.Name == "Seguro Protección financiera" ? spf : 0 : priceCalculatorVM.InsuraceFinancialProtection;
+                    priceCalculatorVM.AccidentInsurance = seguroAccidentes;
+                    priceCalculatorVM.LifeInsurance = priceCalculatorVM.LifeInsurance == 0 ?  
+                                                            item.Name == "Seguro de vida" ? 
+                                                                item.IsPorcentage ? (priceCalculatorVM.Remaining * item.Value) / 100 : value 
+                                                            :0 
+                                                      : priceCalculatorVM.LifeInsurance;
+                    priceCalculatorVM.UnlimitedWashes = priceCalculatorVM.UnlimitedWashes == 0 || priceCalculatorVM.UnlimitedWashes == null ? item.Name == "Lavadas Ilimitadas" ? value : 0 : priceCalculatorVM.UnlimitedWashes;
+
                     // LR | 21/10/2022 | Calculo acumulado cuando es valor fijo o cuando es por porcentaje
                     values += item.IsPorcentage && item.Name != "Seguro Protección financiera" && item.Name == "Seguro de vida" ? 
                                 (priceCalculatorVM.Remaining * item.Value) / 100 : value;

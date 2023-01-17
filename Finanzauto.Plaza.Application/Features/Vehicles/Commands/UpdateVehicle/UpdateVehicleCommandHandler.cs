@@ -6,6 +6,7 @@ using Finanzauto.Plaza.Application.Features.Shared.VMs;
 using Finanzauto.Plaza.Domain;
 using MediatR;
 using Microsoft.Extensions.Logging;
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -52,6 +53,11 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle
                 vehicleToUpdate.RealValue = priceCalculator.RealValue;
                 vehicleToUpdate.AddValues = priceCalculator.AddValues;
                 vehicleToUpdate.MonthlyFee = priceCalculator.MonthlyFee;
+                vehicleToUpdate.InsuraceFinancialProtection = priceCalculator.InsuraceFinancialProtection;
+                vehicleToUpdate.AccidentInsurance = priceCalculator.AccidentInsurance;
+                vehicleToUpdate.LifeInsurance = priceCalculator.LifeInsurance;
+                vehicleToUpdate.UnlimitedWashes = priceCalculator.UnlimitedWashes;
+
                 vehicleToUpdate.Term = priceCalculator.Term;
                 vehicleToUpdate.LicencePlatePair = Int32.Parse(vehicleToUpdate.LicencePlate.Substring(vehicleToUpdate.LicencePlate.Length - 1, 1)) % 2 == 0 ? true : false;
             }

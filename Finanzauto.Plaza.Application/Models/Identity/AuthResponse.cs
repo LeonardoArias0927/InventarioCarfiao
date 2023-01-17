@@ -13,6 +13,7 @@ namespace Finanzauto.Plaza.Application.Models.Identity
         public string Token { get; set; }
         public string RefreshToken { get;set; }
         public string RoleName { get;set; }
+        public string RoleId { get;set; }
         //public List<string>? RoleList { get; set; }
 
     }

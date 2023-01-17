@@ -26,6 +26,7 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Queries.GetRequestsByFi
         {
             var requetsParameters = _mapper.Map<RequestsWithRelatedDataSpecificationParams>(request);
 
+            requetsParameters.Sort = "CreatedDateDesc";
             var spec = new RequestsWithRelatedDataSpecification(requetsParameters);
             var requests = await _unitOfWork.Repository<Request>().GetAllWithSpec(spec);
 
@@ -56,8 +57,12 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Queries.GetRequestsByFi
                 
                 foreach (var detail in item.DetailRequests)
                 {
+                    detail.TypeEstimate = detail.TypeEstimateId != null && detail.TypeEstimateId  != 0? _unitOfWork.Repository<TypeEstimate>().GetByIdAsync((int)detail.TypeEstimateId).Result.Name : null;
                     var observations = _unitOfWork.Repository<Observation>().GetAllAsync().Result.Where(x => x.DetailRequestId == detail.Id);
                     detail.Observations = _mapper.Map<List<ObservationVM>>(observations);
+
+                    var ListImages = _unitOfWork.Repository<Image>().GetAllAsync().Result.Where(x => x.DetailRequestId == detail.Id);
+                    detail.Images = _mapper.Map<List<ImageVM>>(ListImages);
 
                     foreach (var observation in detail.Observations)
                     {

@@ -23,6 +23,7 @@ namespace Finanzauto.Plaza.Application.Contracts.Persistence
             , bool disableTracking = true);
         Task<T> GetByIdAsync(int id);
         Task<T> GetByIdAsync(Guid id);
+        Task<T> GetByIdAsync(params object[] ids);
         Task<T> AddAsync(T entity);
         Task<T[]> AddRangeAsync(T[] entities);
         Task<List<T>> AddRangeAsync(List<T> entities);

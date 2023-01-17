@@ -1,5 +1,6 @@
 ﻿using Finanzauto.Plaza.Application.Features.Shared.VMs;
 using Finanzauto.Plaza.Domain;
+using MediatR;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
@@ -139,6 +140,22 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                 context.TypeVisits!.AddRange(GetDefaultTypeVisits());
                 await context.SaveChangesAsync();
                 logger.LogInformation("Insertando datos predeterminados - TypeVisits");
+            }
+
+            if (!context.TypeEstimates!.Any())
+            {
+                var logger = loggerFactory.CreateLogger<PlazaDbContext>();
+                context.TypeEstimates!.AddRange(GetDefaultTypeEstimates());
+                await context.SaveChangesAsync();
+                logger.LogInformation("Insertando datos predeterminados - TypeEstimates");
+            }
+
+            if (!context.TypeRequestAlerts!.Any())
+            {
+                var logger = loggerFactory.CreateLogger<PlazaDbContext>();
+                context.TypeRequestAlerts!.AddRange(GetDefaultTypeRequestAlert());
+                await context.SaveChangesAsync();
+                logger.LogInformation("Insertando datos predeterminados - TypeRequestAlert");
             }
         }
         public static IEnumerable<StatusVehicle> GetDefaultStatusVehicles()
@@ -412,13 +429,13 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                 {
                     Key = "SizeImageVehicle",
                     Description = "Limitar el tamaño de la imagen (escribir solo en números)",
-                    Value = "20000"
+                    Value = "2000000"
                 },
                 new Configuration
                 {
                     Key = "ExtensionsImageVehicle",
                     Description = "extenciones de imagenes permitidas para las imagenes del vehiculo (guardar sin espacios y separados por comas)",
-                    Value = "png,jpg"
+                    Value = "png,jpg,jpeg"
                 },
                 new Configuration
                 {
@@ -461,7 +478,25 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                     Key = "CredencialesTokenAutentic",
                     Description = "Para el logueo del token colocar datos separados por coma, en el siguiente orden: url,client_id,client_secret,audience,grant_type",
                     Value = "https://stag-mpl-fabricacredito.us.auth0.com/oauth/token,q82gjyiNXzaxJzEj7F5BAhAjwb7xgdlP,gwTH8NOI7EPSNdBFL8OcZz8154V1AFDtQxj1yK4N72-E_UtBn5sEoACTGSWHSpqw,qa-mpl.autenticsign.com,client_credentials"
-                }
+                },
+                new Configuration
+                {
+                    Key = "ResolucionImagenVehiculo",
+                    Description = "Tamaño minimo que debe tener la imagen para que se vea bien (ancho,alto). ingesar sin espacios y separado por coma",
+                    Value = "1080,720"
+                },
+                new Configuration
+                {
+                    Key = "IvaRequest",
+                    Description = "Iva aplicado para los calculos de las solicitudes (reparaciones, alistamientos, GPS...)",
+                    Value = "19"
+                },
+                new Configuration
+                {
+                    Key = "routeImageRequest",
+                    Description = "Ruta para acceder a las imagenes de los detalles del request desde el servidor.",
+                    Value = "https://www.finanzauto.info/LaPlaza/ImagesRequest"
+                } 
 
 
             };
@@ -714,6 +749,826 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                 {
                     Name = "Visita a domicilio",
                     Active = true
+                }
+            };
+        }
+        public static IEnumerable<TypeEstimate> GetDefaultTypeEstimates()
+        {
+            return new List<TypeEstimate>
+            {
+                new TypeEstimate
+                {
+                    Name = "Aceite y Filtro Motor",
+                },
+                new TypeEstimate
+                {
+                    Name = "Pastillas y Discos de Freno del y tra",
+                },
+                new TypeEstimate
+                {
+                    Name = "Batería",
+                },
+                new TypeEstimate
+                {
+                    Name = "Fuga de Refrigerante",
+                },
+                new TypeEstimate
+                {
+                    Name = "Fugas de Aceite (fuga constante)",
+                },
+                new TypeEstimate
+                {
+                    Name = "Fugas de Aceite (sea humedad)",
+                },
+                new TypeEstimate
+                {
+                    Name = "Kit de Repartición",
+                },
+                new TypeEstimate
+                {
+                    Name = "Soportes de Motor",
+                },
+                new TypeEstimate
+                {
+                    Name = "Filtro A/A",
+                },
+                new TypeEstimate
+                {
+                    Name = "Filtro de Aire Motor",
+                },
+                new TypeEstimate
+                {
+                    Name = "Guardapolvos Eje",
+                },
+                new TypeEstimate
+                {
+                    Name = "Guardapolvos Caja Dirección",
+                },
+                new TypeEstimate
+                {
+                    Name = "Fugas Transmisión",
+                },
+                new TypeEstimate
+                {
+                    Name = "Fugas Caja de Dirección",
+                },
+                new TypeEstimate
+                {
+                    Name = "Bujes de Tijera",
+                },
+                new TypeEstimate
+                {
+                    Name = "Tijeras",
+                },
+                new TypeEstimate
+                {
+                    Name = "Axiales",
+                },
+                new TypeEstimate
+                {
+                    Name = "Amortiguadores",
+                },
+                new TypeEstimate
+                {
+                    Name = "Topes Amortiguadores",
+                },
+                new TypeEstimate
+                {
+                    Name = "Bandas de Freno",
+                },
+                new TypeEstimate
+                {
+                    Name = "Cambio de Refrigerante\r\n",
+                },
+                new TypeEstimate
+                {
+                    Name = "Bombillos y Luces ext e int.\r\n",
+                },
+                new TypeEstimate
+                {
+                    Name = "Liquido de Frenos\r\n",
+                },
+                new TypeEstimate
+                {
+                    Name = "Soportes de Caja\r\n",
+                },
+                new TypeEstimate
+                {
+                    Name = "Terminales de Dirección\r\n",
+                },
+                new TypeEstimate
+                {
+                    Name = "Rotulas\r\n",
+                },
+                new TypeEstimate
+                {
+                    Name = "Extintor Vencido\r\n",
+                },
+                new TypeEstimate
+                {
+                    Name = "Llantas\r\n",
+                },
+                new TypeEstimate
+                {
+                    Name = "Brazos de Dirección\r\n",
+                },
+                new TypeEstimate
+                {
+                    Name = "Fugas Diferencial/Transfer\r\n",
+                },
+                new TypeEstimate
+                {
+                    Name = "Rodamientos\r\n",
+                },
+                new TypeEstimate
+                {
+                    Name = "Copa Rines Golpeados\r\n",
+                },
+                new TypeEstimate
+                {
+                    Name = "Mano de Obra\r\n",
+                },
+                new TypeEstimate
+                {
+                    Name = "Kit de carretera\r\n",
+                },
+                new TypeEstimate
+                {
+                    Name = "SPV",
+                },
+                new TypeEstimate
+                {
+                    Name = "Plumillas Del, Tras",
+                },
+                new TypeEstimate
+                {
+                    Name = "Esparragos llanta DEL, DER",
+                },
+                new TypeEstimate
+                {
+                    Name = "Esparragos llanta DEL, DER",
+                },
+                new TypeEstimate
+                {
+                    Name = "Limpia Freno",
+                },
+                new TypeEstimate
+                {
+                    Name = "Protector bajo motor ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Bujias",
+                },
+                new TypeEstimate
+                {
+                    Name = "Espejos",
+                },
+                new TypeEstimate
+                {
+                    Name = "Stop Izq. Completo",
+                },
+                new TypeEstimate
+                {
+                    Name = "Stop Der.",
+                },
+                new TypeEstimate
+                {
+                    Name = "Tercer Stop",
+                },
+                new TypeEstimate
+                {
+                    Name = "Cambio Compensor A/C",
+                },
+                new TypeEstimate
+                {
+                    Name = "Revisión Mecanismo Plumillas ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Cambio Direccional Espejo",
+                },
+                new TypeEstimate
+                {
+                    Name = "Tapa Espejos",
+                },
+                new TypeEstimate
+                {
+                    Name = "Cambio Mecanismo de Llave",
+                },
+                new TypeEstimate
+                {
+                    Name = "Cambio Rejillas Ducto A/C",
+                },
+                new TypeEstimate
+                {
+                    Name = "Kit de Embrague ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Bomba de Agua ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Aceite Caja ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Retenes Eje Caja",
+                },
+                new TypeEstimate
+                {
+                    Name = "Guaya Embrague ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Seguro Rosca (Gato)",
+                },
+                new TypeEstimate
+                {
+                    Name = "Suspender Pernos de Seguridad ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Pernos Nuevos",
+                },
+                new TypeEstimate
+                {
+                    Name = "Bomba Dirección",
+                },
+                new TypeEstimate
+                {
+                    Name = "Templetes Puertas Del.",
+                },
+                new TypeEstimate
+                {
+                    Name = "Filtro Polen ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Frontal Radiador ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Revisión Alternador ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Cambio Radio ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Liquido Refrigerante ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Tarro Liquido Refrigerante ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Gato",
+                },
+                new TypeEstimate
+                {
+                    Name = "Terminales de Axiales ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Campanas ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Cilindros Freno ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Kit de Graduación Frenos ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Cambio Palomera",
+                },
+                new TypeEstimate
+                {
+                    Name = "Tapa Exploradora ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Farolas ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Arreglo salida A/C",
+                },
+                new TypeEstimate
+                {
+                    Name = "Silicona ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Anillo Tapon ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Revisión Vidrio Piloto ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Kit de Accesorios ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Instalación Altas",
+                },
+                new TypeEstimate
+                {
+                    Name = "Rin",
+                },
+                new TypeEstimate
+                {
+                    Name = "Tapa Bomber",
+                },
+                new TypeEstimate
+                {
+                    Name = "Horquilla",
+                },
+                new TypeEstimate
+                {
+                    Name = "Antena ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Caucho Pedal Freno ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Volante Hidraulico ",
+                },
+                new TypeEstimate
+                {
+                   Name = "Reten cigueñal y Reten Volante ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Cajas de Dirección",
+                },
+                new TypeEstimate
+                {
+                    Name = "Tablero Motor ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Presostato de Aceite ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Ducto de Aire ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Triseta del Eje ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Boceles",
+                },
+                new TypeEstimate
+                {
+                    Name = "Kit Correa de Repartición ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Empaque Tapa Valvulas",
+                },
+                new TypeEstimate
+                {
+                    Name = "Hieleta de Recuperación ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Termostato con Base",
+                },
+                new TypeEstimate
+                {
+                    Name = "Guardapolvo Amortiguadores",
+                },
+                new TypeEstimate
+                {
+                    Name = "Copelas con Rodamientos",
+                },
+                new TypeEstimate
+                {
+                    Name = "Paquete de Bobinas",
+                },
+                new TypeEstimate
+                {
+                    Name = "Kit de Graduación Bandas",
+                },
+                new TypeEstimate
+                {
+                    Name = "Tapa de Deposito Limpiavidrios ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Filtro Habitaculo ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Mando Luces",
+                },
+                new TypeEstimate
+                {
+                    Name = "Tapa Luz Blanca",
+                },
+                new TypeEstimate
+                {
+                    Name = "Cinturon de Seguridad Conductor ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Arreglo Puerta Copiloto",
+                },
+                new TypeEstimate
+                {
+                    Name = "Arreglo Rieles Silla Copiloto ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Botones Elevavidrios ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Arreglo Seguro Puerta Conductor",
+                },
+                new TypeEstimate
+                {
+                    Name = "Ajuste Plasticos Habiltaculo ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Embellecer Bomper ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Paso Ruedas",
+                },
+                new TypeEstimate
+                {
+                    Name = "Correa Accesorios ",
+                },
+                new TypeEstimate
+                {
+                   Name = "Limpiador Cuerpo Acelerador ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Filtro Combustible ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Mangera Ducto Aire",
+                },
+                new TypeEstimate
+                {
+                    Name = "Coopelas ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Revisión de portavasos",
+                },
+                new TypeEstimate
+                {
+                    Name = "Muñeco",
+                },
+                new TypeEstimate
+                {
+                    Name = "Guaya Polvo Caja ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Revisión Rosiador Limpiabrizas ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Revisión Tapa Combustible ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Revisión Cauchos",
+                },
+                new TypeEstimate
+                {
+                    Name = "Cambio Parrillas Persina",
+                },
+                new TypeEstimate
+                {
+                    Name = "Arreglo Ventanas",
+                },
+                new TypeEstimate
+                {
+                    Name = "Embellecedor de llantas",
+                },
+                new TypeEstimate
+                {
+                    Name = "Embellecedor de puertas",
+                },
+                new TypeEstimate
+                {
+                    Name = "Lavado Inyectores",
+                },
+                new TypeEstimate
+                {
+                    Name = "Tuercas",
+                },
+                new TypeEstimate
+                {
+                    Name = "Suspender Seguro Llanta ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Cambio Traga Luz ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Intalación de Bujes de Barra Estabilizadora ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Instalación Terminales de Dirección",
+                },
+                new TypeEstimate
+                {
+                    Name = "Bujes de Barra Estabilizadora",
+                },
+                new TypeEstimate
+                {
+                    Name = "Montaje de Llantas ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Insumos ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Bomba Principal Embrague ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Bomba Auxiliar Embrague ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Empaque Carter",
+                },
+                new TypeEstimate
+                {
+                    Name = "Reten",
+                },
+                new TypeEstimate
+                {
+                    Name = "Revisión Cinta Airbag",
+                },
+                new TypeEstimate
+                {
+                    Name = "Tapones Direccionales Espejos ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Arreglo Pito",
+                },
+                new TypeEstimate
+                {
+                    Name = "Revisión Alarma",
+                },
+                new TypeEstimate
+                {
+                    Name = "Revisión Salida Izq Cambio",
+                },
+                new TypeEstimate
+                {
+                    Name = "Empaque Base Filtro ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Empaque Intercambiador",
+                },
+                new TypeEstimate
+                {
+                    Name = "Abrazaderas Metalicas",
+                },
+                new TypeEstimate
+                {
+                    Name = "Abrazaderas Presión",
+                },
+                new TypeEstimate
+                {
+                    Name = "Deposito de Dirección",
+                },
+                new TypeEstimate
+                {
+                    Name = "Aceite de Dirección ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Arreglo Palanca Cambios",
+                },
+                new TypeEstimate
+                {
+                    Name = "Deposito Refrigerante ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Tapa Deposito Refrigerante",
+                },
+                new TypeEstimate
+                {
+                    Name = "Termostato",
+                },
+                new TypeEstimate
+                {
+                    Name = "Liga Termostato",
+                },
+                new TypeEstimate
+                {
+                    Name = "Emblema",
+                },
+                new TypeEstimate
+                {
+                    Name = "Manija Puerta",
+                },
+                new TypeEstimate
+                {
+                    Name = "Arreglo Boton Baul",
+                },
+                new TypeEstimate
+                {
+                    Name = "Mantenimiento Electrico Exploradoras",
+                },
+                new TypeEstimate
+                {
+                    Name = "Cambio Escape",
+                },
+                new TypeEstimate
+                {
+                    Name = "Tapa Rines",
+                },
+                new TypeEstimate
+                {
+                    Name = "Pulir Farolas",
+                },
+                new TypeEstimate
+                {
+                    Name = "Amortiguadores tapa Baul",
+                },
+                new TypeEstimate
+                {
+                    Name = "Copelas Amortiguadores",
+                },
+                new TypeEstimate
+                {
+                    Name = "Luna Espejo ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Tapon Bomper ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Despinchar Llanta",
+                },
+                new TypeEstimate
+                {
+                    Name = "Tapones Culata ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Juntas Multiple Admisión ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Tapa Silla ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Tornillos Protector ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Pin Varilla Capo",
+                },
+                new TypeEstimate
+                {
+                    Name = "Selectora de Cambios ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Cambio Presilenciador ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Arreglo tapiceria Sillas",
+                },
+                new TypeEstimate
+                {
+                    Name = "Revisión Compresor",
+                },
+                new TypeEstimate
+                {
+                    Name = "Borne Bateria ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Combustible",
+                },
+                new TypeEstimate
+                {
+                    Name = "Sensor de Reversa",
+                },
+                new TypeEstimate
+                {
+                    Name = "Tuercas Pernos ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Enfriador de Aceite ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Llanta de Repuesto ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Servicio Prensa Bujes de Tijera ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Extención Puerta ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Pines Extención Puerta ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Pines Paso Rueda y Salpicadera ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Salpicadera Paso Rueda",
+                },
+                new TypeEstimate
+                {
+                    Name = "Ejes",
+                },
+                new TypeEstimate
+                {
+                    Name = "Mantenimiento Techo ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Banco de Prueba ",
+                },
+                new TypeEstimate
+                {
+                    Name = "Copas de Seguridad",
+                },
+                new TypeEstimate
+                {
+                    Name = "Latoneria",
+                },
+                new TypeEstimate
+                {
+                    Name = "Pintura",
+                }
+            };
+        }
+        public static IEnumerable<TypeRequestAlert> GetDefaultTypeRequestAlert()
+        {
+            return new List<TypeRequestAlert>
+            {
+                new TypeRequestAlert
+                {
+                    RoleId = "A5BEDA3F-DA46-4909-8425-99D569F1171B",
+                    TypeRequestId = 1,
+                    IsRead = true
+                },
+                new TypeRequestAlert
+                {
+                    RoleId = "A5BEDA3F-DA46-4909-8425-99D569F1171B",
+                    TypeRequestId = 2,
+                    IsRead = true
+                },
+                new TypeRequestAlert
+                {
+                    RoleId = "A5BEDA3F-DA46-4909-8425-99D569F1171B",
+                    TypeRequestId = 3,
+                    IsRead = true
+                },
+                new TypeRequestAlert
+                {
+                    RoleId = "A5BEDA3F-DA46-4909-8425-99D569F1171B",
+                    TypeRequestId = 4,
+                    IsRead = true
                 }
             };
         }

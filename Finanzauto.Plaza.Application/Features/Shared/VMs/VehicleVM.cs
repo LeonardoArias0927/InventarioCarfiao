@@ -64,8 +64,8 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
         public int TypeBodyworkId { get; set; } // tipo carroceria
         public string TypeBodywork { get; set; } // tipo carroceria
 
-        [StringLength(30)]
-        public string Mileage { get; set; }     // Kilometraje
+        //[StringLength(30)]
+        public decimal? Mileage { get; set; }     // Kilometraje
         public string? Description { get; set; }
         public int TypeTransmissionId { get; set; } // Automatica/Manual*
         public string TypeTransmission { get; set; } // Automatica/Manual*
@@ -77,11 +77,15 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
         public int Capacity { get; set; } //Capacidad
         public string VinNumber { get; set; } // ' numero de vin
         public string RouteImageMain { get; set; } // Ruta imagen principal
-        public decimal VHInsurance { get; set; } // Seguro de vehiculo
-        public decimal BasicMaintenance { get; set; } // valor del mantenimiento basico
-        public decimal AddValues { get; set; } // valor del mantenimiento basico
-        public decimal GPSValue { get; set; } // valor del mantenimiento basico
-        public decimal Rate { get; set; } // valor del mantenimiento basico
+        public decimal? VHInsurance { get; set; } // Seguro de vehiculo
+        public decimal? BasicMaintenance { get; set; } // valor del mantenimiento basico
+        public decimal? AddValues { get; set; } // valor del mantenimiento basico
+        public decimal? GPSValue { get; set; } // valor del mantenimiento basico
+        public decimal? Rate { get; set; } // valor del mantenimiento basico
+        public decimal? InsuraceFinancialProtection { get; set; } // Seguro de protección Financiera
+        public decimal? AccidentInsurance { get; set; } // Seguro de accidentes
+        public decimal? LifeInsurance { get; set; } // seguro de vida
+        public decimal? UnlimitedWashes { get; set; } // Lavadas Ilimitadas
 
     }
 }

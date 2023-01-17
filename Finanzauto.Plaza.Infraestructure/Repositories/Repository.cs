@@ -13,7 +13,7 @@ namespace Finanzauto.Plaza.Infrastructure.Repositories
         protected readonly PlazaDbContext _context;
 
         public Repository(PlazaDbContext context) => _context = context;
-        
+
         public async Task<T> AddAsync(T entity)
         {
             try
@@ -26,7 +26,7 @@ namespace Finanzauto.Plaza.Infrastructure.Repositories
             {
                 throw ex;
             }
-            
+
         }
 
         public async Task<T[]> AddRangeAsync(T[] entities)
@@ -43,7 +43,7 @@ namespace Finanzauto.Plaza.Infrastructure.Repositories
             return entities;
         }
 
-        public void AddEntity(T entity) => _context.Set<T>().Add(entity);  
+        public void AddEntity(T entity) => _context.Set<T>().Add(entity);
         public void AddEntityRange(T[] entities) => _context.Set<T>().AddRange(entities);
 
         public async Task<int> CountAsync(ISpecification<T> spec) => await ApplySpecification(spec).CountAsync();
@@ -74,7 +74,7 @@ namespace Finanzauto.Plaza.Infrastructure.Repositories
             if (disableTracking) query = query.AsNoTracking();
             if (!string.IsNullOrWhiteSpace(includeString)) query = query.Include(includeString);
             if (predicate != null) query = query.Where(predicate);
-            if (orderBy != null) 
+            if (orderBy != null)
                 return await orderBy(query).ToListAsync();
             return await query.ToListAsync();
         }
@@ -95,13 +95,22 @@ namespace Finanzauto.Plaza.Infrastructure.Repositories
 
         public async Task<T> GetByIdAsync(int id) => await _context.Set<T>().FindAsync(id);
         public async Task<T> GetByIdAsync(Guid id) => await _context.Set<T>().FindAsync(id);
+        public async Task<T> GetByIdAsync(params object[] ids) => await _context.Set<T>().FindAsync(ids);
         public async Task<T> GetByIdWithSpec(ISpecification<T> spec) => await ApplySpecification(spec).FirstOrDefaultAsync();
         public async Task<T> UpdateAsync(T entity)
         {
-            _context.Set<T>().Attach(entity);
-            _context.Entry(entity).State = EntityState.Modified;
-            await _context.SaveChangesAsync();
-            return entity;
+            try
+            {
+                _context.Set<T>().Attach(entity);
+                _context.Entry(entity).State = EntityState.Modified;
+                await _context.SaveChangesAsync();
+                return entity;
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+            
         }
 
         public void UpdateRangeAsync(T[] entities) => _context.Set<T>().AttachRange(entities);

@@ -3,6 +3,7 @@
     public class VehiclesWithRelatedDataSpecificationParams : SpecificationParams
     {
         public Guid? VehicleId { get; set; }
+        public Guid? VehicleIdExclude { get; set; }
         public string? CodeFasecolda { get; set; }
         public string? LicencePlate { get; set; }
         public bool? LicencePlatePair { get; set; } // Placa par o impar

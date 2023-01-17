@@ -11,9 +11,11 @@ namespace Finanzauto.Plaza.Domain
     public class DetailRequest : BaseDomainModel
     {
         public int RequestId { get; set; }   
+        public int? TypeEstimateId { get; set; }
         public string Description { get; set; }
         public decimal? Value { get; set; }
         public bool? Acepted { get; set; }
         public virtual Request Request { get; set; }
+        public virtual TypeEstimate TypeEstimate { get; set; }
     }
 }

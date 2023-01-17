@@ -1,10 +1,14 @@
 ﻿using AutoMapper;
 using Finanzauto.Plaza.Application.Contracts.Persistence;
+using Finanzauto.Plaza.Application.Features.Alerts.Commands.UploadTypeRequestAlert;
 using Finanzauto.Plaza.Application.Features.Colserautos.Command.UpdateColserauto;
 using Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle;
 using Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicleStatus;
+using Finanzauto.Plaza.Application.Specifications.Requests;
 using Finanzauto.Plaza.Domain;
 using MediatR;
+using System.Net;
+using System.Security.Cryptography.X509Certificates;
 
 namespace Finanzauto.Plaza.Application.Features.Requests.Command.UpdateRequest
 {
@@ -54,10 +58,25 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Command.UpdateRequest
                 }
             }
 
+            var spec = new RequestsWithRelatedDataSpecification(new RequestsWithRelatedDataSpecificationParams() { VehicleId = request.VehicleId});
+            var requestsAvaliablesVehicle = _unitOfWork.Repository<Request>().GetAllWithSpec(spec).Result.Count(x => x.StatusRequestId != 14); //Completado
+
+            // Crear registro para notificar novedad
+            UploadTypeRequestAlertCommand moduleAlert = new UploadTypeRequestAlertCommand()
+            {
+                TypeRequestId = requestToUpdate.TypeRequestId,
+                RoleId = "A5BEDA3F-DA46-4909-8425-99D569F1171B",
+                IsRead = false
+            };
+
+            await _mediator.Send(moduleAlert);
+            //
+
+            // LR | 12/01/2023 | Si el vehiculo tiene más de una cotización no completada el vehiculo seguira en estado de reparación
             UpdateVehicleStatusCommand _command = new UpdateVehicleStatusCommand()
             {
                 VehicleId = requestToUpdate.VehicleId,
-                StatusVehicleId = requestToUpdate.StatusVehicleId
+                StatusVehicleId = requestsAvaliablesVehicle > 0 ? 8 : 2
             };
             await _mediator.Send(_command);
 

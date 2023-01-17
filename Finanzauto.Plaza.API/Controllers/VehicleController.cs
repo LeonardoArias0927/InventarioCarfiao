@@ -3,7 +3,6 @@ using Finanzauto.Plaza.Application.Features.Brands.Queries.GetAllBrandsQuery;
 using Finanzauto.Plaza.Application.Features.Classes.Queries.GetAllClassesQuery;
 using Finanzauto.Plaza.Application.Features.Conditions.Queries.GetAllConditionsQuery;
 using Finanzauto.Plaza.Application.Features.Configurations.Queries.GetConfigurationByKey;
-using Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages;
 using Finanzauto.Plaza.Application.Features.Models.Queries.GetAllModelsQuery;
 using Finanzauto.Plaza.Application.Features.Offices.Queries.GetAllOfficesQuery;
 using Finanzauto.Plaza.Application.Features.Origins.Queries.GetAllOriginsQuery;
@@ -15,6 +14,7 @@ using Finanzauto.Plaza.Application.Features.Shared.VMs;
 using Finanzauto.Plaza.Application.Features.StatusVehicles.GetAllStatusVehiclesQuery;
 using Finanzauto.Plaza.Application.Features.Terms.Queries.GetAllTermsQuery;
 using Finanzauto.Plaza.Application.Features.TypeBodyworks.Queries.GetAllTypeBodyworksQuery;
+using Finanzauto.Plaza.Application.Features.TypeEstimates.Queries.GetAllTypeEstimatesQuery;
 using Finanzauto.Plaza.Application.Features.TypeFuels.Queries.GetAllTypeFuelsQuery;
 using Finanzauto.Plaza.Application.Features.TypeTractions.Queries.GetAllTypeTractionsQuery;
 using Finanzauto.Plaza.Application.Features.TypeTransmissions.Queries.GetAllTypeTransmissionsQuery;
@@ -24,14 +24,9 @@ using Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicleStatu
 using Finanzauto.Plaza.Application.Features.Vehicles.Queries.GetVehicleById;
 using Finanzauto.Plaza.Application.Features.Vehicles.Queries.GetVehiclePriceCalculator;
 using Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehiclesByFilters;
-using Finanzauto.Plaza.Domain;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
-using Newtonsoft.Json.Linq;
-using System;
-using System.Text;
 
 namespace Finanzauto.Plaza.API.Controllers
 {
@@ -252,6 +247,16 @@ namespace Finanzauto.Plaza.API.Controllers
                 throw new BadRequestException("apikey no valida.");
 
             var service = await _mediator.Send(new GetAllServicesQuery());
+            return Ok(service);
+        }
+
+        [HttpGet("GetAllTypeEstimates")]
+        public async Task<ActionResult<List<TypeEstimateVM>>> GetAllTypeEstimates([FromHeader] string apiKey)
+        {
+            if (_apiKey != apiKey)
+                throw new BadRequestException("apikey no valida.");
+
+            var service = await _mediator.Send(new GetAllTypeEstimatesQuery());
             return Ok(service);
         }
 

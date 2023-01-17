@@ -74,6 +74,10 @@ namespace Finanzauto.Plaza.Domain
         public decimal VHInsurance { get; set; } // Seguro de vehiculo
         public decimal BasicMaintenance { get; set; } // valor del mantenimiento basico
         public decimal AddValues { get; set; } // valor del mantenimiento basico
+        public decimal? InsuraceFinancialProtection { get; set; } // Seguro de protección Financiera
+        public decimal? AccidentInsurance { get; set; } // Seguro de accidentes
+        public decimal? LifeInsurance { get; set; } // seguro de vida
+        public decimal? UnlimitedWashes { get; set; } // Lavadas Ilimitadas
 
         public virtual StatusVehicle StatusVehicle { get; set; }
         public virtual TypeTransmission TypeTransmission { get; set; }

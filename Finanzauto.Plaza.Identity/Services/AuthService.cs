@@ -63,6 +63,7 @@ namespace Finanzauto.Plaza.Identity.Services
                 RefreshToken = token.Item2,
                 IdentityNumber = request.IdentificationNumber,
                 RoleName = roles.FirstOrDefault(),
+                RoleId = await GetRoleIdByName(roles.FirstOrDefault())
             };
             return authResponse;
         }
@@ -235,7 +236,8 @@ namespace Finanzauto.Plaza.Identity.Services
                     Token = token.Item1,
                     RefreshToken = token.Item2,
                     RoleName = roles.FirstOrDefault(),
-                    IdentityNumber = user.UserName
+                    IdentityNumber = user.UserName,
+                    RoleId = await GetRoleIdByName(roles.FirstOrDefault())
                 };
             }
             catch (Exception ex)
@@ -392,6 +394,13 @@ namespace Finanzauto.Plaza.Identity.Services
             if (!users.Any())
                 throw new NotFoundException($"No se encontraron usuarios registrados");
             return users;
+        }
+
+        public async Task<string> GetRoleIdByName(string RoleName)
+        {
+            var role = _roleManager.Roles.Select(r => new Role { Id = r.Id, Name = r.Name }).Where(r => r.Name == RoleName).FirstOrDefault();
+            if (role == null) throw new NotFoundException($"Role not found");
+            return role.Id;
         }
     }
 }

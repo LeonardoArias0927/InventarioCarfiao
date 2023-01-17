@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Finanzauto.Plaza.Application.Contracts.Persistence;
+using Finanzauto.Plaza.Application.Features.Alerts.Commands.UploadTypeRequestAlert;
 using Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicleStatus;
 using Finanzauto.Plaza.Domain;
 using MediatR;
@@ -35,6 +36,17 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Command.CreateRequest
                 }
             }
 
+            // Crear registro para notificar novedad
+            UploadTypeRequestAlertCommand moduleAlert = new UploadTypeRequestAlertCommand()
+            {
+                TypeRequestId = newRequest.TypeRequestId,
+                RoleId = "A5BEDA3F-DA46-4909-8425-99D569F1171B",
+                IsRead = false
+            };
+
+            await _mediator.Send(moduleAlert);
+
+            // Actualizacion del estado del vehiculo segun la solicitud realizada 
             UpdateVehicleStatusCommand _command = new UpdateVehicleStatusCommand()
             {
                 VehicleId = request.VehicleId,

@@ -7,6 +7,7 @@
         public int? StatusId { get; set; }
         public int? TypeRequestId { get; set; }
         public string? LicencePlate { get; set; }
+        public Guid? VehicleId { get; set; }
         public bool PagingEnable { get; set; } = true;
     }
 }

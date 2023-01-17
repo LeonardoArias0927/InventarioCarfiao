@@ -1,9 +1,11 @@
 ﻿using AutoMapper;
+using Finanzauto.Plaza.Application.Features.Alerts.Commands.UploadTypeRequestAlert;
 using Finanzauto.Plaza.Application.Features.Colserautos.Command.CreateColserauto;
 using Finanzauto.Plaza.Application.Features.Colserautos.Command.CreateColserautoVehicle;
 using Finanzauto.Plaza.Application.Features.Colserautos.Command.UpdateColserauto;
 using Finanzauto.Plaza.Application.Features.Colserautos.Command.UpdateColserautoVehicle;
 using Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages;
+using Finanzauto.Plaza.Application.Features.Images.Commands.UploadImagesDetailsRequests;
 using Finanzauto.Plaza.Application.Features.Requests.Command.CreateRequest;
 using Finanzauto.Plaza.Application.Features.Requests.Command.UpdateRequest;
 using Finanzauto.Plaza.Application.Features.Requests.Queries.GetRequestsByFilters;
@@ -72,10 +74,13 @@ namespace Finanzauto.Plaza.Application.Mappings
             CreateMap<DetailRequest, DetailRequestVM>();
             CreateMap<DetailRequestVM, DetailRequest>();
             CreateMap<TypeRequest, TypeRequestVM>();
+            CreateMap<TypeEstimate, TypeEstimateVM>();
             CreateMap<TypeVisit, TypeVisitVM>();
             CreateMap<ObservationVM, Observation>();
             CreateMap<Observation, ObservationVM>();
             CreateMap<UserTypeRequest, UserTypeRequestVM>();
+            CreateMap<TypeRequestAlertVM, TypeRequestAlert>();
+            CreateMap<TypeRequestAlert, TypeRequestAlertVM>();
             #endregion
 
             #region Commands
@@ -89,7 +94,9 @@ namespace Finanzauto.Plaza.Application.Mappings
             CreateMap<UpdateVehicleFeatureCommand, Feature>();
             CreateMap<UpdateColserautoCommand, Colserauto>();
             CreateMap<UpdateColserautoVehicleCommand, ColserautoVehicle>();
-            CreateMap<UploadImagesCommand, ImageVehicleVM>();
+            CreateMap<UploadImagesVehicleCommand, ImageVehicleVM>();
+            CreateMap<UploadImagesDetailRequestCommand, ImageVehicleVM>();
+            CreateMap<UploadTypeRequestAlertCommand, TypeRequestAlert>();
             #endregion
 
             #region Specifications

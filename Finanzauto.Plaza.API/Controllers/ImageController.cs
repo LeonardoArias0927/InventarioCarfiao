@@ -2,6 +2,7 @@
 using Finanzauto.Plaza.Application.Features.Configurations.Queries.GetConfigurationByKey;
 using Finanzauto.Plaza.Application.Features.Images.Commands.DeleteImage;
 using Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages;
+using Finanzauto.Plaza.Application.Features.Images.Commands.UploadImagesDetailsRequests;
 using Finanzauto.Plaza.Application.Features.Images.Queries.GetImagesByVehicleId;
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
 using MediatR;
@@ -9,6 +10,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.StaticFiles;
 using IHostingEnvironment = Microsoft.AspNetCore.Hosting.IHostingEnvironment;
+using System;
+using _File =System.IO;
 
 namespace Finanzauto.Plaza.API.Controllers
 {
@@ -35,18 +38,21 @@ namespace Finanzauto.Plaza.API.Controllers
             return await _mediator.Send(new GetImagesByVehicleIdQuery(vehicleId));
         }
 
-        [HttpGet("GetFileImageVehicle/{fileName}")]
+        [HttpGet("GetFileImage/{fileName}")]
         public async Task<ActionResult<List<ImageVM>>> GetImageVehicle(string fileName, [FromHeader] string apiKey)
         {
             if (_apiKey != apiKey)
                 throw new BadRequestException("apikey no valida.");
 
             var path = Path.Combine(Directory.GetCurrentDirectory(), "ImagesVehicle", fileName);
-
-            //var stream = new FileStream(path, FileMode.Open);
-            //if (stream == null) return NotFound();
-            //new FileExtensionContentTypeProvider().TryGetContentType(stream.Name, out string? contentType);
-            //return new FileStreamResult(stream, contentType ?? "application/octet-stream");
+            bool fileExist = _File.File.Exists(path);
+            if (!fileExist)
+            {
+                path = Path.Combine(Directory.GetCurrentDirectory(), "ImagesRequest", fileName);
+                fileExist = _File.File.Exists(path);
+                if (!fileExist)
+                    throw new NotFoundException("No se encontró la imagen solicitada");
+            }
 
             using (var stream = new FileStream(path, FileMode.Open))
             {
@@ -60,10 +66,20 @@ namespace Finanzauto.Plaza.API.Controllers
 #if !DEBUG
             [Authorize]
 #endif
-        public async Task<ActionResult<ImageVehicleVM>> UploadImagesVehicle([FromForm] UploadImagesCommand request)
+        public async Task<ActionResult<ImageVehicleVM>> UploadImagesVehicle([FromForm] UploadImagesVehicleCommand request)
         {
             var imageVehicle = await _mediator.Send(request);
             return Ok(imageVehicle);
+        }
+
+        [HttpPost("UploadImagesDetailRequest")]
+#if !DEBUG
+            [Authorize]
+#endif
+        public async Task<ActionResult<ImageVehicleVM>> UploadImagesDetailRequest([FromForm] UploadImagesDetailRequestCommand request)
+        {
+            var imageRequest = await _mediator.Send(request);
+            return Ok(imageRequest);
         }
 
         [HttpDelete("{id}")]
