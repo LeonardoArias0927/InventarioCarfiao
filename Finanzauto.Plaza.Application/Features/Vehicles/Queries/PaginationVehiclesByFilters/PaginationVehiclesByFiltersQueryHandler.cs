@@ -35,7 +35,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehic
             var totalPages = Convert.ToInt32(rounded);
 
             var orders = _mapper.Map<IReadOnlyList<VehicleVM>>(vehicle);
-
+            var rate = new PriceCalculatorVM(_unitOfWork, _mediator).getRate().Item1;
             foreach (var item in orders)
             {
                 var specItem = new ImagesByVehicleIdSpecification(item.VehicleId);
@@ -53,7 +53,8 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehic
                 item.TypeTransmission = _unitOfWork.Repository<TypeTransmission>().GetByIdAsync(item.TypeTransmissionId).Result.Name;
                 item.TypeTraction = _unitOfWork.Repository<TypeTraction>().GetByIdAsync(item.TypeTractionId).Result.Name;
                 item.GPSValue = _unitOfWork.Repository<Feature>().GetAllAsync().Result.FirstOrDefault(x => x.Name.Contains("GPS")).Value;
-                item.Rate = new PriceCalculatorVM(_unitOfWork, _mediator).getRate().Item1;
+                item.CityName = _unitOfWork.Repository<City>().GetAllAsync().Result.FirstOrDefault(x => x.Code == item.CityCode).Name;
+                item.Rate = rate;
             }
 
             var pagination = new PaginationVM<VehicleVM>

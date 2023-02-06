@@ -40,6 +40,8 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
         public DateTime DateEntry { get; set; } // Fecha Ingreso
         public int LineId { get; set; }        //Referencia 1
         public string Line { get; set; }       //Referencia 1 - nombre
+        public string? CityCode { get; set; }       //Referencia 1 - nombre
+        public string? CityName { get; set; }       //Referencia 1 - nombre
 
         [StringLength(150)]
         public string MainColor { get; set; }   // Color Principal
@@ -51,6 +53,9 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
         public Decimal? GrossValue { get; set; } // valor bruto / Valor Vehiculo 
         public Decimal RealValue { get; set; }   // valor real / Valor Venta
         public Decimal? InitialFee { get; set; } // Cuota inicial
+        public Decimal? MonthlyFee { get; set; }   // cuota mensual
+        public Decimal? Interest { get; set; }   // interest
+        public int? Term { get; set; }
         public Decimal? Discount { get; set; }   // % descuento
         public int StatusVehicleId { get; set; } // Por Publicar, libre, comprado, transaccion*
         public string StatusVehicle { get; set; } 
@@ -86,6 +91,7 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
         public decimal? AccidentInsurance { get; set; } // Seguro de accidentes
         public decimal? LifeInsurance { get; set; } // seguro de vida
         public decimal? UnlimitedWashes { get; set; } // Lavadas Ilimitadas
-
+        public decimal? AddPercentInsuranceVH { get; set; } // Lavadas Ilimitadas
+        public decimal? TotalInsurances { get; set; } // total seguros
     }
 }

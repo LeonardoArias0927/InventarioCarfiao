@@ -12,5 +12,7 @@ namespace Finanzauto.Plaza.Domain
     {
         [StringLength(100, ErrorMessage = "The Name value cannot exceed 100 characters. ")]
         public string Name { get; set; }
+        public string Code { get; set; }
+        public int? Zone { get; set; }
     }
 }

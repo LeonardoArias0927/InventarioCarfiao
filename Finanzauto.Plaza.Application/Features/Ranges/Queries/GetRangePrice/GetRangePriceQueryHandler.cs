@@ -22,7 +22,7 @@ namespace Finanzauto.Plaza.Application.Features.Ranges.Queries.GetRangePrice
 
         public async Task<RangeVM> Handle(GetRangePriceQuery request, CancellationToken cancellationToken)
         {
-            var vehicleParameters = new VehiclesWithRelatedDataSpecificationParams() { StatusVehicleId = 10 };
+            var vehicleParameters = new VehiclesWithRelatedDataSpecificationParams() { StatusVehicleId = 10, PageSize = 30 };
             var spec = new VehiclesWithRelatedDataSpecification(vehicleParameters);
             var vehicles = await _unitOfWork.Repository<Vehicle>().GetAllWithSpec(spec);
             if (!vehicles.Any()) throw new NotFoundException("No hay precios registrados en el sistema.");

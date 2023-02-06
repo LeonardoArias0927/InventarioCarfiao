@@ -2,7 +2,6 @@
 using Finanzauto.Plaza.Application.Contracts.Persistence;
 using Finanzauto.Plaza.Application.Exceptions;
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
-using Finanzauto.Plaza.Application.Features.Origins.Queries.GetAllOriginsQuery;
 using Finanzauto.Plaza.Domain;
 using MediatR;
 

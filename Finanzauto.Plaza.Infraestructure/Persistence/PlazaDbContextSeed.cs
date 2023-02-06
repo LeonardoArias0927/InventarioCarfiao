@@ -4,6 +4,7 @@ using MediatR;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
+using System.Drawing.Drawing2D;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -157,6 +158,15 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                 await context.SaveChangesAsync();
                 logger.LogInformation("Insertando datos predeterminados - TypeRequestAlert");
             }
+            
+            if (!context.Rates!.Any())
+            {
+                var logger = loggerFactory.CreateLogger<PlazaDbContext>();
+                context.Rates!.AddRange(GetDefaultRates());
+                await context.SaveChangesAsync();
+                logger.LogInformation("Insertando datos predeterminados - TypeRequestAlert");
+            }
+
         }
         public static IEnumerable<StatusVehicle> GetDefaultStatusVehicles()
         {
@@ -489,14 +499,26 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                 {
                     Key = "IvaRequest",
                     Description = "Iva aplicado para los calculos de las solicitudes (reparaciones, alistamientos, GPS...)",
-                    Value = "19"
+                    Value = "0.19"
                 },
                 new Configuration
                 {
                     Key = "routeImageRequest",
                     Description = "Ruta para acceder a las imagenes de los detalles del request desde el servidor.",
                     Value = "https://www.finanzauto.info/LaPlaza/ImagesRequest"
-                } 
+                },
+                new Configuration
+                {
+                    Key = "PorcentajeDelSalarioMinimo",
+                    Description = "porcentaje que se toma del salario minimo y Valor del salario minimo para calculo de la prima en seguro vehiculo",
+                    Value = "60,1160000"
+                },
+                new Configuration
+                {
+                    Key = "PorcentajeAdicionalSeguroVehiculo",
+                    Description = "porcentage que se le adiciona al seguro del vehiculo de acuerdo a la marca y clase del veiculo (registrar separado por , sin espacios)",
+                    Value = "30,20,10"
+                }
 
 
             };
@@ -681,32 +703,32 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                 new Colserauto
                 {
                     Name = "Latoneria",
-                    Type = "Numerico"
+                    Type = "numeric"
                 },
                 new Colserauto
                 {
                     Name = "Pintura",
-                    Type = "Numerico"
+                    Type = "numeric"
                 },
                 new Colserauto
                 {
                     Name = "Vidrios",
-                    Type = "Numerico"
+                    Type = "numeric"
                 },
                 new Colserauto
                 {
                     Name = "Chasis",
-                    Type = "Numerico"
+                    Type = "numeric"
                 },
                 new Colserauto
                 {
                     Name = "Tapiceria",
-                    Type = "Numerico"
+                    Type = "numeric"
                 },
                 new Colserauto
                 {
                     Name = "Fugas de fluidos",
-                    Type = "Numerico"
+                    Type = "numeric"
                 }
             };
         }
@@ -1572,5 +1594,60 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                 }
             };
         }
+        public static IEnumerable<Rate> GetDefaultRates()
+        {
+            return new List<Rate>
+            {
+                new Rate
+                {
+                    ClassId = "01,21",
+                    ModelMin = "2020",
+                    ModelMax = "2022",
+                    Zone = 1,
+                    Percent = 0.0186M
+                },
+                new Rate
+                {
+                    ClassId = "01,21",
+                    ModelMin = "2016",
+                    ModelMax = "2019",
+                    Zone = 1,
+                    Percent = 0.0199M
+                },
+                new Rate
+                {
+                    ClassId = "01,21",
+                    ModelMin = "2001",
+                    ModelMax = "2015",
+                    Zone = 1,
+                    Percent = 0.0207M
+                },
+                new Rate
+                {
+                    ClassId = "06,08",
+                    ModelMin = "2020",
+                    ModelMax = "2022",
+                    Zone = 1,
+                    Percent = 0.0177M
+                },
+                new Rate
+                {
+                    ClassId = "06,08",
+                    ModelMin = "2016",
+                    ModelMax = "2019",
+                    Zone = 1,
+                    Percent = 0.0189M
+                },
+                new Rate
+                {
+                    ClassId = "06,08",
+                    ModelMin = "2001",
+                    ModelMax = "2015",
+                    Zone = 1,
+                    Percent = 0.0197M
+                }
+            };
+        }
+
     }
 }

@@ -12,18 +12,18 @@ using MediatR;
 
 namespace Finanzauto.Plaza.Application.Features.Alerts.Queries.GetModuleAlertsByRoleQuery
 {
-    public class GetModuleAlertsByRoleQueryHandler : IRequestHandler<GetModuleAlertsByRoleQuery, AlertVM>
+    public class GetTypeRequestAlertsByRoleQueryHandler : IRequestHandler<GetTypeRequestAlertsByRoleQuery, AlertVM>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
 
-        public GetModuleAlertsByRoleQueryHandler(IUnitOfWork unitOfWork, IMapper mapper)
+        public GetTypeRequestAlertsByRoleQueryHandler(IUnitOfWork unitOfWork, IMapper mapper)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
         }
 
-        public async Task<AlertVM> Handle(GetModuleAlertsByRoleQuery request, CancellationToken cancellationToken)
+        public async Task<AlertVM> Handle(GetTypeRequestAlertsByRoleQuery request, CancellationToken cancellationToken)
         {
             var spec = new ModuleAlertsSpecification(request.RoleId);
             var moduleAlerts = await _unitOfWork.Repository<TypeRequestAlert>().GetAllWithSpec(spec);

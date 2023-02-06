@@ -12,6 +12,7 @@ using Finanzauto.Plaza.Application.Features.Requests.Queries.GetRequestsByFilter
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
 using Finanzauto.Plaza.Application.Features.VehicleFeatures.Common.UpdateVehicleFeature;
 using Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle;
+using Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicles;
 using Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle;
 using Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicleStatus;
 using Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehiclesByFilters;
@@ -81,10 +82,12 @@ namespace Finanzauto.Plaza.Application.Mappings
             CreateMap<UserTypeRequest, UserTypeRequestVM>();
             CreateMap<TypeRequestAlertVM, TypeRequestAlert>();
             CreateMap<TypeRequestAlert, TypeRequestAlertVM>();
+            CreateMap<City, CityVM>();
             #endregion
 
             #region Commands
             CreateMap<CreateVehicleCommand, Vehicle>();
+            CreateMap<CreateVehiclesCommand, Vehicle>();
             CreateMap<CreateColserautoCommand, ColserautoVM>();
             CreateMap<CreateColserautoVehicleCommand, ColserautoVehicle>();
             CreateMap<CreateRequestCommand, Request>();

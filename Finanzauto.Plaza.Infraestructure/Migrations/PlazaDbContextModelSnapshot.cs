@@ -31,6 +31,10 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
 
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("CreatedBy")
                         .HasColumnType("nvarchar(max)");
 
@@ -47,6 +51,9 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<int?>("Zone")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -432,6 +439,81 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Origins", "P");
+                });
+
+            modelBuilder.Entity("Finanzauto.Plaza.Domain.PercentInsuranceVehicle", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
+
+                    b.Property<string>("CodeFasecolda")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("LastModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("Value")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PercentInsuranceVehicles", "P");
+                });
+
+            modelBuilder.Entity("Finanzauto.Plaza.Domain.Rate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
+
+                    b.Property<string>("ClassId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("LastModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ModelMax")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ModelMin")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("Percent")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Zone")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Rates", "P");
                 });
 
             modelBuilder.Entity("Finanzauto.Plaza.Domain.Request", b =>
@@ -882,6 +964,9 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                     b.Property<decimal?>("AccidentInsurance")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<decimal?>("AddPercentInsuranceVH")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<decimal>("AddValues")
                         .HasColumnType("decimal(18,2)");
 
@@ -905,6 +990,9 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("CityCode")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Class")
                         .IsRequired()
@@ -1015,7 +1103,6 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("SecondaryColor")
-                        .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
@@ -1031,6 +1118,9 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
 
                     b.Property<int?>("Term")
                         .HasColumnType("int");
+
+                    b.Property<decimal?>("TotalInsurances")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("TypeBodyworkId")
                         .HasColumnType("int");
@@ -1052,7 +1142,7 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
-                    b.Property<decimal>("VHInsurance")
+                    b.Property<decimal?>("VhInsurance")
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("VinNumber")

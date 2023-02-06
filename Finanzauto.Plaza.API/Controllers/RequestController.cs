@@ -8,7 +8,9 @@ using Finanzauto.Plaza.Application.Features.TypeRequests.Queries.GetUserTypeRequ
 using Finanzauto.Plaza.Application.Features.TypeVisits.Queries.GetAllTypeVisitsQuery;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Net.Http;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace Finanzauto.Plaza.API.Controllers
@@ -30,18 +32,21 @@ namespace Finanzauto.Plaza.API.Controllers
         [HttpPost("CreateRequest")]
         public async Task<ActionResult<string>> CreateRequest([FromBody] CreateRequestCommand command)
         {
+            command.RoleId = HttpContext.Items["Role"].ToString();
             return await _mediator.Send(command);
         }
 
         [HttpPost("UpdateRequest")]
         public async Task<ActionResult<string>> UpdateRequest([FromBody] UpdateRequestCommand command)
         {
+            command.RoleId = HttpContext.Items["Role"].ToString();
             return await _mediator.Send(command);
         }
 
         [HttpGet("GetRequestsByFilters")]
         public async Task<ActionResult<PaginationVM<RequestVM>>> GetRequestsByFilters([FromQuery] GetRequestsByFiltersQuery command)
         {
+            command.RoleId = HttpContext.Items["Role"].ToString();
             return await _mediator.Send(command);
         }
 

@@ -65,7 +65,7 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Command.UpdateRequest
             UploadTypeRequestAlertCommand moduleAlert = new UploadTypeRequestAlertCommand()
             {
                 TypeRequestId = requestToUpdate.TypeRequestId,
-                RoleId = "A5BEDA3F-DA46-4909-8425-99D569F1171B",
+                RoleId = request.RoleId,
                 IsRead = false
             };
 

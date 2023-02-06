@@ -41,24 +41,45 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle
             }
 
             // LR | 24/10/2022 | Valida que el carro no esté vendido para poder actualizar los valores adicionales, la cuota inicial y el plazo
-            // LR | 16/12/2022 | No se pueden realizar calculos sin el valor del seguro
-            if (vehicleToUpdate.StatusVehicleId != 4 && vehicleToUpdate.VHInsurance != 0)
+            if (vehicleToUpdate.StatusVehicleId != 4)
             {
                 decimal grossValue = (decimal)(request.GrossValue.HasValue || request.GrossValue > 0 ? request.GrossValue : vehicleToUpdate.GrossValue);
                 int? term = request.Term.HasValue && request.Term > 0 ? request.Term : _unitOfWork.Repository<Term>().GetAllAsync().Result.FirstOrDefault(x => x.Default == true).NumMonths;
                 request.Interest = request.Interest == null ? 0 : request.Interest;
 
-                PriceCalculatorVM priceCalculator = await new PriceCalculatorVM(_unitOfWork, _mediator).GetTotalValueVehicleAsync(grossValue, (decimal)vehicleToUpdate.InitialFee, term, (decimal)request.Interest, vehicleToUpdate.VHInsurance, vehicleToUpdate.BasicMaintenance);
+                var iva = Decimal.Parse(_mediator.Send(new GetConfigurationByKeyQuery("IvaRequest")).Result.Value);
+                iva = iva > 1 ? iva / 100 : iva;
+                var salaryMin = _mediator.Send(new GetConfigurationByKeyQuery("PorcentajeDelSalarioMinimo")).Result.Value;
+                var primaMin = (Decimal.Parse(salaryMin.Split(",")[0]) * Decimal.Parse(salaryMin.Split(",")[1])) / 100;
+                var zone = _unitOfWork.Repository<City>().GetAllAsync().Result.FirstOrDefault(x => x.Code == vehicleToUpdate.CityCode).Zone;
+                zone = zone == 0 || zone == null ? 1 : zone;
+                var rates = _unitOfWork.Repository<Rate>().GetAllAsync()
+                    .Result.FirstOrDefault(x => (Int32.Parse(vehicleToUpdate.Model) >= Int32.Parse(x.ModelMin) && Int32.Parse(vehicleToUpdate.Model) >= Int32.Parse(x.ModelMin))
+                                           && x.ClassId.Split(",").Contains(vehicleToUpdate.ClassId)
+                                           && x.Zone == zone).Percent;
+
+                var percent = await _unitOfWork.Repository<PercentInsuranceVehicle>().GetAllAsync();
+                if (percent == null)
+                    vehicleToUpdate.AddPercentInsuranceVH = 1;
+                else
+                    vehicleToUpdate.AddPercentInsuranceVH = percent.FirstOrDefault(x => x.CodeFasecolda == vehicleToUpdate.CodeFasecolda).Value;
+
+                PriceCalculatorVM priceCalculator = await new PriceCalculatorVM(_unitOfWork, _mediator).GetTotalValueVehicleAsync(grossValue
+                        , (decimal)vehicleToUpdate.InitialFee, term, (decimal)request.Interest
+                        , vehicleToUpdate.BasicMaintenance, primaMin, rates, iva, (decimal)vehicleToUpdate.AddPercentInsuranceVH);
 
                 vehicleToUpdate.RealValue = priceCalculator.RealValue;
-                vehicleToUpdate.AddValues = priceCalculator.AddValues;
                 vehicleToUpdate.MonthlyFee = priceCalculator.MonthlyFee;
                 vehicleToUpdate.InsuraceFinancialProtection = priceCalculator.InsuraceFinancialProtection;
                 vehicleToUpdate.AccidentInsurance = priceCalculator.AccidentInsurance;
                 vehicleToUpdate.LifeInsurance = priceCalculator.LifeInsurance;
                 vehicleToUpdate.UnlimitedWashes = priceCalculator.UnlimitedWashes;
-
+                vehicleToUpdate.VhInsurance = priceCalculator.VhInsurance;
                 vehicleToUpdate.Term = priceCalculator.Term;
+                vehicleToUpdate.TotalInsurances = priceCalculator.TotalInsurances;
+
+                var GPSValue = _unitOfWork.Repository<Feature>().GetAllAsync().Result.FirstOrDefault(x => x.Name.Contains("GPS")).Value;
+                vehicleToUpdate.AddValues = ((decimal)(priceCalculator.UnlimitedWashes + vehicleToUpdate.BasicMaintenance + GPSValue));
                 vehicleToUpdate.LicencePlatePair = Int32.Parse(vehicleToUpdate.LicencePlate.Substring(vehicleToUpdate.LicencePlate.Length - 1, 1)) % 2 == 0 ? true : false;
             }
 

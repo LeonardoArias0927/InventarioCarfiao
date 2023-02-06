@@ -1,10 +1,12 @@
 ﻿using Finanzauto.Plaza.Application.Exceptions;
 using Finanzauto.Plaza.Application.Features.Alerts.Queries.GetModuleAlertsByRoleQuery;
 using Finanzauto.Plaza.Application.Features.Configurations.Queries.GetConfigurationByKey;
+using Finanzauto.Plaza.Application.Features.Requests.Command.UpdateRequest;
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Primitives;
 
 namespace Finanzauto.Plaza.API.Controllers
 {
@@ -23,13 +25,23 @@ namespace Finanzauto.Plaza.API.Controllers
             _apiKey = _mediator.Send(new GetConfigurationByKeyQuery("ApiKey")).Result.Value;
         }
 
-        [HttpGet("GetModuleAlertsByRole/{RoleId}")]
-        public async Task<ActionResult<List<TypeRequestAlertVM>>> GetModuleAlertsByRole([FromHeader] string apiKey, string RoleId)
+        [HttpGet("GetTypeRequestAlertsByRole/{RoleId}")]
+        public async Task<ActionResult<List<TypeRequestAlertVM>>> GetTypeRequestAlertsByRole([FromHeader] string apiKey, string RoleId)
         {
             if (_apiKey != apiKey)
                 throw new BadRequestException("apikey no valida.");
 
-            var typeAlerts = await _mediator.Send(new GetModuleAlertsByRoleQuery(RoleId));
+            if (Request.Headers.TryGetValue("Authorization", out StringValues authToken))
+            {
+                string authHeader = authToken.First();
+                string encodedUsernamePassword = authHeader.Substring("Basic ".Length).Trim();
+            }
+            else
+            {
+                return BadRequest("Missing Authorization Header.");
+            }
+
+            var typeAlerts = await _mediator.Send(new GetTypeRequestAlertsByRoleQuery(RoleId));
             return Ok(typeAlerts);
         }
 

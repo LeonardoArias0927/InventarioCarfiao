@@ -7,6 +7,9 @@ using Finanzauto.Plaza.Identity.Persistence;
 using Finanzauto.Plaza.Infrastructure;
 using Finanzauto.Plaza.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using System.Globalization;
+using WebsiteForms;
+using WebsiteForms.Helpers;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,6 +25,9 @@ builder.Host.ConfigureAppConfiguration((hostingContext, config) =>
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.ConfigureSwagger();
+
+builder.Services.AddTransient<AppSettings, AppSettings>();
+builder.Services.AddTransient<JwtUtils>();
 
 builder.Services.AddInfrastructureServices(builder.Configuration);
 builder.Services.AddApplicationServices();
@@ -49,12 +55,13 @@ app.UseSwaggerUI(options =>
     options.SwaggerEndpoint("./v1/swagger.json", "Plaza API V1");
 });
 
+
 app.UseMiddleware<ExceptionMiddleware>();
 
 app.UseAuthentication();
 
 app.UseAuthorization();
-
+app.UseMiddleware<JwtMiddleware>();
 app.UseCors("CorsPolicy");
 
 app.MapControllers();

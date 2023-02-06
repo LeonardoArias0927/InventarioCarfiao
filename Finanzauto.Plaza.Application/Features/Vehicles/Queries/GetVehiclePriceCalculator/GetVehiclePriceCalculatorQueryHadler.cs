@@ -33,21 +33,45 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.GetVehiclePrice
 
         public async Task<PriceCalculatorVM> Handle(GetVehiclePriceCalculatorQuery request, CancellationToken cancellationToken)
         {
+            Vehicle vehicle = _unitOfWork.Repository<Vehicle>().GetByIdAsync(request.VehicleId).Result;
             PriceCalculatorVM priceCalculatorVM = new PriceCalculatorVM()
             {
-                GrossValue = request.GrossValue,
+                GrossValue = (decimal)vehicle.GrossValue,
                 InitialFee = request.InitialFee,
-                Remaining = request.GrossValue - request.InitialFee,
+                Remaining = (decimal)vehicle.GrossValue - request.InitialFee,
                 Term = request.Term,
+                AddPercentInsuranceVH = (decimal)vehicle.AddPercentInsuranceVH
             };
 
-            PriceCalculatorVM priceCalculator = await new PriceCalculatorVM(_unitOfWork, _mediator).GetTotalValueVehicleAsync(request.GrossValue, request.InitialFee, request.Term, 0, request.VhInsurance, request.BasicMaintenance);
+            var iva = Decimal.Parse(_mediator.Send(new GetConfigurationByKeyQuery("IvaRequest")).Result.Value);
+            iva = iva > 1 ? iva / 100: iva;
+            var SalaryMin = _mediator.Send(new GetConfigurationByKeyQuery("PorcentajeDelSalarioMinimo")).Result.Value;
+            var PrimaMin = (Decimal.Parse(SalaryMin.Split(",")[0]) * Decimal.Parse(SalaryMin.Split(",")[1])) / 100;
+            var zone = _unitOfWork.Repository<City>().GetAllAsync().Result.FirstOrDefault(x => x.Code == vehicle.CityCode).Zone;
+            zone = zone == 0 || zone == null ? 1 : zone;
+            var rates = _unitOfWork.Repository<Rate>().GetAllAsync()
+                .Result.FirstOrDefault(x => (Int32.Parse(vehicle.Model) >= Int32.Parse(x.ModelMin) && Int32.Parse(vehicle.Model) >= Int32.Parse(x.ModelMin))
+                                       && x.ClassId.Split(",").Contains(vehicle.ClassId)
+                                       && x.Zone == zone).Percent;
+
+            PriceCalculatorVM priceCalculator = await new PriceCalculatorVM(_unitOfWork, _mediator).GetTotalValueVehicleAsync((decimal)vehicle.GrossValue, request.InitialFee
+                , request.Term, 0, vehicle.BasicMaintenance, PrimaMin, rates, iva, (decimal)vehicle.AddPercentInsuranceVH);
 
             priceCalculatorVM.RealValue = priceCalculator.RealValue;
             priceCalculatorVM.MonthlyFee = priceCalculator.MonthlyFee;
             priceCalculatorVM.Rate = priceCalculator.Rate;
             priceCalculatorVM.RateId = priceCalculator.RateId;
-
+            priceCalculatorVM.InsuraceFinancialProtection = priceCalculator.InsuraceFinancialProtection;
+            priceCalculatorVM.AccidentInsurance = priceCalculator.AccidentInsurance;
+            priceCalculatorVM.LifeInsurance = priceCalculator.LifeInsurance;
+            priceCalculatorVM.UnlimitedWashes = priceCalculator.UnlimitedWashes;
+            priceCalculatorVM.VhInsurance = priceCalculator.VhInsurance;
+            priceCalculatorVM.Term = priceCalculator.Term;
+            priceCalculatorVM.AddPercentInsuranceVH = priceCalculator.AddPercentInsuranceVH;
+            priceCalculatorVM.TotalInsurances = priceCalculator.TotalInsurances;
+            var GPSValue = _unitOfWork.Repository<Feature>().GetAllAsync().Result.FirstOrDefault(x => x.Name.Contains("GPS")).Value;
+            priceCalculatorVM.AddValues = ((decimal)(priceCalculator.UnlimitedWashes + vehicle.BasicMaintenance + GPSValue));
+            
             return priceCalculatorVM;
 
         }

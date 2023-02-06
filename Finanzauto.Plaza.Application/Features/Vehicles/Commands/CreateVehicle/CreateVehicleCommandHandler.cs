@@ -43,14 +43,47 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
             var vehicleEntity = _mapper.Map<Vehicle>(request);
 
             decimal percentage = Decimal.Parse(_mediator.Send(new GetConfigurationByKeyQuery("PorcentajeCuotaInicial")).Result.Value);
+            percentage = percentage >= 1 ? percentage / 100 : percentage;
             int termDefault = _unitOfWork.Repository<Term>().GetAllAsync().Result.FirstOrDefault(x => x.Default == true).NumMonths;
 
             // LR | 21/10/2022 | Calculo cuota inicial
             vehicleEntity.InitialFee = (request.GrossValue * percentage);
             vehicleEntity.LicencePlatePair = Int32.Parse(vehicleEntity.LicencePlate.Substring(vehicleEntity.LicencePlate.Length - 1, 1)) % 2 == 0 ? true : false;
+            
+            //Calculos
+            var iva = Decimal.Parse(_mediator.Send(new GetConfigurationByKeyQuery("IvaRequest")).Result.Value);
+            iva = iva > 1 ? iva / 100 : iva;
+            var salaryMin = _mediator.Send(new GetConfigurationByKeyQuery("PorcentajeDelSalarioMinimo")).Result.Value;
+            var primaMin = (Decimal.Parse(salaryMin.Split(",")[0]) * Decimal.Parse(salaryMin.Split(",")[1])) / 100;
 
-            vehicleEntity.MonthlyFee = 0;
-            vehicleEntity.Term = termDefault;
+            var percent = await _unitOfWork.Repository<PercentInsuranceVehicle>().GetAllAsync();
+            if (percent == null)
+                vehicleEntity.AddPercentInsuranceVH = 1;
+            else
+                vehicleEntity.AddPercentInsuranceVH = percent.FirstOrDefault(x => x.CodeFasecolda == vehicleEntity.CodeFasecolda).Value;
+
+            vehicleEntity.CityCode = String.IsNullOrEmpty(vehicleEntity.CityCode) ? "11001" : vehicleEntity.CityCode;
+            var zone = _unitOfWork.Repository<City>().GetAllAsync().Result.FirstOrDefault(x => x.Code == vehicleEntity.CityCode).Zone;
+            zone = zone == 0 || zone == null ? 1 : zone;
+            var rates = _unitOfWork.Repository<Rate>().GetAllAsync()
+                .Result.FirstOrDefault(x => (Int32.Parse(vehicleEntity.Model) >= Int32.Parse(x.ModelMin) && Int32.Parse(vehicleEntity.Model) >= Int32.Parse(x.ModelMin))
+                                       && x.ClassId.Split(",").Contains(vehicleEntity.ClassId) && x.Zone == zone).Percent;
+
+            PriceCalculatorVM priceCalculator = await new PriceCalculatorVM(_unitOfWork, _mediator).GetTotalValueVehicleAsync((decimal)vehicleEntity.GrossValue
+                    , (decimal)vehicleEntity.InitialFee, termDefault, 0
+                    , (decimal)vehicleEntity.BasicMaintenance, primaMin, rates, iva, (decimal)vehicleEntity.AddPercentInsuranceVH);
+
+            vehicleEntity.RealValue = priceCalculator.RealValue;
+            vehicleEntity.AddValues = priceCalculator.AddValues;
+            vehicleEntity.MonthlyFee = priceCalculator.MonthlyFee;
+            vehicleEntity.InsuraceFinancialProtection = priceCalculator.InsuraceFinancialProtection;
+            vehicleEntity.AccidentInsurance = priceCalculator.AccidentInsurance;
+            vehicleEntity.LifeInsurance = priceCalculator.LifeInsurance;
+            vehicleEntity.UnlimitedWashes = priceCalculator.UnlimitedWashes;
+            vehicleEntity.Term = priceCalculator.Term;
+            vehicleEntity.VhInsurance = priceCalculator.VhInsurance;
+
+            //
 
             // LR | 21/10/2022 | Guarda
             var newVehicle = await _unitOfWork.Repository<Vehicle>().AddAsync(vehicleEntity);

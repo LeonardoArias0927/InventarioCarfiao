@@ -27,6 +27,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle
         public DateTime? DateEntry { get; set; } // Fecha Ingreso
         public int? LineId { get; set; }        //Referencia 1
         public string? Line { get; set; }        //Referencia 3
+        public string? CityCode { get; set; }        //Referencia 3
 
         [StringLength(150)]
         public string? MainColor { get; set; }   // Color Principal
@@ -55,7 +56,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle
         public int? Doors { get; set; } //Puertas
         public int? Capacity { get; set; } //Capacidad
         public string? VinNumber { get; set; } // ' numero de vin
-        public decimal? VHInsurance { get; set; } // Seguro de vehiculo
         public decimal? BasicMaintenance { get; set; } // valor del mantenimiento basico
+        //public decimal? AddPercentInsuranceVH { get; set; } // valor del porcentage adicional para el seguro VH
     }
 }

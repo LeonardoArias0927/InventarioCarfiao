@@ -3,11 +3,11 @@ using MediatR;
 
 namespace Finanzauto.Plaza.Application.Features.Alerts.Queries.GetModuleAlertsByRoleQuery
 {
-    public class GetModuleAlertsByRoleQuery : IRequest<AlertVM>
+    public class GetTypeRequestAlertsByRoleQuery : IRequest<AlertVM>
     {
         public string RoleId { get; set; }
 
-        public GetModuleAlertsByRoleQuery(string id)
+        public GetTypeRequestAlertsByRoleQuery(string id)
         {
             RoleId = String.IsNullOrEmpty(id) ? throw new ArgumentNullException(nameof(id)) : id;
         }

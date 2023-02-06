@@ -27,6 +27,10 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
         public PriceCalculatorVM()
         {
         }
+        public PriceCalculatorVM(IMediator mediator)
+        {
+            _mediator = mediator;
+        }
         public PriceCalculatorVM(IUnitOfWork unitOfWork, IMediator mediator)
         {
             _unitOfWork = unitOfWork;
@@ -45,8 +49,12 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
         public decimal? AccidentInsurance { get; set; } // Seguro de accidentes
         public decimal? LifeInsurance { get; set; } // seguro de vida
         public decimal? UnlimitedWashes { get; set; } // Lavadas Ilimitadas
+        public decimal? AddPercentInsuranceVH { get; set; } // Porcentage adicional segun tipo, marca vehiculo  para el seguro de VH
+        public decimal? VhInsurance { get; set; } 
+        public decimal? TotalInsurances { get; set; } 
 
-        public async Task<PriceCalculatorVM> GetTotalValueVehicleAsync(decimal GrossValue, decimal InitialFee, int? Term, decimal Tasa, decimal VhInsurance, decimal BasicMaintenance)
+        public async Task<PriceCalculatorVM> GetTotalValueVehicleAsync(decimal GrossValue, decimal InitialFee, int? Term, decimal Tasa
+            , decimal BasicMaintenance, decimal PrimaMin, decimal rates, decimal iva, decimal AddPercentInsuranceVH)
         {
             PriceCalculatorVM priceCalculatorVM = new PriceCalculatorVM()
             {
@@ -80,6 +88,10 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
                 cuota = i == 0 ? (decimal)capital + intereses : cuota;
             }
 
+            decimal VhInsurance = ((GrossValue * rates) * (iva)) * 12;
+            VhInsurance = (VhInsurance * (AddPercentInsuranceVH / 100)) + VhInsurance;
+            VhInsurance = VhInsurance < PrimaMin ? PrimaMin : (VhInsurance / 12);
+            priceCalculatorVM.VhInsurance = VhInsurance;
             // LR | 21/10/2022 | Calculo valores adicionales (seguros, mantenimientos, lavadas ilimitadas)
             decimal seguroAccidentes = 0;
             decimal seguroVida = 0;
@@ -105,7 +117,7 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
 
                     priceCalculatorVM.InsuraceFinancialProtection = priceCalculatorVM.InsuraceFinancialProtection == 0 ? item.Name == "Seguro Protección financiera" ? spf : 0 : priceCalculatorVM.InsuraceFinancialProtection;
                     priceCalculatorVM.AccidentInsurance = seguroAccidentes;
-                    priceCalculatorVM.LifeInsurance = priceCalculatorVM.LifeInsurance == 0 ?  
+                    priceCalculatorVM.LifeInsurance = priceCalculatorVM.LifeInsurance == 0 || priceCalculatorVM.UnlimitedWashes == null ?  
                                                             item.Name == "Seguro de vida" ? 
                                                                 item.IsPorcentage ? (priceCalculatorVM.Remaining * item.Value) / 100 : value 
                                                             :0 
@@ -118,22 +130,23 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
                 }
             }
 
-            values += BasicMaintenance + VhInsurance;
+            values += BasicMaintenance + VhInsurance;//313
 
             // LR | 16/12/2022 | Calculos seguro proteccion financiera
+            if (spf > 0)
             values += Math.Round((seguroAccidentes + seguroVida + VhInsurance + cuota) * spf,8) ;
 
 
             // LR | 24/10/2022 | Calculo del valor de la cuota (cuota con intereses, mas valores adicionales)
             priceCalculatorVM.MonthlyFee = Math.Round(cuota + values,0,MidpointRounding.AwayFromZero);
             priceCalculatorVM.Rate = Tasa;
-            priceCalculatorVM.AddValues = values;
-
+            priceCalculatorVM.TotalInsurances = (seguroAccidentes + seguroVida + VhInsurance);
+            
             // LR | 24/10/2022 | Calculo del valor total del vehiculo a pagar
             priceCalculatorVM.RealValue = Math.Round(((cuota + values) * (decimal)Term) , 0, MidpointRounding.AwayFromZero);
             return priceCalculatorVM;
         }
-        //LR | 16/12/2022 | Obtener tasa de gaviota
+        //LR | 16/12/2022 | Obtener tasa de gaviota o tasa por defecto
         public Tuple<decimal, string> getRate()
         {
             decimal Tasa = 0;
@@ -179,14 +192,12 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
                 }
                 catch (WebException ex)
                 {
-                    throw new BadRequestException("Error: " + ex.Message);
+                    return Tuple.Create(0.0255M, LetraTasaGaviota);
+                    //throw new BadRequestException("Error al intentar comunicarse con gaviota: " + ex.Message);
                 }
 
-                var formatProvider = (CultureInfo)CultureInfo.InvariantCulture.Clone();
-                formatProvider.NumberFormat.NumberDecimalSeparator = ",";
-                formatProvider.NumberFormat.NumberGroupSeparator = ".";
-                Tasa = decimal.Parse(modelo.FirstOrDefault(m => m.Id == LetraTasaGaviota).Value.Replace(".", ","), formatProvider) / 10;
-
+                Tasa = decimal.Parse(modelo.FirstOrDefault(m => m.Id == LetraTasaGaviota).Value);
+                Tasa = Tasa > 3 ? Tasa / 10000 : Tasa / 10;
             }
             return Tuple.Create(Tasa, LetraTasaGaviota);
         }

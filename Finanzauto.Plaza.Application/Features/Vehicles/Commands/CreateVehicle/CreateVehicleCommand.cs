@@ -6,7 +6,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
 {
     public class CreateVehicleCommand : IRequest<Guid>
     {
-        public int CodeFasecolda { get; set; }
+        public string CodeFasecolda { get; set; }
 
         [StringLength(6)] // placa
         public string LicencePlate { get; set; }
@@ -27,12 +27,13 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
         public DateTime DateEntry { get; set; } // Fecha Ingreso
         public int LineId { get; set; }        //Referencia 1
         public string Line { get; set; }       //Referencia 1 - nombre
+        public string CityCode { get; set; }       //Referencia 1 - nombre
 
         [StringLength(150)]
         public string MainColor { get; set; }   // Color Principal
 
         [StringLength(150)]
-        public string SecondaryColor { get; set; }
+        public string? SecondaryColor { get; set; }
         public int ConditionId { get; set; }     // Usado / Nuevo
         public Decimal GrossValue { get; set; } // valor bruto / Valor Vehiculo 
         public int StatusVehicleId { get; set; } // Por Publicar, libre, comprado, transaccion*
@@ -53,7 +54,6 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
         public int Doors { get; set; } //Puertas
         public int Capacity { get; set; } //Capacidad
         public string VinNumber { get; set; } // ' numero de vin
-        public decimal VHInsurance { get; set; } // Seguro de vehiculo
         public decimal BasicMaintenance { get; set; } // valor del mantenimiento basico
     }
 }

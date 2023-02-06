@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using Finanzauto.Plaza.Application.Contracts.Identity;
 using Finanzauto.Plaza.Application.Contracts.Persistence;
+using Finanzauto.Plaza.Application.Features.Alerts.Commands.UploadTypeRequestAlert;
 using Finanzauto.Plaza.Application.Features.Shared.Queries;
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
 using Finanzauto.Plaza.Application.Specifications.Requests;
@@ -14,12 +15,13 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Queries.GetRequestsByFi
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
         private readonly IAuthService _authService;
-
-        public GetRequestsByFiltersQueryHandler(IUnitOfWork unitOfWork, IMapper mapper, IAuthService authService)
+        private readonly IMediator _mediator;
+        public GetRequestsByFiltersQueryHandler(IUnitOfWork unitOfWork, IMapper mapper, IAuthService authService, IMediator mediator)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
             _authService = authService;
+            _mediator = mediator;
         }
 
         public async Task<PaginationVM<RequestVM>> Handle(GetRequestsByFiltersQuery request, CancellationToken cancellationToken)
@@ -70,6 +72,15 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Queries.GetRequestsByFi
                     }
                 }
             }
+
+            UploadTypeRequestAlertCommand moduleAlert = new UploadTypeRequestAlertCommand()
+            {
+                TypeRequestId = (int)request.TypeRequestId,
+                RoleId = request.RoleId,
+                IsRead = true
+            };
+
+            await _mediator.Send(moduleAlert);
 
             var pagination = new PaginationVM<RequestVM>
             {

@@ -40,12 +40,13 @@ namespace Finanzauto.Plaza.Domain
         public int? LineId { get; set; }        //Referencia 1
         [StringLength(100)]
         public string? Line { get; set; }       //Referencia 1 - nombre
+        public string? CityCode { get; set; }       //Matriculado en
 
         [StringLength(150)]
         public string MainColor { get; set; }   // Color Principal
 
         [StringLength(150)]
-        public string SecondaryColor { get; set; }  
+        public string? SecondaryColor { get; set; }  
         public int ConditionId { get; set; }     // Usado / Nuevo
         public Decimal? GrossValue { get; set; } // valor bruto / Valor Vehiculo 
         public Decimal RealValue { get; set; }   // valor real / Valor Venta
@@ -71,13 +72,15 @@ namespace Finanzauto.Plaza.Domain
         public int Doors { get; set; } //Puertas
         public int Capacity { get; set; } //Capacidad
         public string VinNumber { get; set; } // ' numero de vin
-        public decimal VHInsurance { get; set; } // Seguro de vehiculo
         public decimal BasicMaintenance { get; set; } // valor del mantenimiento basico
         public decimal AddValues { get; set; } // valor del mantenimiento basico
         public decimal? InsuraceFinancialProtection { get; set; } // Seguro de protección Financiera
         public decimal? AccidentInsurance { get; set; } // Seguro de accidentes
         public decimal? LifeInsurance { get; set; } // seguro de vida
         public decimal? UnlimitedWashes { get; set; } // Lavadas Ilimitadas
+        public decimal? VhInsurance { get; set; } // seguro de vehiculo
+        public decimal? AddPercentInsuranceVH { get; set; } // % adicional para el seguro vehiculo según marca
+        public decimal? TotalInsurances { get; set; } // total seguros
 
         public virtual StatusVehicle StatusVehicle { get; set; }
         public virtual TypeTransmission TypeTransmission { get; set; }

@@ -21,7 +21,7 @@ namespace Finanzauto.Plaza.Application.Features.Ranges.Queries.GetRangeMileage
 
         public async Task<RangeVM> Handle(GetRangeMileageQuery request, CancellationToken cancellationToken)
         {
-            var vehicleParameters = new VehiclesWithRelatedDataSpecificationParams() { StatusVehicleId = 10 };
+            var vehicleParameters = new VehiclesWithRelatedDataSpecificationParams() { StatusVehicleId = 10, PageSize = 30 };
             var spec = new VehiclesWithRelatedDataSpecification(vehicleParameters);
             var vehicles = await _unitOfWork.Repository<Vehicle>().GetAllWithSpec(spec);
             if (!vehicles.Any()) throw new NotFoundException("No hay kilometrages registrados en el sistema.");

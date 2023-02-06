@@ -6,7 +6,6 @@ using Finanzauto.Plaza.Application.Specifications.Vehicles;
 using Finanzauto.Plaza.Domain;
 using MediatR;
 
-
 namespace Finanzauto.Plaza.Application.Features.Brands.Queries.GetAllBrandsQuery
 {
     public class GetAllBrandsQueryHandler : IRequestHandler<GetAllBrandsQuery, List<BrandVM>>
@@ -22,7 +21,7 @@ namespace Finanzauto.Plaza.Application.Features.Brands.Queries.GetAllBrandsQuery
 
         public async Task<List<BrandVM>> Handle(GetAllBrandsQuery request, CancellationToken cancellationToken)
         {
-            var vehicleParameters = new VehiclesWithRelatedDataSpecificationParams() { StatusVehicleId = 10 };
+            var vehicleParameters = new VehiclesWithRelatedDataSpecificationParams() { StatusVehicleId = 10, PageSize = 30 };
             var spec = new VehiclesWithRelatedDataSpecification(vehicleParameters);
 
             var brands = _unitOfWork.Repository<Vehicle>().GetAllWithSpec(spec).Result.DistinctBy(x => x.BrandId).AsEnumerable().Select(x => new BrandVM()
@@ -32,7 +31,6 @@ namespace Finanzauto.Plaza.Application.Features.Brands.Queries.GetAllBrandsQuery
             }).ToList();
 
             if (!brands.Any()) throw new NotFoundException("No hay marcas registrados");
-            
             return brands;
         }
     }
