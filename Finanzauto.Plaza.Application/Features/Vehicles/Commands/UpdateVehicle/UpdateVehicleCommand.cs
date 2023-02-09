@@ -57,6 +57,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle
         public int? Capacity { get; set; } //Capacidad
         public string? VinNumber { get; set; } // ' numero de vin
         public decimal? BasicMaintenance { get; set; } // valor del mantenimiento basico
-        //public decimal? AddPercentInsuranceVH { get; set; } // valor del porcentage adicional para el seguro VH
+        public bool? ActiveGPS { get; set; } // Activar o desactivar GPS
+        
     }
 }

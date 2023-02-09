@@ -11,9 +11,7 @@ namespace Finanzauto.Plaza.Infrastructure.Repositories
     public class Repository<T> : IRepository<T> where T : BaseDomainModel
     {
         protected readonly PlazaDbContext _context;
-
         public Repository(PlazaDbContext context) => _context = context;
-
         public async Task<T> AddAsync(T entity)
         {
             try
@@ -28,14 +26,12 @@ namespace Finanzauto.Plaza.Infrastructure.Repositories
             }
 
         }
-
         public async Task<T[]> AddRangeAsync(T[] entities)
         {
             _context.Set<T>().AddRange(entities);
             await _context.SaveChangesAsync();
             return entities;
         }
-
         public async Task<List<T>> AddRangeAsync(List<T> entities)
         {
             try
@@ -50,27 +46,21 @@ namespace Finanzauto.Plaza.Infrastructure.Repositories
             }
             
         }
-
         public void AddEntity(T entity) => _context.Set<T>().Add(entity);
         public void AddEntityRange(T[] entities) => _context.Set<T>().AddRange(entities);
-
         public async Task<int> CountAsync(ISpecification<T> spec) => await ApplySpecification(spec).CountAsync();
         public IQueryable<T> ApplySpecification(ISpecification<T> spec) => SpecificationEvaluator<T>.GetQuery(_context.Set<T>().AsQueryable(), spec);
-
         public async Task DeleteAsync(T entity)
         {
             _context.Set<T>().Remove(entity);
             await _context.SaveChangesAsync();
         }
-
         public void DeleteRangeAsync(T[] entity)
         {
             _context.Set<T>().RemoveRange(entity);
             _context.SaveChangesAsync();
         }
-
         public void DeleteEntity(T entity) => _context.Set<T>().Remove(entity);
-
         public async Task<IReadOnlyList<T>> GetAllAsync() => await _context.Set<T>().ToListAsync();
         public async Task<IReadOnlyList<T>> GetAllWithSpec(ISpecification<T> spec) => await ApplySpecification(spec).ToListAsync();
         public async Task<IReadOnlyList<T>> GetAsync(Expression<Func<T, bool>> predicate) => await _context.Set<T>().Where(predicate).ToListAsync();
@@ -86,7 +76,6 @@ namespace Finanzauto.Plaza.Infrastructure.Repositories
                 return await orderBy(query).ToListAsync();
             return await query.ToListAsync();
         }
-
         public async Task<IReadOnlyList<T>> GetAsync(Expression<Func<T, bool>> predicate = null
             , Func<IQueryable<T>, IOrderedQueryable<T>> orderBy = null
             , List<Expression<Func<T, object>>> includes = null
@@ -100,7 +89,6 @@ namespace Finanzauto.Plaza.Infrastructure.Repositories
                 return await orderBy(query).ToListAsync();
             return await query.ToListAsync();
         }
-
         public async Task<T> GetByIdAsync(int id) => await _context.Set<T>().FindAsync(id);
         public async Task<T> GetByIdAsync(Guid id) => await _context.Set<T>().FindAsync(id);
         public async Task<T> GetByIdAsync(params object[] ids) => await _context.Set<T>().FindAsync(ids);

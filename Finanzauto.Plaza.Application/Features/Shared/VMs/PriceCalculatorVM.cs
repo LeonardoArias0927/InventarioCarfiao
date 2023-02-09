@@ -52,6 +52,7 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
         public decimal? AddPercentInsuranceVH { get; set; } // Porcentage adicional segun tipo, marca vehiculo  para el seguro de VH
         public decimal? VhInsurance { get; set; } 
         public decimal? TotalInsurances { get; set; } 
+        public decimal? Interest { get; set; } 
 
         public async Task<PriceCalculatorVM> GetTotalValueVehicleAsync(decimal GrossValue, decimal InitialFee, int? Term, decimal Tasa
             , decimal BasicMaintenance, decimal PrimaMin, decimal rates, decimal iva, decimal AddPercentInsuranceVH)
@@ -141,7 +142,8 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
             priceCalculatorVM.MonthlyFee = Math.Round(cuota + values,0,MidpointRounding.AwayFromZero);
             priceCalculatorVM.Rate = Tasa;
             priceCalculatorVM.TotalInsurances = (seguroAccidentes + seguroVida + VhInsurance);
-            
+            priceCalculatorVM.Interest = intereses;
+
             // LR | 24/10/2022 | Calculo del valor total del vehiculo a pagar
             priceCalculatorVM.RealValue = Math.Round(((cuota + values) * (decimal)Term) , 0, MidpointRounding.AwayFromZero);
             return priceCalculatorVM;

@@ -15,6 +15,8 @@ namespace Finanzauto.Plaza.Domain
         public string Description { get; set; }
         public decimal? Value { get; set; }
         public bool? Acepted { get; set; }
+        public DateTime? StartDate { get; set; }
+        public DateTime? EndDate { get; set; }
         public virtual Request Request { get; set; }
         public virtual TypeEstimate TypeEstimate { get; set; }
     }

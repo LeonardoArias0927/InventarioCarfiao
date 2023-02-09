@@ -81,6 +81,7 @@ namespace Finanzauto.Plaza.Domain
         public decimal? VhInsurance { get; set; } // seguro de vehiculo
         public decimal? AddPercentInsuranceVH { get; set; } // % adicional para el seguro vehiculo según marca
         public decimal? TotalInsurances { get; set; } // total seguros
+        public bool? ActiveGPS { get; set; } // Activar o desactivar GPS
 
         public virtual StatusVehicle StatusVehicle { get; set; }
         public virtual TypeTransmission TypeTransmission { get; set; }

@@ -136,7 +136,8 @@ namespace Finanzauto.Plaza.Identity.Services
                 Subject = new ClaimsIdentity(
                     claimsIdentity
                 ),
-                Expires = DateTime.UtcNow.Add(_jwtSettings.ExpireTime),
+                Expires = DateTime.Now.Add(_jwtSettings.ExpireTime),
+                NotBefore = DateTime.Now,
                 SigningCredentials = new SigningCredentials(symmetricSecurityKey, SecurityAlgorithms.HmacSha256Signature)
             };
 
@@ -149,8 +150,8 @@ namespace Finanzauto.Plaza.Identity.Services
                 IsUsed = false,
                 IsRevoked = false,
                 UserId = user.Id,
-                CreatedDate = DateTime.UtcNow,
-                ExpireDate = DateTime.UtcNow.AddDays(_jwtSettings.RefreshTokenDurationInDays),
+                CreatedDate = DateTime.Now,
+                ExpireDate = DateTime.Now.AddDays(_jwtSettings.RefreshTokenDurationInDays),
                 Token = $"{GenerateRandomTokenCharacters(_jwtSettings.RefreshTokenCaracterLenght)}{Guid.NewGuid()}"
             };
 
@@ -197,8 +198,8 @@ namespace Finanzauto.Plaza.Identity.Services
                 }
 
                 //validation: token expiration date verification
-                var utcExpiryDate = long.Parse(tokenVerification.Claims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.Exp).Value);
-                var expiryDate = UnixTimeStampToDateTime(utcExpiryDate);
+                var _ExpiryDate = long.Parse(tokenVerification.Claims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.Exp).Value);
+                var expiryDate = UnixTimeStampToDateTime(_ExpiryDate);
 
                 //validation: token already exist in database
                 var storedToken = await _context.RefreshTokens!.FirstOrDefaultAsync(t => t.Token == request.RefreshToken);
@@ -219,7 +220,7 @@ namespace Finanzauto.Plaza.Identity.Services
                     throw new BadRequestException($"Invalid token");
 
                 //validation: token expiry date
-                if (storedToken.ExpireDate < DateTime.UtcNow)
+                if (storedToken.ExpireDate < DateTime.Now)
                     throw new BadRequestException($"RefreshToken is expired");
 
                 storedToken.IsUsed = true;
@@ -251,7 +252,7 @@ namespace Finanzauto.Plaza.Identity.Services
 
         private DateTime UnixTimeStampToDateTime(long unixTimeStamp)
         {
-            var dateTimeVal = new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc);
+            var dateTimeVal = new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Local);//utc
             dateTimeVal = dateTimeVal.AddSeconds(unixTimeStamp).ToUniversalTime();
             return dateTimeVal;
         }
@@ -391,8 +392,7 @@ namespace Finanzauto.Plaza.Identity.Services
             var users = await _userManager.Users
                 .Select(r => new User { Id = r.Id, Name = r.Name , LastName = r.LastName})
                 .Where(x => (String.IsNullOrEmpty(UserId) || x.Id == UserId)).ToListAsync();
-            if (!users.Any())
-                throw new NotFoundException($"No se encontraron usuarios registrados");
+            if (!users.Any()) throw new NotFoundException($"No se encontraron usuarios registrados");
             return users;
         }
 

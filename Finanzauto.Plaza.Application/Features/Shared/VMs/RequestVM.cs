@@ -25,8 +25,6 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
         public string? Location { get; set; }
         public int? TypeVisitId { get; set; }
         public string? TypeVisit { get; set; }
-        public decimal? IVA { get; set; }
-        public decimal? Subtotal { get; set; }
         public decimal? Total { get; set; }
         public DateTime? CreatedDate { get; set; }
         public List<DetailRequestVM>? DetailRequests { get; set; }

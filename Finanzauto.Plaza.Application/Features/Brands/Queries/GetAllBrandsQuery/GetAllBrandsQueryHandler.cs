@@ -30,7 +30,7 @@ namespace Finanzauto.Plaza.Application.Features.Brands.Queries.GetAllBrandsQuery
                 Name = x.Brand
             }).ToList();
 
-            if (!brands.Any()) throw new NotFoundException("No hay marcas registrados");
+            if (!brands.Any()) return new List<BrandVM>();
             return brands;
         }
     }

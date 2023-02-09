@@ -10,6 +10,8 @@ using Finanzauto.Plaza.Application.Features.Requests.Command.CreateRequest;
 using Finanzauto.Plaza.Application.Features.Requests.Command.UpdateRequest;
 using Finanzauto.Plaza.Application.Features.Requests.Queries.GetRequestsByFilters;
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
+using Finanzauto.Plaza.Application.Features.TypeEstimates.Command.CreateTypeEstimate;
+using Finanzauto.Plaza.Application.Features.TypeEstimates.Command.UpdateTypeEstimate;
 using Finanzauto.Plaza.Application.Features.VehicleFeatures.Common.UpdateVehicleFeature;
 using Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle;
 using Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicles;
@@ -83,6 +85,10 @@ namespace Finanzauto.Plaza.Application.Mappings
             CreateMap<TypeRequestAlertVM, TypeRequestAlert>();
             CreateMap<TypeRequestAlert, TypeRequestAlertVM>();
             CreateMap<City, CityVM>();
+            CreateMap<DetailRequestTaxVM, DetailRequestTax>();
+            CreateMap<DetailRequestTax, DetailRequestTaxVM>();
+            CreateMap<Tax, TaxVM>(); 
+            CreateMap<TypeEstimateVM, TypeEstimate>();
             #endregion
 
             #region Commands
@@ -100,6 +106,8 @@ namespace Finanzauto.Plaza.Application.Mappings
             CreateMap<UploadImagesVehicleCommand, ImageVehicleVM>();
             CreateMap<UploadImagesDetailRequestCommand, ImageVehicleVM>();
             CreateMap<UploadTypeRequestAlertCommand, TypeRequestAlert>();
+            CreateMap<UpdateTypeEstimateCommand, TypeEstimate>();
+            CreateMap<CreateTypeEstimateCommand, TypeEstimate>();
             #endregion
 
             #region Specifications

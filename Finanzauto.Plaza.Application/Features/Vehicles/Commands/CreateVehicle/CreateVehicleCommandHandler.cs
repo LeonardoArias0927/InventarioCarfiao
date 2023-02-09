@@ -42,6 +42,8 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
 
             var vehicleEntity = _mapper.Map<Vehicle>(request);
 
+            vehicleEntity.ActiveGPS = false;
+
             decimal percentage = Decimal.Parse(_mediator.Send(new GetConfigurationByKeyQuery("PorcentajeCuotaInicial")).Result.Value);
             percentage = percentage >= 1 ? percentage / 100 : percentage;
             int termDefault = _unitOfWork.Repository<Term>().GetAllAsync().Result.FirstOrDefault(x => x.Default == true).NumMonths;
@@ -82,8 +84,6 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
             vehicleEntity.UnlimitedWashes = priceCalculator.UnlimitedWashes;
             vehicleEntity.Term = priceCalculator.Term;
             vehicleEntity.VhInsurance = priceCalculator.VhInsurance;
-
-            //
 
             // LR | 21/10/2022 | Guarda
             var newVehicle = await _unitOfWork.Repository<Vehicle>().AddAsync(vehicleEntity);

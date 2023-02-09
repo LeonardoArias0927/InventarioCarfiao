@@ -20,11 +20,11 @@ namespace Finanzauto.Plaza.Application.Features.TypeEstimates.Queries.GetAllType
 
         public async Task<List<TypeEstimateVM>> Handle(GetAllTypeEstimatesQuery request, CancellationToken cancellationToken)
         {
-                var typeEstimates = await _unitOfWork.Repository<TypeEstimate>().GetAllAsync();
-                if (!typeEstimates.Any()) throw new NotFoundException("No hay tipos de cotizaciones registradas");
-                var typeEstimateVMs = _mapper.Map<List<TypeEstimateVM>>(typeEstimates);
+            var typeEstimates = await _unitOfWork.Repository<TypeEstimate>().GetAllAsync();
+            if (!typeEstimates.Any()) throw new NotFoundException("No hay tipos de cotizaciones registradas");
+            var typeEstimateVMs = _mapper.Map<List<TypeEstimateVM>>(typeEstimates);
 
-                return typeEstimateVMs;
+            return typeEstimateVMs.OrderBy(x => x.Name).ToList();
 
         }
     }

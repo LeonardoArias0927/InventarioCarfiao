@@ -34,6 +34,12 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Command.CreateRequest
                     var observationEntity = _mapper.Map<Observation>(observation);
                     await _unitOfWork.Repository<Observation>().AddAsync(observationEntity);
                 }
+                detail.Taxes.ForEach(x => x.DetailRequestId = newDetailsRequest.Id);
+                foreach (var tax in detail.Taxes)
+                {
+                    var taxEntity = _mapper.Map<DetailRequestTax>(tax);
+                    await _unitOfWork.Repository<DetailRequestTax>().AddAsync(taxEntity);
+                }
             }
 
             // Crear registro para notificar novedad

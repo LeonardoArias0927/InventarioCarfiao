@@ -16,6 +16,8 @@ using Finanzauto.Plaza.Application.Features.Shared.VMs;
 using Finanzauto.Plaza.Application.Features.StatusVehicles.GetAllStatusVehiclesQuery;
 using Finanzauto.Plaza.Application.Features.Terms.Queries.GetAllTermsQuery;
 using Finanzauto.Plaza.Application.Features.TypeBodyworks.Queries.GetAllTypeBodyworksQuery;
+using Finanzauto.Plaza.Application.Features.TypeEstimates.Command.CreateTypeEstimate;
+using Finanzauto.Plaza.Application.Features.TypeEstimates.Command.UpdateTypeEstimate;
 using Finanzauto.Plaza.Application.Features.TypeEstimates.Queries.GetAllTypeEstimatesQuery;
 using Finanzauto.Plaza.Application.Features.TypeFuels.Queries.GetAllTypeFuelsQuery;
 using Finanzauto.Plaza.Application.Features.TypeTractions.Queries.GetAllTypeTractionsQuery;
@@ -273,6 +275,24 @@ namespace Finanzauto.Plaza.API.Controllers
             return Ok(service);
         }
 
+#if !DEBUG
+        [Authorize]
+#endif
+        [HttpPost("CreateTypeEstimate")]
+        public async Task<ActionResult<string>> CreateTypeEstimate([FromBody] CreateTypeEstimateCommand command)
+        {
+            return await _mediator.Send(command);
+        }
+
+#if !DEBUG
+        [Authorize]
+#endif
+        [HttpPost("UpdateTypeEstimates")]
+        public async Task<ActionResult<string>> UpdateTypeEstimates([FromBody] UpdateTypeEstimateCommand command)
+        {
+            return await _mediator.Send(command);
+        }
+
         [HttpGet("GetAllCities")]
         public async Task<ActionResult<List<CityVM>>> GetAllCities([FromHeader] string apiKey)
         {
@@ -302,6 +322,8 @@ namespace Finanzauto.Plaza.API.Controllers
             decimal result = new PriceCalculatorVM(_mediator).getRate().Item1 * 100;
             return Ok(result);
         }
+
+
 
 
     }

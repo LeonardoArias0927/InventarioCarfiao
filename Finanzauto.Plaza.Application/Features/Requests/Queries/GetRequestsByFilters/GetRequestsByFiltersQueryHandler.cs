@@ -48,10 +48,18 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Queries.GetRequestsByFi
                 item.StatusRequest = item.StatusRequestId == 0? null : _unitOfWork.Repository<StatusVehicle>().GetByIdAsync(item.StatusRequestId).Result.Name;
                 item.TypeRequest = _unitOfWork.Repository<TypeRequest>().GetByIdAsync(item.TypeRequestId).Result.Name;
                 item.TypeVisit = item.TypeVisitId != null? _unitOfWork.Repository<TypeVisit>().GetByIdAsync((int)item.TypeVisitId).Result.Name : null;
-
                 item.ProviderId = item.ProviderId == "00000000-0000-0000-0000-000000000000" ? null : item.ProviderId;
-                item.Provider =  !String.IsNullOrEmpty(item.ProviderId)? _authService.GetUsers(item.ProviderId).Result.FirstOrDefault().Name 
-                    + " " + _authService.GetUsers(item.ProviderId).Result.FirstOrDefault().LastName : null;
+                
+                try
+                {
+                    var provider = !String.IsNullOrEmpty(item.ProviderId) ? await _authService.GetUsers(item.ProviderId) : null;
+                    item.Provider = provider != null ? provider.FirstOrDefault().Name + " " + provider.FirstOrDefault().LastName : null;
+                }
+                catch
+                {
+                    item.Provider = null;
+                }
+                
 
                 var _spec = new DetailRequestsByIdSpecification(item.Id);
                 var detailRequests = await _unitOfWork.Repository<DetailRequest>().GetAllWithSpec(_spec);
@@ -66,9 +74,17 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Queries.GetRequestsByFi
                     var ListImages = _unitOfWork.Repository<Image>().GetAllAsync().Result.Where(x => x.DetailRequestId == detail.Id);
                     detail.Images = _mapper.Map<List<ImageVM>>(ListImages);
 
+                    var ListTaxes = _unitOfWork.Repository<DetailRequestTax>().GetAllAsync().Result.Where(x => x.DetailRequestId == detail.Id);
+                    detail.Taxes = _mapper.Map<List<DetailRequestTaxVM>>(ListTaxes);
+
                     foreach (var observation in detail.Observations)
                     {
                         observation.Status = _unitOfWork.Repository<StatusVehicle>().GetByIdAsync((int)observation.StatusVehicleId).Result.Name;
+                    }
+
+                    foreach (var tax in detail.Taxes)
+                    {
+                        tax.Name = _unitOfWork.Repository<Tax>().GetByIdAsync(tax.TaxId).Result.Name;
                     }
                 }
             }

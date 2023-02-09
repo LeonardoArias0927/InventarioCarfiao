@@ -3,6 +3,7 @@ using Finanzauto.Plaza.Application.Features.Requests.Command.UpdateRequest;
 using Finanzauto.Plaza.Application.Features.Requests.Queries.GetRequestsByFilters;
 using Finanzauto.Plaza.Application.Features.Shared.Queries;
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
+using Finanzauto.Plaza.Application.Features.Taxes.Queries.GetAllTaxesQuery;
 using Finanzauto.Plaza.Application.Features.TypeRequests.Queries.GetAllTypeRequestsQuery;
 using Finanzauto.Plaza.Application.Features.TypeRequests.Queries.GetUserTypeRequestsQuery;
 using Finanzauto.Plaza.Application.Features.TypeVisits.Queries.GetAllTypeVisitsQuery;
@@ -32,21 +33,27 @@ namespace Finanzauto.Plaza.API.Controllers
         [HttpPost("CreateRequest")]
         public async Task<ActionResult<string>> CreateRequest([FromBody] CreateRequestCommand command)
         {
-            command.RoleId = HttpContext.Items["Role"].ToString();
+#if !DEBUG
+        command.RoleId = "2AFAAFDE-163C-4380-9705-507EEE6E66CA";
+#endif
+            command.RoleId = command.RoleId == null? HttpContext.Items["Role"].ToString() : command.RoleId;
             return await _mediator.Send(command);
         }
 
         [HttpPost("UpdateRequest")]
         public async Task<ActionResult<string>> UpdateRequest([FromBody] UpdateRequestCommand command)
         {
-            command.RoleId = HttpContext.Items["Role"].ToString();
+#if !DEBUG
+        command.RoleId = "2AFAAFDE-163C-4380-9705-507EEE6E66CA";
+#endif
+            command.RoleId = command.RoleId == null ? HttpContext.Items["Role"].ToString() : command.RoleId;
             return await _mediator.Send(command);
         }
 
         [HttpGet("GetRequestsByFilters")]
         public async Task<ActionResult<PaginationVM<RequestVM>>> GetRequestsByFilters([FromQuery] GetRequestsByFiltersQuery command)
         {
-            command.RoleId = HttpContext.Items["Role"].ToString();
+            command.RoleId = command.RoleId == null ? HttpContext.Items["Role"].ToString() : command.RoleId;
             return await _mediator.Send(command);
         }
 
@@ -68,6 +75,13 @@ namespace Finanzauto.Plaza.API.Controllers
         {
             var typeVisits = await _mediator.Send(new GetAllTypeVisitsQuery());
             return Ok(typeVisits);
+        }
+
+        [HttpGet("GetTaxes")]
+        public async Task<ActionResult<List<TaxVM>>> GetTaxes([FromQuery] bool? AddByDefault)
+        {
+            var taxes = await _mediator.Send(new GetAllTaxesQuery(AddByDefault));
+            return Ok(taxes);
         }
     }
 }

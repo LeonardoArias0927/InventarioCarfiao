@@ -93,5 +93,7 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
         public decimal? UnlimitedWashes { get; set; } // Lavadas Ilimitadas
         public decimal? AddPercentInsuranceVH { get; set; } // Lavadas Ilimitadas
         public decimal? TotalInsurances { get; set; } // total seguros
+        public bool? ActiveGPS { get; set; } // Activar o desactivar GPS
+
     }
 }

@@ -14,5 +14,6 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
 
         [StringLength(250)]
         public string? Value { get; set; }
+        public string? Actual { get; set; }
     }
 }

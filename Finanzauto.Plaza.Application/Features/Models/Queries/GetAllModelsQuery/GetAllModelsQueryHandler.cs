@@ -23,7 +23,7 @@ namespace Finanzauto.Plaza.Application.Features.Models.Queries.GetAllModelsQuery
             List<ModelVM> models = _unitOfWork.Repository<Vehicle>().GetAllAsync().Result.DistinctBy(x => x.ModelId).AsEnumerable().Select(x => new ModelVM()
             {
                 Id = x.ModelId,
-                Name = x.Model
+                Name = Int32.Parse(x.Model)
             }).ToList();
 
             if (!models.Any()) throw new NotFoundException("No hay modelos registrados");

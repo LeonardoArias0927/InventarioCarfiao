@@ -9,8 +9,11 @@
         public string Description { get; set; }
         public decimal? Value { get; set; }
         public bool? Acepted { get; set; }
+        public DateTime? StartDate { get; set; }
+        public DateTime? EndDate { get; set; }
         public DateTime? CreatedDate { get; set; }
-        public List<ObservationVM>? Observations { get; set; }
-        public List<ImageVM>? Images { get; set; }
+        public List<ObservationVM>? Observations { get; set; } = new List<ObservationVM>();
+        public List<ImageVM>? Images { get; set; } = new List<ImageVM>();
+        public List<DetailRequestTaxVM>? Taxes { get; set; } = new List<DetailRequestTaxVM>();
     }
 }

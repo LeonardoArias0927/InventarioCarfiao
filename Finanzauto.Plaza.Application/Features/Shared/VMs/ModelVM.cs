@@ -9,6 +9,6 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
     public class ModelVM
     {
         public string Id { get; set; }
-        public string Name { get; set; }
+        public int Name { get; set; }
     }
 }

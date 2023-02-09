@@ -91,6 +91,8 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
         public DbSet<TypeEstimate> TypeEstimates { get; set; }
         public DbSet<TypeRequestAlert> TypeRequestAlerts { get; set; }
         public DbSet<Rate> Rates { get; set; }
+        public DbSet<Tax> Taxes { get; set; }
+        public DbSet<DetailRequestTax> DetailRequestTaxes { get; set; }
         public DbSet<PercentInsuranceVehicle> PercentInsuranceVehicles { get; set; }
     }
 }

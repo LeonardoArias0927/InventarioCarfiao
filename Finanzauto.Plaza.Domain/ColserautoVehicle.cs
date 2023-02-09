@@ -15,6 +15,7 @@ namespace Finanzauto.Plaza.Domain
 
         [StringLength(250)]
         public string? value { get; set; }
+        public string? Actual { get; set; }
         public virtual Vehicle Vehicle { get; set; }
         public virtual Colserauto Colserauto { get; set; }
 

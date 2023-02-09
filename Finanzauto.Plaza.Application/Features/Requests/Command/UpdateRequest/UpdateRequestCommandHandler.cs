@@ -47,6 +47,7 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Command.UpdateRequest
                 // LR | 07/12/2022 | si existe actualiza, si no, crea un nuevo registro
                 foreach (var observation in item.Observations)
                 {
+                    observation.DetailRequestId = detail.Id;
                     var observationToUpdate = await _unitOfWork.Repository<Observation>().GetByIdAsync(observation.Id);
                     if (observationToUpdate == null)
                         await _unitOfWork.Repository<Observation>().AddAsync(_mapper.Map<Observation>(observation));
@@ -54,6 +55,19 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Command.UpdateRequest
                     {
                         _mapper.Map(observation, observationToUpdate, typeof(UpdateRequestCommand), typeof(Observation));
                         await _unitOfWork.Repository<Observation>().UpdateAsync(observationToUpdate);
+                    }
+                }
+                // LR | 08/02/2023 | si existe actualiza, si no, crea un nuevo registro
+                foreach (var tax in item.Taxes)
+                {
+                    tax.DetailRequestId = detail.Id;
+                    var taxToUpdate = await _unitOfWork.Repository<DetailRequestTax>().GetByIdAsync(tax.Id);
+                    if (taxToUpdate == null)
+                        await _unitOfWork.Repository<DetailRequestTax>().AddAsync(_mapper.Map<DetailRequestTax>(tax));
+                    else
+                    {
+                        _mapper.Map(tax, taxToUpdate, typeof(UpdateRequestCommand), typeof(DetailRequestTax));
+                        await _unitOfWork.Repository<DetailRequestTax>().UpdateAsync(taxToUpdate);
                     }
                 }
             }
