@@ -70,6 +70,7 @@ namespace Finanzauto.Plaza.API.Controllers
         [HttpPost("CreateVehicle")]
         public async Task<ActionResult<Guid>> CreateVehicle([FromBody] CreateVehicleCommand command)
         {
+            command.CreateBy = HttpContext.Items["User"].ToString();
             return await _mediator.Send(command);
         }
 
@@ -88,6 +89,7 @@ namespace Finanzauto.Plaza.API.Controllers
         [HttpPost("UpdateVehicle")]
         public async Task<ActionResult<Guid>> UpdateVehicle([FromBody] UpdateVehicleCommand command)
         {
+            command.CreateBy = HttpContext.Items["User"].ToString();
             return await _mediator.Send(command);
         }
 

@@ -25,23 +25,23 @@ namespace Finanzauto.Plaza.API.Controllers
             _apiKey = _mediator.Send(new GetConfigurationByKeyQuery("ApiKey")).Result.Value;
         }
 
-        [HttpGet("GetTypeRequestAlertsByRole/{RoleId}")]
-        public async Task<ActionResult<List<TypeRequestAlertVM>>> GetTypeRequestAlertsByRole([FromHeader] string apiKey, string RoleId)
+        [HttpGet("GetAlertsByUser/{UserAddresseeId}")]
+        public async Task<ActionResult<List<ModuleAlertVM>>> GetAlertsByUser([FromHeader] string apiKey, string UserAddresseeId)
         {
             if (_apiKey != apiKey)
                 throw new BadRequestException("apikey no valida.");
 
-            if (Request.Headers.TryGetValue("Authorization", out StringValues authToken))
-            {
-                string authHeader = authToken.First();
-                string encodedUsernamePassword = authHeader.Substring("Basic ".Length).Trim();
-            }
-            else
-            {
-                return BadRequest("Missing Authorization Header.");
-            }
+            //if (Request.Headers.TryGetValue("Authorization", out StringValues authToken))
+            //{
+            //    string authHeader = authToken.First();
+            //    string encodedUsernamePassword = authHeader.Substring("Basic ".Length).Trim();
+            //}
+            //else
+            //{
+            //    return BadRequest("Missing Authorization Header.");
+            //}
 
-            var typeAlerts = await _mediator.Send(new GetTypeRequestAlertsByRoleQuery(RoleId));
+            var typeAlerts = await _mediator.Send(new GetAlertsByUserIdQuery(UserAddresseeId));
             return Ok(typeAlerts);
         }
 

@@ -18,6 +18,7 @@ namespace Finanzauto.Plaza.Domain
         public virtual StatusVehicle StatusVehicle { get; set; }
         public virtual Vehicle Vehicle { get; set; }
         public virtual TypeVisit TypeVisit { get; set; }
+        public virtual ICollection<Alert>  Alerts { get; set; }
 
     }
 }

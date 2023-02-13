@@ -82,8 +82,8 @@ namespace Finanzauto.Plaza.Application.Mappings
             CreateMap<ObservationVM, Observation>();
             CreateMap<Observation, ObservationVM>();
             CreateMap<UserTypeRequest, UserTypeRequestVM>();
-            CreateMap<TypeRequestAlertVM, TypeRequestAlert>();
-            CreateMap<TypeRequestAlert, TypeRequestAlertVM>();
+            CreateMap<ModuleAlertVM, Alert>();
+            CreateMap<Alert, ModuleAlertVM>();
             CreateMap<City, CityVM>();
             CreateMap<DetailRequestTaxVM, DetailRequestTax>();
             CreateMap<DetailRequestTax, DetailRequestTaxVM>();
@@ -105,7 +105,7 @@ namespace Finanzauto.Plaza.Application.Mappings
             CreateMap<UpdateColserautoVehicleCommand, ColserautoVehicle>();
             CreateMap<UploadImagesVehicleCommand, ImageVehicleVM>();
             CreateMap<UploadImagesDetailRequestCommand, ImageVehicleVM>();
-            CreateMap<UploadTypeRequestAlertCommand, TypeRequestAlert>();
+            CreateMap<UploadAlertCommand, Alert>();
             CreateMap<UpdateTypeEstimateCommand, TypeEstimate>();
             CreateMap<CreateTypeEstimateCommand, TypeEstimate>();
             #endregion

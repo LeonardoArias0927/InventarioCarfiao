@@ -34,15 +34,15 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
             modelBuilder.Entity<ColserautoVehicle>()
                 .Ignore(ap => ap.Id);
 
-            modelBuilder.Entity<TypeRequestAlert>()
-              .HasKey(ap => new { ap.RoleId, ap.TypeRequestId });
+            modelBuilder.Entity<Alert>()
+              .HasKey(ap => new { ap.UserSenderId, ap.RequestId, ap.UserAddresseeId });
 
-            modelBuilder.Entity<TypeRequestAlert>()
-               .HasOne(ap => ap.TypeRequest)
-               .WithMany(p => p.TypeRequestAlerts)
-               .HasForeignKey(ap => ap.TypeRequestId);
+            modelBuilder.Entity<Alert>()
+               .HasOne(ap => ap.Request)
+               .WithMany(p => p.Alerts)
+               .HasForeignKey(ap => ap.RequestId);
 
-            modelBuilder.Entity<TypeRequestAlert>()
+            modelBuilder.Entity<Alert>()
                 .Ignore(ap => ap.Id);
         }
 
@@ -53,11 +53,11 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                 switch (entry.State)
                 {
                     case EntityState.Added:
-                        entry.Entity.CreatedBy = "system";
+                        entry.Entity.CreatedBy = entry.Entity.CreatedBy?? "system";
                         entry.Entity.CreatedDate = DateTime.Now;
                         break;
                     case EntityState.Modified:
-                        entry.Entity.LastModifiedBy = "system";
+                        entry.Entity.LastModifiedBy = entry.Entity.CreatedBy ??  "system";
                         entry.Entity.LastModifiedDate = DateTime.Now;
                         break;
                 }
@@ -89,7 +89,7 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
         public DbSet<TypeVisit> TypeVisits { get; set; }
         public DbSet<UserTypeRequest> UsersTypeRequest { get; set; }
         public DbSet<TypeEstimate> TypeEstimates { get; set; }
-        public DbSet<TypeRequestAlert> TypeRequestAlerts { get; set; }
+        public DbSet<Alert> Alerts { get; set; }
         public DbSet<Rate> Rates { get; set; }
         public DbSet<Tax> Taxes { get; set; }
         public DbSet<DetailRequestTax> DetailRequestTaxes { get; set; }

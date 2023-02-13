@@ -1,7 +1,9 @@
 ﻿using AutoMapper;
 using Finanzauto.Plaza.Application.Contracts.Persistence;
 using Finanzauto.Plaza.Application.Features.Alerts.Commands.UploadTypeRequestAlert;
+using Finanzauto.Plaza.Application.Features.Shared.VMs;
 using Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicleStatus;
+using Finanzauto.Plaza.Application.Specifications.Requests;
 using Finanzauto.Plaza.Domain;
 using MediatR;
 
@@ -21,7 +23,22 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Command.CreateRequest
 
         public async Task<string> Handle(CreateRequestCommand request, CancellationToken cancellationToken)
         {
+            // LR | 13/02/2023 | validacion para que no se pueda activar gps si aun no esta instalado
+            if (request.TypeRequestId == 5)
+            {
+                var spec = new RequestsWithRelatedDataSpecification(new RequestsWithRelatedDataSpecificationParams()
+                {
+                    VehicleId = request.VehicleId,
+                    TypeRequestId = 4
+                });
+
+                var requests = await _unitOfWork.Repository<Request>().GetAllWithSpec(spec);
+                if (!requests.Any())  return "Este vehiculo no tiene GPS instalado.";
+            }
+            //.
+
             var requestEntity = _mapper.Map<Request>(request);
+            requestEntity.CreatedBy = request.UserSenderId;
             var newRequest = await _unitOfWork.Repository<Request>().AddAsync(requestEntity);
 
             request.DetailRequests.ForEach(x => x.RequestId = newRequest.Id);
@@ -43,10 +60,11 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Command.CreateRequest
             }
 
             // Crear registro para notificar novedad
-            UploadTypeRequestAlertCommand moduleAlert = new UploadTypeRequestAlertCommand()
+            UploadAlertCommand moduleAlert = new UploadAlertCommand()
             {
-                TypeRequestId = newRequest.TypeRequestId,
-                RoleId = request.RoleId,
+                UserSenderId = request.UserSenderId,
+                UserAddresseeId = request.ProviderId,
+                RequestId = newRequest.Id,
                 IsRead = false
             };
 

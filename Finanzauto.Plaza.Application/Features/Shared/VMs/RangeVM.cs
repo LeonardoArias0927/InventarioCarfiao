@@ -8,7 +8,7 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
 {
     public class RangeVM
     {
-        public string Min { get; set; }
-        public string Max { get; set; }
+        public decimal Min { get; set; }
+        public decimal Max { get; set; }
     }
 }

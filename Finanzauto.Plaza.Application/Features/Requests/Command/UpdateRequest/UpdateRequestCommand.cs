@@ -16,7 +16,7 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Command.UpdateRequest
         public string? Location { get; set; }
         public int? TypeVisitId { get; set; }
         public decimal? Total { get; set; }
-        public string? RoleId { get; set; }
+        public string? UserSenderId { get; set; }
         public List<DetailRequestVM>? DetailRequests { get; set; } = new List<DetailRequestVM>();
     }
 }

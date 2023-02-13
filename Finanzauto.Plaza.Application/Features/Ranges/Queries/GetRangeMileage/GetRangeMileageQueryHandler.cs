@@ -28,8 +28,8 @@ namespace Finanzauto.Plaza.Application.Features.Ranges.Queries.GetRangeMileage
 
             RangeVM range = new RangeVM()
             {
-                Min = vehicles.OrderBy(o => o.Mileage).FirstOrDefault().Mileage.ToString(),
-                Max = vehicles.OrderByDescending(o => o.Mileage).FirstOrDefault().Mileage.ToString(),
+                Min = vehicles.OrderBy(o => o.Mileage).FirstOrDefault().Mileage,
+                Max = vehicles.OrderByDescending(o => o.Mileage).FirstOrDefault().Mileage,
             };
 
             return range;

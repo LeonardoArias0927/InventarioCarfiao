@@ -3,6 +3,6 @@
     public class AlertVM
     {
         public bool OverallReading { get; set; }
-        public List<TypeRequestAlertVM> ModuleAlerts { get; set; }
+        public List<ModuleAlertVM> ModuleAlerts { get; set; }
     }
 }

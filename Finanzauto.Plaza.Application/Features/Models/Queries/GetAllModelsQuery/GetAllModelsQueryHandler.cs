@@ -26,9 +26,9 @@ namespace Finanzauto.Plaza.Application.Features.Models.Queries.GetAllModelsQuery
                 Name = Int32.Parse(x.Model)
             }).ToList();
 
-            if (!models.Any()) throw new NotFoundException("No hay modelos registrados");
+            if (!models.Any()) return new List<ModelVM>();
 
-            return models;
+            return models.OrderByDescending(x => x.Name).ToList();
         }
     }
 

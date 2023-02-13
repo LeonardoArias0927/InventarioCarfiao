@@ -87,17 +87,20 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Queries.GetRequestsByFi
                         tax.Name = _unitOfWork.Repository<Tax>().GetByIdAsync(tax.TaxId).Result.Name;
                     }
                 }
+                string contraryUser = request.UserSenderId == item.ProviderId ? item.CreatedBy : item.ProviderId;
+
+                // Crear registro para notificar novedad
+                UploadAlertCommand moduleAlert = new()
+                {
+                    UserSenderId = contraryUser,
+                    UserAddresseeId = request.UserSenderId,
+                    RequestId = item.Id,
+                    IsRead = true
+                };
+                await _mediator.Send(moduleAlert);
+
             }
-
-            UploadTypeRequestAlertCommand moduleAlert = new UploadTypeRequestAlertCommand()
-            {
-                TypeRequestId = (int)request.TypeRequestId,
-                RoleId = request.RoleId,
-                IsRead = true
-            };
-
-            await _mediator.Send(moduleAlert);
-
+            
             var pagination = new PaginationVM<RequestVM>
             {
                 Data = orders,

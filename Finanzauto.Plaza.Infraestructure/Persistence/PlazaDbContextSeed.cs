@@ -150,14 +150,6 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                 await context.SaveChangesAsync();
                 logger.LogInformation("Insertando datos predeterminados - TypeEstimates");
             }
-
-            if (!context.TypeRequestAlerts!.Any())
-            {
-                var logger = loggerFactory.CreateLogger<PlazaDbContext>();
-                context.TypeRequestAlerts!.AddRange(GetDefaultTypeRequestAlert());
-                await context.SaveChangesAsync();
-                logger.LogInformation("Insertando datos predeterminados - TypeRequestAlert");
-            }
             
             if (!context.Rates!.Any())
             {
@@ -1561,36 +1553,6 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                 new TypeEstimate
                 {
                     Name = "Pintura",
-                }
-            };
-        }
-        public static IEnumerable<TypeRequestAlert> GetDefaultTypeRequestAlert()
-        {
-            return new List<TypeRequestAlert>
-            {
-                new TypeRequestAlert
-                {
-                    RoleId = "A5BEDA3F-DA46-4909-8425-99D569F1171B",
-                    TypeRequestId = 1,
-                    IsRead = true
-                },
-                new TypeRequestAlert
-                {
-                    RoleId = "A5BEDA3F-DA46-4909-8425-99D569F1171B",
-                    TypeRequestId = 2,
-                    IsRead = true
-                },
-                new TypeRequestAlert
-                {
-                    RoleId = "A5BEDA3F-DA46-4909-8425-99D569F1171B",
-                    TypeRequestId = 3,
-                    IsRead = true
-                },
-                new TypeRequestAlert
-                {
-                    RoleId = "A5BEDA3F-DA46-4909-8425-99D569F1171B",
-                    TypeRequestId = 4,
-                    IsRead = true
                 }
             };
         }

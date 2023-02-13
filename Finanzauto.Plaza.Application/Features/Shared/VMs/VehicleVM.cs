@@ -3,6 +3,7 @@ using Finanzauto.Plaza.Application.Contracts.Persistence;
 using Finanzauto.Plaza.Application.Exceptions;
 using Finanzauto.Plaza.Application.Features.Configurations.Queries.GetConfigurationByKey;
 using Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle;
+using Finanzauto.Plaza.Application.Specifications.Requests;
 using Finanzauto.Plaza.Domain;
 using MediatR;
 using Microsoft.Extensions.Logging;
@@ -13,8 +14,9 @@ using System.Reflection;
 
 namespace Finanzauto.Plaza.Application.Features.Shared.VMs
 {
-    public class VehicleVM
+    public class VehicleVM : BaseVM
     {
+
         public Guid VehicleId { get; set; }
         public string CodeFasecolda { get; set; }
 

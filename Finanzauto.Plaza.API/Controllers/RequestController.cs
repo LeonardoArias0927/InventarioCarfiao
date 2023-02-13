@@ -11,6 +11,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Configuration;
 using System.Net.Http;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
@@ -24,7 +25,6 @@ namespace Finanzauto.Plaza.API.Controllers
     public class RequestController : Controller
     {
         private readonly IMediator _mediator;
-
         public RequestController(IMediator mediator)
         {
             _mediator = mediator;
@@ -33,33 +33,29 @@ namespace Finanzauto.Plaza.API.Controllers
         [HttpPost("CreateRequest")]
         public async Task<ActionResult<string>> CreateRequest([FromBody] CreateRequestCommand command)
         {
-#if !DEBUG
-        command.RoleId = "2AFAAFDE-163C-4380-9705-507EEE6E66CA";
-#endif
-            command.RoleId = command.RoleId == null? HttpContext.Items["Role"].ToString() : command.RoleId;
+
+            command.UserSenderId = HttpContext.Items["User"].ToString();
             return await _mediator.Send(command);
         }
 
         [HttpPost("UpdateRequest")]
         public async Task<ActionResult<string>> UpdateRequest([FromBody] UpdateRequestCommand command)
         {
-#if !DEBUG
-        command.RoleId = "2AFAAFDE-163C-4380-9705-507EEE6E66CA";
-#endif
-            command.RoleId = command.RoleId == null ? HttpContext.Items["Role"].ToString() : command.RoleId;
+            command.UserSenderId = HttpContext.Items["User"].ToString();
             return await _mediator.Send(command);
         }
 
         [HttpGet("GetRequestsByFilters")]
         public async Task<ActionResult<PaginationVM<RequestVM>>> GetRequestsByFilters([FromQuery] GetRequestsByFiltersQuery command)
         {
-            command.RoleId = command.RoleId == null ? HttpContext.Items["Role"].ToString() : command.RoleId;
+            command.UserSenderId = HttpContext.Items["User"].ToString();
             return await _mediator.Send(command);
         }
 
         [HttpGet("GetUserTypeRequests")]
         public async Task<ActionResult<List<UserTypeRequestVM>>> GetUserTypeRequests([FromQuery] GetUserTypeRequestsQuery command)
         {
+            command.UserId = command.UserId ?? HttpContext.Items["User"].ToString();
             return await _mediator.Send(command);
         }
 

@@ -13,7 +13,7 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Queries.GetRequestsByFi
         public int? TypeRequestId { get; set; }
         public string? LicencePlate { get; set; }
         public Guid? VehicleId { get; set; }
-        public string? RoleId { get; set; }
+        public string? UserSenderId { get; set; }
     }
 }
 

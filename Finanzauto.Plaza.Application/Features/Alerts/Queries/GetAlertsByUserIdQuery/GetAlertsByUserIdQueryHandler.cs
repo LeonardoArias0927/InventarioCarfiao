@@ -12,24 +12,24 @@ using MediatR;
 
 namespace Finanzauto.Plaza.Application.Features.Alerts.Queries.GetModuleAlertsByRoleQuery
 {
-    public class GetTypeRequestAlertsByRoleQueryHandler : IRequestHandler<GetTypeRequestAlertsByRoleQuery, AlertVM>
+    public class GetAlertsByUserIdQueryHandler : IRequestHandler<GetAlertsByUserIdQuery, AlertVM>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
 
-        public GetTypeRequestAlertsByRoleQueryHandler(IUnitOfWork unitOfWork, IMapper mapper)
+        public GetAlertsByUserIdQueryHandler(IUnitOfWork unitOfWork, IMapper mapper)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
         }
 
-        public async Task<AlertVM> Handle(GetTypeRequestAlertsByRoleQuery request, CancellationToken cancellationToken)
+        public async Task<AlertVM> Handle(GetAlertsByUserIdQuery request, CancellationToken cancellationToken)
         {
-            var spec = new ModuleAlertsSpecification(request.RoleId);
-            var moduleAlerts = await _unitOfWork.Repository<TypeRequestAlert>().GetAllWithSpec(spec);
-            if (!moduleAlerts.Any()) throw new NotFoundException($"No hay alertas relacionadas a ese rol");
+            var spec = new AlertsSpecification(request.UserAddresseeId);
+            var moduleAlerts = await _unitOfWork.Repository<Alert>().GetAllWithSpec(spec);
+            if (!moduleAlerts.Any()) return new AlertVM() { OverallReading = true};
 
-            var moduleAlertsVM = _mapper.Map<List<TypeRequestAlertVM>>(moduleAlerts);
+            var moduleAlertsVM = _mapper.Map<List<ModuleAlertVM>>(moduleAlerts);
 
             return new AlertVM()
             {

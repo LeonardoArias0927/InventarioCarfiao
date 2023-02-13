@@ -2,8 +2,10 @@
 using Finanzauto.Plaza.Application.Contracts.Persistence;
 using Finanzauto.Plaza.Application.Features.Alerts.Commands.UploadTypeRequestAlert;
 using Finanzauto.Plaza.Application.Features.Colserautos.Command.UpdateColserauto;
+using Finanzauto.Plaza.Application.Features.Shared.VMs;
 using Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle;
 using Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicleStatus;
+using Finanzauto.Plaza.Application.Models.Identity;
 using Finanzauto.Plaza.Application.Specifications.Requests;
 using Finanzauto.Plaza.Domain;
 using MediatR;
@@ -23,10 +25,11 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Command.UpdateRequest
             _mapper = mapper;
             _mediator = mediator;
         }
-
         public async Task<string> Handle(UpdateRequestCommand request, CancellationToken cancellationToken)
         {
             var requestToUpdate = await _unitOfWork.Repository<Request>().GetByIdAsync(request.Id);
+            requestToUpdate.LastModifiedBy = request.UserSenderId;
+
             _mapper.Map(request, requestToUpdate, typeof(UpdateRequestCommand), typeof(Request));
             await _unitOfWork.Repository<Request>().UpdateAsync(requestToUpdate);
 
@@ -75,16 +78,29 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Command.UpdateRequest
             var spec = new RequestsWithRelatedDataSpecification(new RequestsWithRelatedDataSpecificationParams() { VehicleId = request.VehicleId});
             var requestsAvaliablesVehicle = _unitOfWork.Repository<Request>().GetAllWithSpec(spec).Result.Count(x => x.StatusRequestId != 14); //Completado
 
-            // Crear registro para notificar novedad
-            UploadTypeRequestAlertCommand moduleAlert = new UploadTypeRequestAlertCommand()
+            string contraryUser = request.UserSenderId == requestToUpdate.ProviderId ? requestToUpdate.CreatedBy : requestToUpdate.ProviderId;
+
+            // Crear registro para notificar novedad a quien creo la solicitud
+            UploadAlertCommand moduleAlert = new UploadAlertCommand()
             {
-                TypeRequestId = requestToUpdate.TypeRequestId,
-                RoleId = request.RoleId,
+                UserSenderId = request.UserSenderId,
+                UserAddresseeId = contraryUser,
+                RequestId = requestToUpdate.Id,
                 IsRead = false
             };
 
             await _mediator.Send(moduleAlert);
-            //
+
+            // Actualizar notificación a leido de quien actualizo la solicitud
+            moduleAlert = new UploadAlertCommand()
+            {
+                UserSenderId = contraryUser,
+                UserAddresseeId = request.UserSenderId,
+                RequestId = requestToUpdate.Id,
+                IsRead = true
+            };
+
+            await _mediator.Send(moduleAlert);
 
             // LR | 12/01/2023 | Si el vehiculo tiene más de una cotización no completada el vehiculo seguira en estado de reparación
             UpdateVehicleStatusCommand _command = new UpdateVehicleStatusCommand()

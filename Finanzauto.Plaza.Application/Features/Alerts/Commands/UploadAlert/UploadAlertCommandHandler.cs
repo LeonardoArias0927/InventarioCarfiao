@@ -12,27 +12,27 @@ using Microsoft.Extensions.Logging;
 
 namespace Finanzauto.Plaza.Application.Features.Alerts.Commands.UploadTypeRequestAlert
 {
-    public class UploadTypeRequestAlertCommandHandler : IRequestHandler<UploadTypeRequestAlertCommand, string>
+    public class UploadAlertCommandHandler : IRequestHandler<UploadAlertCommand, string>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
-        public UploadTypeRequestAlertCommandHandler(IUnitOfWork unitOfWork, IMapper mapper)
+        public UploadAlertCommandHandler(IUnitOfWork unitOfWork, IMapper mapper)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
         }
 
-        public async Task<string> Handle(UploadTypeRequestAlertCommand request, CancellationToken cancellationToken)
+        public async Task<string> Handle(UploadAlertCommand request, CancellationToken cancellationToken)
         {
-            var moduleAlertToUpdate = _unitOfWork.Repository<TypeRequestAlert>().GetAllAsync().Result.FirstOrDefault(x => x.TypeRequestId == request.TypeRequestId & x.RoleId == request.RoleId);
-            if (moduleAlertToUpdate == null)
+            var AlertToUpdate = _unitOfWork.Repository<Alert>().GetAllAsync().Result.FirstOrDefault(x => x.RequestId == request.RequestId & x.UserSenderId == request.UserSenderId);
+            if (AlertToUpdate == null)
             {
-                await _unitOfWork.Repository<TypeRequestAlert>().AddAsync(_mapper.Map<TypeRequestAlert>(request));
+                await _unitOfWork.Repository<Alert>().AddAsync(_mapper.Map<Alert>(request));
             }
             else
             {
-                _mapper.Map(request, moduleAlertToUpdate, typeof(UploadTypeRequestAlertCommand), typeof(TypeRequestAlert));
-                await _unitOfWork.Repository<TypeRequestAlert>().UpdateAsync(moduleAlertToUpdate);
+                _mapper.Map(request, AlertToUpdate, typeof(UploadAlertCommand), typeof(Alert));
+                await _unitOfWork.Repository<Alert>().UpdateAsync(AlertToUpdate);
             }
 
             return "Actualización exitosa.";

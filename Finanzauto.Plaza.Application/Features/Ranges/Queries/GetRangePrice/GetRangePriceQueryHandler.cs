@@ -29,8 +29,8 @@ namespace Finanzauto.Plaza.Application.Features.Ranges.Queries.GetRangePrice
 
             RangeVM range = new RangeVM()
             {
-                Min = vehicles.OrderBy(o => o.GrossValue).FirstOrDefault().RealValue.ToString(),
-                Max = vehicles.OrderByDescending(o => o.GrossValue).FirstOrDefault().RealValue.ToString(),
+                Min = (decimal)vehicles.OrderBy(o => o.GrossValue).FirstOrDefault(x => x.MonthlyFee > 0).MonthlyFee,
+                Max = (decimal)vehicles.OrderByDescending(o => o.GrossValue).FirstOrDefault().MonthlyFee,
             };
 
             return range;

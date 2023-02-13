@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace Finanzauto.Plaza.Application.Features.Shared.VMs
 {
-    public class RequestVM
+    public class RequestVM : BaseVM
     {
         public int Id { get; set; }
         public Guid VehicleId { get; set; }
@@ -27,6 +27,6 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
         public string? TypeVisit { get; set; }
         public decimal? Total { get; set; }
         public DateTime? CreatedDate { get; set; }
-        public List<DetailRequestVM>? DetailRequests { get; set; }
+        public List<DetailRequestVM>? DetailRequests { get; set; } = new List<DetailRequestVM>();
     }
 }

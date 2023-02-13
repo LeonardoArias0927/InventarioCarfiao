@@ -13,7 +13,6 @@ namespace Finanzauto.Plaza.Domain
         [StringLength(100)]
         public string Name { get; set; }   
         public bool Active { get; set; }
-        public virtual ICollection<TypeRequestAlert> TypeRequestAlerts { get; set; }
 
     }
 }
