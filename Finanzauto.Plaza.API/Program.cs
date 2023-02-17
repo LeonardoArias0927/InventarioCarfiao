@@ -21,6 +21,14 @@ builder.Host.ConfigureAppConfiguration((hostingContext, config) =>
     .AddJsonFile($"appsettings.{envName}.json", optional: true, reloadOnChange: true);
 });
 
+//var cultureInfo = new CultureInfo("es-CO");
+//cultureInfo.NumberFormat.CurrencySymbol = "$";
+//cultureInfo.NumberFormat.NumberDecimalSeparator = ",";
+//cultureInfo.NumberFormat.NumberGroupSeparator = ".";
+
+//CultureInfo.DefaultThreadCurrentCulture = cultureInfo;
+//CultureInfo.DefaultThreadCurrentUICulture = cultureInfo;
+
 // Add services to the container.
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();

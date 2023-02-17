@@ -27,10 +27,13 @@ namespace Finanzauto.Plaza.Application.Features.Alerts.Commands.UploadTypeReques
             var AlertToUpdate = _unitOfWork.Repository<Alert>().GetAllAsync().Result.FirstOrDefault(x => x.RequestId == request.RequestId & x.UserSenderId == request.UserSenderId);
             if (AlertToUpdate == null)
             {
-                await _unitOfWork.Repository<Alert>().AddAsync(_mapper.Map<Alert>(request));
+                var _request = _mapper.Map<Alert>(request);
+                _request.CreatedBy = request.UserSenderId;
+                await _unitOfWork.Repository<Alert>().AddAsync(_request);
             }
             else
             {
+                AlertToUpdate.LastModifiedBy = request.UserSenderId;
                 _mapper.Map(request, AlertToUpdate, typeof(UploadAlertCommand), typeof(Alert));
                 await _unitOfWork.Repository<Alert>().UpdateAsync(AlertToUpdate);
             }

@@ -17,7 +17,7 @@ namespace Finanzauto.Plaza.Application.Specifications
         public Expression<Func<T, object>> OrderByDescending { get; private set; }
         public void AddOrderBy(Expression<Func<T, object>> orderByExpression) => OrderBy = orderByExpression;
         public void AddOrderByDescending(Expression<Func<T, object>> orderByDescendingExpression) => OrderByDescending = orderByDescendingExpression;
-
+        
         public int Take { get; private set; }
         public int Skip { get; private set; }
 

@@ -2,6 +2,7 @@
 using Finanzauto.Plaza.Application.Contracts.Persistence;
 using Finanzauto.Plaza.Application.Features.Shared.Queries;
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
+using Finanzauto.Plaza.Application.Specifications;
 using Finanzauto.Plaza.Application.Specifications.Images;
 using Finanzauto.Plaza.Application.Specifications.Vehicles;
 using Finanzauto.Plaza.Domain;
@@ -23,18 +24,18 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehic
 
         public async Task<PaginationVM<VehicleVM>> Handle(PaginationVehiclesByFiltersQuery request, CancellationToken cancellationToken)
         {
+
             var vehicleParameters = _mapper.Map<VehiclesWithRelatedDataSpecificationParams>(request);
-
             var spec = new VehiclesWithRelatedDataSpecification(vehicleParameters);
-            var vehicle = await _unitOfWork.Repository<Vehicle>().GetAllWithSpec(spec);
-
+            var vehiclesEntity = await _unitOfWork.Repository<Vehicle>().GetAllWithSpec(spec);
+            
             var specCount = new VehiclesWithRelatedDataCountingSpecification(vehicleParameters);
             var totalVehicle = await _unitOfWork.Repository<Vehicle>().CountAsync(specCount);
 
             var rounded = Math.Ceiling(Convert.ToDecimal(totalVehicle) / Convert.ToDecimal(request.PageSize));
             var totalPages = Convert.ToInt32(rounded);
 
-            var orders = _mapper.Map<IReadOnlyList<VehicleVM>>(vehicle);
+            var orders = _mapper.Map<IReadOnlyList<VehicleVM>>(vehiclesEntity);
             var rate = new PriceCalculatorVM(_unitOfWork, _mediator).getRate().Item1;
             foreach (var item in orders)
             {

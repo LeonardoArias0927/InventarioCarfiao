@@ -12,7 +12,7 @@ namespace Finanzauto.Plaza.Infrastructure.Specification
                 inputQuery = inputQuery.Where(spec.Criteria);
 
             if (spec.OrderBy != null)
-                inputQuery = inputQuery.OrderByDescending(spec.OrderByDescending);
+                inputQuery = inputQuery.OrderBy(spec.OrderBy);
 
             if (spec.OrderByDescending != null)
                 inputQuery = inputQuery.OrderByDescending(spec.OrderByDescending);

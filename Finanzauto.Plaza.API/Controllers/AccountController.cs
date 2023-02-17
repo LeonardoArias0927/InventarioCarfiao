@@ -54,7 +54,7 @@ namespace Finanzauto.Plaza.API.Controllers
 
         [HttpPost("ChangePassword")]
 #if !DEBUG
-            [Authorize(Roles = "Administrator")]
+            [Authorize]
 #endif
         public async Task<ActionResult<string>> ChangePassword(ChangePassword request)
         {
@@ -87,7 +87,7 @@ namespace Finanzauto.Plaza.API.Controllers
 
         [HttpGet("GetUsers")]
 #if !DEBUG
-            [Authorize(Roles = "Administrator")]
+            [Authorize]
 #endif
         public async Task<ActionResult<AuthResponse>> GetUsers([FromQuery] string? UserId)
         {

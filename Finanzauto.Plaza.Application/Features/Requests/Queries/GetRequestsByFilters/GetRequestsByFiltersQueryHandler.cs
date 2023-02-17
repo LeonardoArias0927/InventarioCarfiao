@@ -7,6 +7,8 @@ using Finanzauto.Plaza.Application.Features.Shared.VMs;
 using Finanzauto.Plaza.Application.Specifications.Requests;
 using Finanzauto.Plaza.Domain;
 using MediatR;
+using System.Net;
+using System.Security.Cryptography.X509Certificates;
 
 namespace Finanzauto.Plaza.Application.Features.Requests.Queries.GetRequestsByFilters
 {
@@ -84,7 +86,8 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Queries.GetRequestsByFi
 
                     foreach (var tax in detail.Taxes)
                     {
-                        tax.Name = _unitOfWork.Repository<Tax>().GetByIdAsync(tax.TaxId).Result.Name;
+                        var _tax = await _unitOfWork.Repository<Tax>().GetByIdAsync(tax.TaxId);
+                        tax.Name = _tax != null? _tax.Name: "";
                     }
                 }
                 string contraryUser = request.UserSenderId == item.ProviderId ? item.CreatedBy : item.ProviderId;
@@ -95,6 +98,7 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Queries.GetRequestsByFi
                     UserSenderId = contraryUser,
                     UserAddresseeId = request.UserSenderId,
                     RequestId = item.Id,
+                    TypeRequestId = item.TypeRequestId,
                     IsRead = true
                 };
                 await _mediator.Send(moduleAlert);

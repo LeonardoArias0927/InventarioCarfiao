@@ -1,4 +1,6 @@
-﻿using Finanzauto.Plaza.Domain;
+﻿using Finanzauto.Plaza.Application.Features.Shared.VMs;
+using Finanzauto.Plaza.Domain;
+using System.Collections.Immutable;
 
 namespace Finanzauto.Plaza.Application.Specifications.Vehicles
 {
@@ -13,8 +15,8 @@ namespace Finanzauto.Plaza.Application.Specifications.Vehicles
                     (string.IsNullOrEmpty(specificationParams.Search) || so.Model.Contains(specificationParams.Search)) ||
                     (string.IsNullOrEmpty(specificationParams.Search) || so.Origin.Name.Contains(specificationParams.Search)) ||
                     (string.IsNullOrEmpty(specificationParams.Search) || so.MainColor.Contains(specificationParams.Search)) ||
-                    (string.IsNullOrEmpty(specificationParams.Search) || so.SecondaryColor.Contains(specificationParams.Search)) || 
-                    (string.IsNullOrEmpty(specificationParams.Search) || so.Brand.Contains(specificationParams.Search)) 
+                    (string.IsNullOrEmpty(specificationParams.Search) || so.SecondaryColor.Contains(specificationParams.Search)) ||
+                    (string.IsNullOrEmpty(specificationParams.Search) || so.Brand.Contains(specificationParams.Search))
                 ) &&
                 (!specificationParams.VehicleId.HasValue || so.VehicleId == specificationParams.VehicleId) &&
                 (!specificationParams.VehicleIdExclude.HasValue || so.VehicleId != specificationParams.VehicleIdExclude) &&
@@ -24,6 +26,7 @@ namespace Finanzauto.Plaza.Application.Specifications.Vehicles
                 (string.IsNullOrEmpty(specificationParams.ClassId) || so.ClassId == specificationParams.ClassId) &&
                 (!specificationParams.LineId.HasValue || so.LineId == specificationParams.LineId) &&
                 (string.IsNullOrEmpty(specificationParams.ModelId) || so.ModelId == specificationParams.ModelId) &&
+                (!specificationParams.StatusVehicleIds.Any() || specificationParams.StatusVehicleIds.Any(i => so.StatusVehicleId == i)) &&
                 (!specificationParams.ServiceId.HasValue || so.ServiceId == specificationParams.ServiceId) &&
                 (!specificationParams.ConditionId.HasValue || so.ConditionId == specificationParams.ConditionId) &&
                 (!specificationParams.TypeFuelId.HasValue || so.TypeFuelId == specificationParams.TypeFuelId) &&
@@ -48,6 +51,8 @@ namespace Finanzauto.Plaza.Application.Specifications.Vehicles
             AddInclude(so => so.TypeFuel);
             AddInclude(so => so.Origin);
             AddInclude(so => so.StatusVehicle);
+
+
 
             if (specificationParams.PagingEnable)
                 ApplyPaging(specificationParams.PageSize * (specificationParams.PageIndex - 1), specificationParams.PageSize);
@@ -114,13 +119,21 @@ namespace Finanzauto.Plaza.Application.Specifications.Vehicles
                     case "MileageDesc":
                         AddOrderByDescending(s => s.Mileage);
                         break;
+                    case "MonthlyFeeAsc":
+                        AddOrderBy(s => s.MonthlyFee);
+                        break;
+                    case "MonthlyFeeDesc":
+                        AddOrderByDescending(s => s.MonthlyFee);
+                        break;
                     default:
                         AddOrderBy(s => s.DateEntry);
                         break;
                 }
-                
+
 
             }
         }
+
+        private static bool ValidateStatusIds(string statusIds, int statusId) => statusIds.Split(",").ToList().Contains(statusId.ToString());
     }
 }

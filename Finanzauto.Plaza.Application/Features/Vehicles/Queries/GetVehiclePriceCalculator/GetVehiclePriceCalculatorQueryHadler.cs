@@ -44,10 +44,11 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.GetVehiclePrice
             };
 
             var iva = Decimal.Parse(_mediator.Send(new GetConfigurationByKeyQuery("IvaRequest")).Result.Value);
-            iva = iva > 1 ? iva / 100: iva;
+            //iva = iva > 1 ? iva / 100: iva;
             var SalaryMin = _mediator.Send(new GetConfigurationByKeyQuery("PorcentajeDelSalarioMinimo")).Result.Value;
             var PrimaMin = (Decimal.Parse(SalaryMin.Split(",")[0]) * Decimal.Parse(SalaryMin.Split(",")[1])) / 100;
             var zone = _unitOfWork.Repository<City>().GetAllAsync().Result.FirstOrDefault(x => x.Code == vehicle.CityCode).Zone;
+            //LR | por defecto se coloca la zona 1 (bogotá, cundinamarca)
             zone = zone == 0 || zone == null ? 1 : zone;
             var rates = _unitOfWork.Repository<Rate>().GetAllAsync()
                 .Result.FirstOrDefault(x => (Int32.Parse(vehicle.Model) >= Int32.Parse(x.ModelMin) && Int32.Parse(vehicle.Model) >= Int32.Parse(x.ModelMin))

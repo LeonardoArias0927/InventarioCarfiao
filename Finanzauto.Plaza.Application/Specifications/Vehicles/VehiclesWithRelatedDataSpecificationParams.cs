@@ -1,21 +1,29 @@
-﻿namespace Finanzauto.Plaza.Application.Specifications.Vehicles
+﻿using Finanzauto.Plaza.Application.Features.Shared.VMs;
+using System.Runtime.Serialization;
+
+namespace Finanzauto.Plaza.Application.Specifications.Vehicles
 {
     public class VehiclesWithRelatedDataSpecificationParams : SpecificationParams
     {
+        public VehiclesWithRelatedDataSpecificationParams()
+        {
+            
+        }
         public Guid? VehicleId { get; set; }
         public Guid? VehicleIdExclude { get; set; }
         public string? CodeFasecolda { get; set; }
         public string? LicencePlate { get; set; }
         public bool? LicencePlatePair { get; set; } // Placa par o impar
-        public string ModelId { get; set; }         // año 
+        public string? ModelId { get; set; }         // año 
         public int? ServiceId { get; set; }       // publico , particular
-        public string BrandId { get; set; }         // Marca 
+        public string? BrandId { get; set; }         // Marca 
         public int? OriginId { get; set; }        //Finanzauto, Fasecolda
         public string ClassId { get; set; }
         public DateTime? DateEntry { get; set; } // Fecha Ingreso
         public int? LineId { get; set; }        //Referencia 1
         public int? ConditionId { get; set; }    // Usado / Nuevo
         public int? StatusVehicleId { get; set; }// Por Publicar, libre, comprado, transaccion*
+        public int[]? StatusVehicleIds { get; set; } = Array.Empty<int>();
         public int? TypeFuelId { get; set; }     // Tipo Combustible
         public int? OfficeId { get; set; }       // Sede
         public int? TypeBodyworkId { get; set; } // tipo carroceria

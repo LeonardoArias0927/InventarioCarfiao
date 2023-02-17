@@ -86,6 +86,7 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Command.UpdateRequest
                 UserSenderId = request.UserSenderId,
                 UserAddresseeId = contraryUser,
                 RequestId = requestToUpdate.Id,
+                TypeRequestId = requestToUpdate.TypeRequestId, 
                 IsRead = false
             };
 
@@ -97,6 +98,7 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Command.UpdateRequest
                 UserSenderId = contraryUser,
                 UserAddresseeId = request.UserSenderId,
                 RequestId = requestToUpdate.Id,
+                TypeRequestId = requestToUpdate.TypeRequestId,
                 IsRead = true
             };
 

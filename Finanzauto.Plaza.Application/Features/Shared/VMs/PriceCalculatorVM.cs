@@ -194,8 +194,8 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
                 }
                 catch (WebException ex)
                 {
-                    return Tuple.Create(0.0255M, LetraTasaGaviota);
-                    //throw new BadRequestException("Error al intentar comunicarse con gaviota: " + ex.Message);
+                    Tasa = Decimal.Parse(_mediator.Send(new GetConfigurationByKeyQuery("PorcentajeInteresVehiculo")).Result.Value);
+                    return Tuple.Create(Tasa, LetraTasaGaviota);
                 }
 
                 Tasa = decimal.Parse(modelo.FirstOrDefault(m => m.Id == LetraTasaGaviota).Value);

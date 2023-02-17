@@ -49,6 +49,9 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                     b.Property<DateTime?>("LastModifiedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<int>("TypeRequestId")
+                        .HasColumnType("int");
+
                     b.HasKey("UserSenderId", "RequestId", "UserAddresseeId");
 
                     b.HasIndex("RequestId");

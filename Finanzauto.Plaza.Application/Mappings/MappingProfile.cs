@@ -53,7 +53,7 @@ namespace Finanzauto.Plaza.Application.Mappings
                 .ForMember(dest => dest.Discount, opt => opt.MapFrom(src => src.Discount))
                 .ForMember(dest => dest.Origin, opt => opt.MapFrom(src => src.Origin))
                 .ForMember(dest => dest.OriginId, opt => opt.MapFrom(src => src.OriginId))
-                .ForMember(dest => dest.StatusVehicleId, opt => opt.MapFrom(src => src.StatusVehicleId)); 
+                .ForMember(dest => dest.StatusVehicleId, opt => opt.MapFrom(src => src.StatusVehicleId));
             CreateMap<VehicleVM, Vehicle>();
             CreateMap<Condition, ConditionVM>();
             CreateMap<Origin, OriginVM>();
@@ -87,7 +87,7 @@ namespace Finanzauto.Plaza.Application.Mappings
             CreateMap<City, CityVM>();
             CreateMap<DetailRequestTaxVM, DetailRequestTax>();
             CreateMap<DetailRequestTax, DetailRequestTaxVM>();
-            CreateMap<Tax, TaxVM>(); 
+            CreateMap<Tax, TaxVM>();
             CreateMap<TypeEstimateVM, TypeEstimate>();
             #endregion
 
@@ -112,11 +112,19 @@ namespace Finanzauto.Plaza.Application.Mappings
 
             #region Specifications
             CreateMap<PaginationVehiclesByFiltersQuery, VehiclesWithRelatedDataSpecificationParams>()
+                .ForMember(dest => dest.StatusVehicleIds, opt => opt.MapFrom(src => ToIntArray(src.StatusVehicleIds)))
                 .ForMember(dest => dest.PagingEnable, opt => opt.MapFrom(src => true));
 
             CreateMap<GetRequestsByFiltersQuery, RequestsWithRelatedDataSpecificationParams>()
                 .ForMember(dest => dest.PagingEnable, opt => opt.MapFrom(src => true));
             #endregion
+        }
+
+        private static int[] ToIntArray(string @value)
+        {
+            if (String.IsNullOrEmpty(@value))
+                return Array.Empty<int>();
+            return @value.Split(',').Select(i => int.Parse(i)).ToArray();
         }
         
     }

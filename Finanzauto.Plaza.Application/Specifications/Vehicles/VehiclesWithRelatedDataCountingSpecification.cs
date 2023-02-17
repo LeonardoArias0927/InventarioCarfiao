@@ -30,6 +30,7 @@ namespace Finanzauto.Plaza.Application.Specifications.Vehicles
                (!specificationParams.OfficeId.HasValue || so.OfficeId == specificationParams.OfficeId) &&
                (!specificationParams.TypeTransmissionId.HasValue || so.TypeTransmissionId == specificationParams.TypeTransmissionId) &&
                (!specificationParams.StatusVehicleId.HasValue || so.StatusVehicleId == specificationParams.StatusVehicleId) &&
+               (!specificationParams.StatusVehicleIds.Any() || specificationParams.StatusVehicleIds.Any(i => so.StatusVehicleId == i)) &&
                (!specificationParams.TypeBodyworkId.HasValue || so.TypeBodyworkId == specificationParams.TypeBodyworkId) &&
                (!specificationParams.PriceMin.HasValue || so.GrossValue >= specificationParams.PriceMin) &&
                (!specificationParams.PriceMax.HasValue || so.GrossValue <= specificationParams.PriceMax) &&

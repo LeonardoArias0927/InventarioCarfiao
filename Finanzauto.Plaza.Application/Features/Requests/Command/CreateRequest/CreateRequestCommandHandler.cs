@@ -65,6 +65,7 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Command.CreateRequest
                 UserSenderId = request.UserSenderId,
                 UserAddresseeId = request.ProviderId,
                 RequestId = newRequest.Id,
+                TypeRequestId = newRequest.TypeRequestId,
                 IsRead = false
             };
 

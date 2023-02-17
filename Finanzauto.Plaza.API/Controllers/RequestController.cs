@@ -55,7 +55,10 @@ namespace Finanzauto.Plaza.API.Controllers
         [HttpGet("GetUserTypeRequests")]
         public async Task<ActionResult<List<UserTypeRequestVM>>> GetUserTypeRequests([FromQuery] GetUserTypeRequestsQuery command)
         {
+
+            if (command.TypeRequestId == null)
             command.UserId = command.UserId ?? HttpContext.Items["User"].ToString();
+           
             return await _mediator.Send(command);
         }
 

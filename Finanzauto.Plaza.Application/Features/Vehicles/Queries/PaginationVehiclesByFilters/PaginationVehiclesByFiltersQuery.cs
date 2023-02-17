@@ -26,6 +26,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehic
         public int? LineId { get; set; }        //Referencia 1
         public int? ConditionId { get; set; }    // Usado / Nuevo
         public int? StatusVehicleId { get; set; }// Por Publicar, libre, comprado, transaccion*
+        public string? StatusVehicleIds { get; set; }// filtra por varios estatus a la vez
         public int? TypeFuelId { get; set; }     // Tipo Combustible
         public int? OfficeId { get; set; }       // Sede
         public int? TypeBodyworkId { get; set; } // tipo carroceria

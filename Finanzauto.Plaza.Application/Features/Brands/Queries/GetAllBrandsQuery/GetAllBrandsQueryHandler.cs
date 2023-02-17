@@ -21,17 +21,25 @@ namespace Finanzauto.Plaza.Application.Features.Brands.Queries.GetAllBrandsQuery
 
         public async Task<List<BrandVM>> Handle(GetAllBrandsQuery request, CancellationToken cancellationToken)
         {
-            var vehicleParameters = new VehiclesWithRelatedDataSpecificationParams() { StatusVehicleId = 10, PageSize = 30 };
-            var spec = new VehiclesWithRelatedDataSpecification(vehicleParameters);
-
-            var brands = _unitOfWork.Repository<Vehicle>().GetAllWithSpec(spec).Result.DistinctBy(x => x.BrandId).AsEnumerable().Select(x => new BrandVM()
+            try
             {
-                Id = x.BrandId,
-                Name = x.Brand
-            }).ToList();
+                var vehicleParameters = new VehiclesWithRelatedDataSpecificationParams() { StatusVehicleId = 10, PageSize = 30 };
+                var spec = new VehiclesWithRelatedDataSpecification(vehicleParameters);
+                var brands = _unitOfWork.Repository<Vehicle>().GetAllWithSpec(spec).Result.DistinctBy(x => x.BrandId).AsEnumerable().Select(x => new BrandVM()
+                {
+                    Id = x.BrandId,
+                    Name = x.Brand
+                }).ToList();
 
-            if (!brands.Any()) return new List<BrandVM>();
-            return brands;
+                if (!brands.Any()) return new List<BrandVM>();
+                return brands;
+            }
+            catch (Exception ex)
+            {
+
+                throw ex;
+            }
+           
         }
     }
 }
