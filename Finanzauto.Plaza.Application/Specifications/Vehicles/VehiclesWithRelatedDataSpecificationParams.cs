@@ -14,9 +14,9 @@ namespace Finanzauto.Plaza.Application.Specifications.Vehicles
         public string? CodeFasecolda { get; set; }
         public string? LicencePlate { get; set; }
         public bool? LicencePlatePair { get; set; } // Placa par o impar
-        public string? ModelId { get; set; }         // año 
+        public string? ModelId { get; set; }       // año 
         public int? ServiceId { get; set; }       // publico , particular
-        public string? BrandId { get; set; }         // Marca 
+        public string? BrandId { get; set; }      // Marca 
         public int? OriginId { get; set; }        //Finanzauto, Fasecolda
         public string ClassId { get; set; }
         public DateTime? DateEntry { get; set; } // Fecha Ingreso
@@ -31,6 +31,8 @@ namespace Finanzauto.Plaza.Application.Specifications.Vehicles
         public int? TypeTractionId { get; set; } // Automatica/Manual*
         public decimal? PriceMin { get; set; } // Precio minimo
         public decimal? PriceMax { get; set; } // Precio Maximo 
+        public decimal? FeeMin { get; set; } // cuota mensual minima
+        public decimal? FeeMax { get; set; } // cuota mensual Maxima 
         public decimal? MileageMin { get; set; } // Kilometraje minimo
         public decimal? MileageMax { get; set; } // Kilometraje Maximo 
         public decimal? InitialFee { get; set; } // Cuota Inicial

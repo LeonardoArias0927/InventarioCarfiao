@@ -1,6 +1,7 @@
 ﻿using Finanzauto.Plaza.Domain;
 using MediatR;
 using System.ComponentModel.DataAnnotations;
+using System.Runtime.Serialization;
 
 namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
 {
@@ -36,6 +37,8 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
         public string? SecondaryColor { get; set; }
         public int ConditionId { get; set; }     // Usado / Nuevo
         public Decimal GrossValue { get; set; } // valor bruto / Valor Vehiculo 
+        [IgnoreDataMember]
+        public Decimal GrossValueInitial { get; set; } // valor bruto / Valor Vehiculo 
         public int StatusVehicleId { get; set; } // Por Publicar, libre, comprado, transaccion*
 
         [StringLength(500)]

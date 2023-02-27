@@ -92,16 +92,22 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Queries.GetRequestsByFi
                 }
                 string contraryUser = request.UserSenderId == item.ProviderId ? item.CreatedBy : item.ProviderId;
 
-                // Crear registro para notificar novedad
-                UploadAlertCommand moduleAlert = new()
+                try
                 {
-                    UserSenderId = contraryUser,
-                    UserAddresseeId = request.UserSenderId,
-                    RequestId = item.Id,
-                    TypeRequestId = item.TypeRequestId,
-                    IsRead = true
-                };
-                await _mediator.Send(moduleAlert);
+                    // Crear registro para notificar novedad
+                    UploadAlertCommand moduleAlert = new()
+                    {
+                        UserSenderId = contraryUser,
+                        UserAddresseeId = request.UserSenderId,
+                        RequestId = item.Id,
+                        TypeRequestId = item.TypeRequestId,
+                        IsRead = true
+                    };
+                    await _mediator.Send(moduleAlert);
+                }
+                catch 
+                {
+                }
 
             }
             

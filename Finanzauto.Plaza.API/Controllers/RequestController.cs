@@ -82,5 +82,6 @@ namespace Finanzauto.Plaza.API.Controllers
             var taxes = await _mediator.Send(new GetAllTaxesQuery(AddByDefault));
             return Ok(taxes);
         }
+
     }
 }

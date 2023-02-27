@@ -48,6 +48,7 @@ namespace Finanzauto.Plaza.Domain
         [StringLength(150)]
         public string? SecondaryColor { get; set; }  
         public int ConditionId { get; set; }     // Usado / Nuevo
+        public Decimal? GrossValueInitial { get; set; } // valor bruto / Valor Vehiculo inicial, si se actualiza el valor no puede ser menor a este
         public Decimal? GrossValue { get; set; } // valor bruto / Valor Vehiculo 
         public Decimal RealValue { get; set; }   // valor real / Valor Venta
         public Decimal? InitialFee { get; set; } // Cuota inicial

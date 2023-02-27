@@ -34,6 +34,8 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehic
         public int? TypeTractionId { get; set; }
         public decimal? PriceMin { get; set; } // Precio minimo
         public decimal? PriceMax { get; set; } // Precio Maximo 
+        public decimal? FeeMin { get; set; } // cuota mensual minima
+        public decimal? FeeMax { get; set; } // cuota mensual Maxima 
         public decimal? MileageMin { get; set; } // Precio minimo
         public decimal? MileageMax { get; set; } // Precio Maximo 
         public decimal? InitialFee { get; set; } // Cuota inicial

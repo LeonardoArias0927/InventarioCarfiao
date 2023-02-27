@@ -40,6 +40,12 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle
                 throw new NotFoundException($"No se encontró el vehiculo con id {request.VehicleId}");
             }
 
+            vehicleToUpdate.GrossValueInitial = vehicleToUpdate.GrossValueInitial ?? vehicleToUpdate.GrossValue;
+
+            //LR | 22/02/2023 | Se valida que el valor bruto del vehiculo no sea menor al inicial
+            if (request.GrossValue != null && vehicleToUpdate.GrossValueInitial > request.GrossValue)
+                throw new Exception("El Valor Bruto del vehiculo no puede ser menor al inicial");
+
             // LR | 24/10/2022 | Valida que el carro no esté vendido para poder actualizar los valores adicionales, la cuota inicial y el plazo
             if (vehicleToUpdate.StatusVehicleId != 4)
             {
@@ -62,7 +68,10 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle
                 if (percent == null)
                     vehicleToUpdate.AddPercentInsuranceVH = 1;
                 else
-                    vehicleToUpdate.AddPercentInsuranceVH = percent.FirstOrDefault(x => x.CodeFasecolda == vehicleToUpdate.CodeFasecolda).Value;
+                {
+                    try { vehicleToUpdate.AddPercentInsuranceVH = percent.FirstOrDefault(x => x.CodeFasecolda == vehicleToUpdate.CodeFasecolda).Value; }
+                    catch { vehicleToUpdate.AddPercentInsuranceVH = 1; }
+                }
 
                 PriceCalculatorVM priceCalculator = await new PriceCalculatorVM(_unitOfWork, _mediator).GetTotalValueVehicleAsync(grossValue
                         , (decimal)vehicleToUpdate.InitialFee, term, (decimal)request.Interest

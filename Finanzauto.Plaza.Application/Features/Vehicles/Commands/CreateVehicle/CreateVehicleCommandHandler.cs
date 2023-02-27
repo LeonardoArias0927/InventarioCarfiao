@@ -34,6 +34,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
         {
             // LR | 16/12/2022
             request.StatusVehicleId = 2; //Disponible
+            request.GrossValueInitial = request.GrossValue; 
             var spec = new VehiclesWithRelatedDataSpecification(new VehiclesWithRelatedDataSpecificationParams() { LicencePlate = request.LicencePlate });
             var vehicleExist = await _unitOfWork.Repository<Vehicle>().GetAllWithSpec(spec);
 
@@ -62,7 +63,10 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
             if (percent == null)
                 vehicleEntity.AddPercentInsuranceVH = 1;
             else
-                vehicleEntity.AddPercentInsuranceVH = percent.FirstOrDefault(x => x.CodeFasecolda == vehicleEntity.CodeFasecolda).Value;
+            {
+                try { vehicleEntity.AddPercentInsuranceVH = percent.FirstOrDefault(x => x.CodeFasecolda == vehicleEntity.CodeFasecolda).Value; }
+                catch { vehicleEntity.AddPercentInsuranceVH = 1;}   
+            }
 
             vehicleEntity.CityCode = String.IsNullOrEmpty(vehicleEntity.CityCode) ? "11001" : vehicleEntity.CityCode;
             var zone = _unitOfWork.Repository<City>().GetAllAsync().Result.FirstOrDefault(x => x.Code == vehicleEntity.CityCode).Zone;

@@ -117,6 +117,7 @@ namespace Finanzauto.Plaza.Application.Mappings
 
             CreateMap<GetRequestsByFiltersQuery, RequestsWithRelatedDataSpecificationParams>()
                 .ForMember(dest => dest.PagingEnable, opt => opt.MapFrom(src => true));
+
             #endregion
         }
 

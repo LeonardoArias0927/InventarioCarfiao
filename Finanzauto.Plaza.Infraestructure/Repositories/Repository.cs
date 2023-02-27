@@ -1,5 +1,6 @@
 ﻿using Finanzauto.Plaza.Application.Contracts.Persistence;
 using Finanzauto.Plaza.Application.Specifications;
+using Finanzauto.Plaza.Domain;
 using Finanzauto.Plaza.Domain.Common;
 using Finanzauto.Plaza.Infrastructure.Persistence;
 using Finanzauto.Plaza.Infrastructure.Specification;

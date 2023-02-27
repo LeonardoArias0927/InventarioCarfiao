@@ -24,11 +24,11 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
         public string LicencePlate { get; set; }
         public bool LicencePlatePair { get; set; }
         public string ModelId { get; set; }          // año 
-        public string Model { get; set; }         
+        public string Model { get; set; }
         public int ServiceId { get; set; }        // publico , particular
-        public string Service { get; set; }      
+        public string Service { get; set; }
         public string BrandId { get; set; }          // Marca 
-        public string Brand { get; set; }      
+        public string Brand { get; set; }
 
         [StringLength(50)]
         public string ChassisNumber { get; set; }
@@ -52,6 +52,7 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
         public string SecondaryColor { get; set; }
         public int ConditionId { get; set; }     // Usado / Nuevo
         public string Condition { get; set; }     // Usado / Nuevo
+        public Decimal? GrossValueInitial { get; set; } // valor bruto / Valor Vehiculo 
         public Decimal? GrossValue { get; set; } // valor bruto / Valor Vehiculo 
         public Decimal RealValue { get; set; }   // valor real / Valor Venta
         public Decimal? InitialFee { get; set; } // Cuota inicial

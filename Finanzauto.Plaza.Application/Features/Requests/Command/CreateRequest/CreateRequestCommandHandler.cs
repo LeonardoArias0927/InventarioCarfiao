@@ -33,7 +33,7 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Command.CreateRequest
                 });
 
                 var requests = await _unitOfWork.Repository<Request>().GetAllWithSpec(spec);
-                if (!requests.Any())  return "Este vehiculo no tiene GPS instalado.";
+                if (!requests.Any() || requests.Any(x => x.StatusRequestId != 14))  throw new Exception("Este vehiculo no tiene GPS instalado.");
             }
             //.
 
