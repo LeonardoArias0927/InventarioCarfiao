@@ -14,7 +14,7 @@ namespace Finanzauto.Plaza.Application.Mappings
                     {
                         if (sourceProperty == null || sourceProperty.ToString().Equals("0"))
                             sourceProperty = destProperty;
-                        return !sourceProperty.Equals(destProperty);
+                        return sourceProperty == null? true : !sourceProperty.Equals(destProperty);
                     });
                 });
                 return map;

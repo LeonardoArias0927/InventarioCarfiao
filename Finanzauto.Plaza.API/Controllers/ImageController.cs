@@ -12,6 +12,9 @@ using Microsoft.AspNetCore.StaticFiles;
 using IHostingEnvironment = Microsoft.AspNetCore.Hosting.IHostingEnvironment;
 using System;
 using _File =System.IO;
+using System.IO;
+using Microsoft.Graph;
+using Directory = System.IO.Directory;
 
 namespace Finanzauto.Plaza.API.Controllers
 {
@@ -38,8 +41,9 @@ namespace Finanzauto.Plaza.API.Controllers
             return await _mediator.Send(new GetImagesByVehicleIdQuery(vehicleId));
         }
 
+        private const string MimeType = "application/octet-stream";
         [HttpGet("GetFileImage/{fileName}")]
-        public async Task<ActionResult<List<ImageVM>>> GetImageVehicle(string fileName, [FromHeader] string apiKey)
+        public async Task<ActionResult<Object>> GetImageVehicle(string fileName, [FromHeader] string apiKey)
         {
             if (_apiKey != apiKey)
                 throw new BadRequestException("apikey no valida.");
@@ -57,8 +61,9 @@ namespace Finanzauto.Plaza.API.Controllers
             using (var stream = new FileStream(path, FileMode.Open))
             {
                 if (stream == null) return NotFound();
+                stream.Position = 0;
                 new FileExtensionContentTypeProvider().TryGetContentType(stream.Name, out string? contentType);
-                return new FileStreamResult(stream, contentType ?? "application/octet-stream");
+                return PhysicalFile(path, contentType?? MimeType);
             }
         }
 

@@ -44,7 +44,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.GetVehiclePrice
             };
 
             var iva = Decimal.Parse(_mediator.Send(new GetConfigurationByKeyQuery("IvaRequest")).Result.Value);
-            //iva = iva > 1 ? iva / 100: iva;
+            iva = iva > 1 ? iva / 100: iva;
             var SalaryMin = _mediator.Send(new GetConfigurationByKeyQuery("PorcentajeDelSalarioMinimo")).Result.Value;
             var PrimaMin = (Decimal.Parse(SalaryMin.Split(",")[0]) * Decimal.Parse(SalaryMin.Split(",")[1])) / 100;
             var zone = _unitOfWork.Repository<City>().GetAllAsync().Result.FirstOrDefault(x => x.Code == vehicle.CityCode).Zone;

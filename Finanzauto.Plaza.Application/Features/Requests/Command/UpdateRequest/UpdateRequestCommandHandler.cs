@@ -30,7 +30,7 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Command.UpdateRequest
             var requestToUpdate = await _unitOfWork.Repository<Request>().GetByIdAsync(request.Id);
             requestToUpdate.LastModifiedBy = request.UserSenderId;
 
-            _mapper.Map(request, requestToUpdate, typeof(UpdateRequestCommand), typeof(Request));
+             _mapper.Map(request, requestToUpdate, typeof(UpdateRequestCommand), typeof(Request));
             await _unitOfWork.Repository<Request>().UpdateAsync(requestToUpdate);
 
             foreach (var item in request.DetailRequests)
@@ -105,10 +105,20 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Command.UpdateRequest
             await _mediator.Send(moduleAlert);
 
             // LR | 12/01/2023 | Si el vehiculo tiene más de una cotización no completada el vehiculo seguira en estado de reparación
-            UpdateVehicleStatusCommand _command = new UpdateVehicleStatusCommand()
+            //UpdateVehicleStatusCommand _command = new UpdateVehicleStatusCommand()
+            //{
+            //    VehicleId = requestToUpdate.VehicleId,
+            //    StatusVehicleId = requestsAvaliablesVehicle > 0 ? 8 : 2,
+                
+            //};
+            //await _mediator.Send(_command);
+
+            // LR | 12/01/2023 | si es activacion o desactivacion de gps se actualiza el campo bool ActiveGPS del vehiculo
+            UpdateVehicleCommand _command = new UpdateVehicleCommand()
             {
                 VehicleId = requestToUpdate.VehicleId,
-                StatusVehicleId = requestsAvaliablesVehicle > 0 ? 8 : 2
+                StatusVehicleId = requestsAvaliablesVehicle > 0 ? 8 : 2,
+                ActiveGPS = request.TypeRequestId == 4 && request.StatusRequestId == 14 ? true: request.TypeRequestId == 5 && request.StatusRequestId == 14? false : null,
             };
             await _mediator.Send(_command);
 
