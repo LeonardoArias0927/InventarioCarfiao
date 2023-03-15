@@ -55,7 +55,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.GetVehiclePrice
                                        && x.ClassId.Split(",").Contains(vehicle.ClassId)
                                        && x.Zone == zone).Percent;
 
-            PriceCalculatorVM priceCalculator = await new PriceCalculatorVM(_unitOfWork, _mediator).GetTotalValueVehicleAsync((decimal)vehicle.GrossValue, request.InitialFee
+            PriceCalculatorVM priceCalculator = await new PriceCalculatorVM(_unitOfWork, _mediator).GetTotalValueVehicleAsync((decimal)vehicle.GrossValue, (int)request.InitialFee
                 , request.Term, 0, vehicle.BasicMaintenance, PrimaMin, rates, iva, (decimal)vehicle.AddPercentInsuranceVH);
 
             priceCalculatorVM.RealValue = priceCalculator.RealValue;

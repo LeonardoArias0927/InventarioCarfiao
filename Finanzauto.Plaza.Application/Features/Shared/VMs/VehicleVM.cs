@@ -55,7 +55,7 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
         public Decimal? GrossValueInitial { get; set; } // valor bruto / Valor Vehiculo 
         public Decimal? GrossValue { get; set; } // valor bruto / Valor Vehiculo 
         public Decimal RealValue { get; set; }   // valor real / Valor Venta
-        public Decimal? InitialFee { get; set; } // Cuota inicial
+        public int? InitialFee { get; set; } // Cuota inicial
         public Decimal? MonthlyFee { get; set; }   // cuota mensual
         public Decimal? Interest { get; set; }   // interest
         public int? Term { get; set; }

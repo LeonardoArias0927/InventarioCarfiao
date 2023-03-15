@@ -59,10 +59,19 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle
                 var primaMin = (Decimal.Parse(salaryMin.Split(",")[0]) * Decimal.Parse(salaryMin.Split(",")[1])) / 100;
                 var zone = _unitOfWork.Repository<City>().GetAllAsync().Result.FirstOrDefault(x => x.Code == vehicleToUpdate.CityCode).Zone;
                 zone = zone == 0 || zone == null ? 1 : zone;
-                var rates = _unitOfWork.Repository<Rate>().GetAllAsync()
+                decimal rates = 0;
+                try
+                {
+                    rates = _unitOfWork.Repository<Rate>().GetAllAsync()
                     .Result.FirstOrDefault(x => (Int32.Parse(vehicleToUpdate.Model) >= Int32.Parse(x.ModelMin) && Int32.Parse(vehicleToUpdate.Model) >= Int32.Parse(x.ModelMin))
                                            && x.ClassId.Split(",").Contains(vehicleToUpdate.ClassId)
                                            && x.Zone == zone).Percent;
+                }
+                catch
+                {
+                    rates = _unitOfWork.Repository<Rate>().GetAllAsync()
+                   .Result.FirstOrDefault(x => (Int32.Parse(vehicleToUpdate.Model) >= Int32.Parse(x.ModelMin) && Int32.Parse(vehicleToUpdate.Model) >= Int32.Parse(x.ModelMin)) && x.Zone == zone).Percent;
+                }
 
                 var percent = await _unitOfWork.Repository<PercentInsuranceVehicle>().GetAllAsync();
                 if (percent == null)
@@ -74,7 +83,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle
                 }
 
                 PriceCalculatorVM priceCalculator = await new PriceCalculatorVM(_unitOfWork, _mediator).GetTotalValueVehicleAsync(grossValue
-                        , (decimal)vehicleToUpdate.InitialFee, term, (decimal)request.Interest
+                        , (int)vehicleToUpdate.InitialFee, term, (decimal)request.Interest
                         , vehicleToUpdate.BasicMaintenance, primaMin, rates, iva, (decimal)vehicleToUpdate.AddPercentInsuranceVH);
 
                 vehicleToUpdate.RealValue = priceCalculator.RealValue;

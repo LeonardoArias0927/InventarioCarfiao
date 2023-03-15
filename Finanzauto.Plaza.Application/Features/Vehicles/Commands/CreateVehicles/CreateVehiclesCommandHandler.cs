@@ -49,7 +49,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicles
                 var vehicleEntity = _mapper.Map<Vehicle>(request);
 
                 // LR | 21/10/2022 | Calculo cuota inicial
-                vehicleEntity.InitialFee = (item.GrossValue * percentage);
+                vehicleEntity.InitialFee = (int?)Math.Round((decimal)(item.GrossValue * percentage));
                 vehicleEntity.LicencePlatePair = Int32.Parse(item.LicencePlate.Substring(item.LicencePlate.Length - 1, 1)) % 2 == 0 ? true : false;
                 vehicleEntity.AddPercentInsuranceVH = _unitOfWork.Repository<PercentInsuranceVehicle>().GetAllAsync().Result.FirstOrDefault(x => x.CodeFasecolda == vehicleEntity.CodeFasecolda).Value;
                 //Calculos
@@ -62,7 +62,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicles
                                            && x.ClassId.Split(",").Contains(item.ClassId) && x.Zone == zone).Percent;
 
                 PriceCalculatorVM priceCalculator = await new PriceCalculatorVM(_unitOfWork, _mediator).GetTotalValueVehicleAsync((decimal)item.GrossValue
-                        , (decimal)item.InitialFee, termDefault, (decimal)item.Interest
+                        , (int)item.InitialFee, termDefault, (decimal)item.Interest
                         , (decimal)item.BasicMaintenance, primaMin, rates, iva, (decimal)item.AddPercentInsuranceVH);
 
                 vehicleEntity.RealValue = priceCalculator.RealValue;

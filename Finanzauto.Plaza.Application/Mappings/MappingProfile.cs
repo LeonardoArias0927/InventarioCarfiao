@@ -9,6 +9,7 @@ using Finanzauto.Plaza.Application.Features.Images.Commands.UploadImagesDetailsR
 using Finanzauto.Plaza.Application.Features.Requests.Command.CreateRequest;
 using Finanzauto.Plaza.Application.Features.Requests.Command.UpdateRequest;
 using Finanzauto.Plaza.Application.Features.Requests.Queries.GetRequestsByFilters;
+using Finanzauto.Plaza.Application.Features.Requests.Queries.GetStatusRequestGPS;
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
 using Finanzauto.Plaza.Application.Features.TypeEstimates.Command.CreateTypeEstimate;
 using Finanzauto.Plaza.Application.Features.TypeEstimates.Command.UpdateTypeEstimate;
@@ -116,6 +117,9 @@ namespace Finanzauto.Plaza.Application.Mappings
                 .ForMember(dest => dest.PagingEnable, opt => opt.MapFrom(src => true));
 
             CreateMap<GetRequestsByFiltersQuery, RequestsWithRelatedDataSpecificationParams>()
+                .ForMember(dest => dest.PagingEnable, opt => opt.MapFrom(src => true));
+
+            CreateMap<GetStatusRequestGPSQuery, RequestsWithRelatedDataSpecificationParams>()
                 .ForMember(dest => dest.PagingEnable, opt => opt.MapFrom(src => true));
 
             #endregion

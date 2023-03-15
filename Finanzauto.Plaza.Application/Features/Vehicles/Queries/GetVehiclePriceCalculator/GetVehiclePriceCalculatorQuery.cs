@@ -5,7 +5,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.GetVehiclePrice
 {
     public class GetVehiclePriceCalculatorQuery : IRequest<PriceCalculatorVM>
     {
-        public decimal InitialFee { get; set; }
+        public int InitialFee { get; set; }
         public Guid VehicleId { get; set; }
         public int? Term { get; set; }
     }

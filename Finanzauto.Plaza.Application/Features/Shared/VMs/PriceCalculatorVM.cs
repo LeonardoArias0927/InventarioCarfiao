@@ -37,7 +37,7 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
             _mediator = mediator;
         }
         public decimal GrossValue { get; set; }
-        public decimal InitialFee { get; set; }
+        public int InitialFee { get; set; }
         public decimal Remaining { get; set; }
         public int? Term { get; set; }
         public decimal MonthlyFee { get; set; }
@@ -54,13 +54,13 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
         public decimal? TotalInsurances { get; set; } 
         public decimal? Interest { get; set; } 
 
-        public async Task<PriceCalculatorVM> GetTotalValueVehicleAsync(decimal GrossValue, decimal InitialFee, int? Term, decimal Tasa
+        public async Task<PriceCalculatorVM> GetTotalValueVehicleAsync(decimal GrossValue, int InitialFee, int? Term, decimal Tasa
             , decimal BasicMaintenance, decimal PrimaMin, decimal rates, decimal iva, decimal AddPercentInsuranceVH)
         {
             PriceCalculatorVM priceCalculatorVM = new PriceCalculatorVM()
             {
                 // LR | 2/10/2022 | Calcular valor restante del valor bruto - la cuota inicial
-                Remaining = GrossValue - InitialFee,
+                Remaining = Math.Round(GrossValue - InitialFee,0),
                 Term = Term
             };
 

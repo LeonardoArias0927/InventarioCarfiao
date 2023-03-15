@@ -1138,8 +1138,8 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                     b.Property<decimal?>("GrossValueInitial")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<decimal?>("InitialFee")
-                        .HasColumnType("decimal(18,2)");
+                    b.Property<int?>("InitialFee")
+                        .HasColumnType("int");
 
                     b.Property<decimal?>("InsuraceFinancialProtection")
                         .HasColumnType("decimal(18,2)");

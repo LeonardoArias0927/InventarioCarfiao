@@ -1,6 +1,7 @@
 ﻿using Finanzauto.Plaza.Application.Features.Requests.Command.CreateRequest;
 using Finanzauto.Plaza.Application.Features.Requests.Command.UpdateRequest;
 using Finanzauto.Plaza.Application.Features.Requests.Queries.GetRequestsByFilters;
+using Finanzauto.Plaza.Application.Features.Requests.Queries.GetStatusRequestGPS;
 using Finanzauto.Plaza.Application.Features.Shared.Queries;
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
 using Finanzauto.Plaza.Application.Features.Taxes.Queries.GetAllTaxesQuery;
@@ -81,6 +82,12 @@ namespace Finanzauto.Plaza.API.Controllers
         {
             var taxes = await _mediator.Send(new GetAllTaxesQuery(AddByDefault));
             return Ok(taxes);
+        }
+
+        [HttpGet("GetStatusRequestGPS")]
+        public async Task<ActionResult<StatusVehicleVM>> GetStatusRequestGPS([FromQuery] GetStatusRequestGPSQuery command)
+        {
+            return await _mediator.Send(command);
         }
 
     }

@@ -9,5 +9,8 @@
         public string? LicencePlate { get; set; }
         public Guid? VehicleId { get; set; }
         public bool PagingEnable { get; set; } = true;
+        public int? NoStatusRequestId { get; set; }
+        public int[]? NoTypeRequestId { get; set; } = Array.Empty<int>();
+
     }
 }
