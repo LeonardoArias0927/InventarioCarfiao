@@ -6,12 +6,6 @@ using Finanzauto.Plaza.Application.Features.Shared.VMs;
 using Finanzauto.Plaza.Domain;
 using MediatR;
 using Microsoft.Extensions.Logging;
-using Newtonsoft.Json.Linq;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle
 {
@@ -43,8 +37,8 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle
             vehicleToUpdate.GrossValueInitial = vehicleToUpdate.GrossValueInitial ?? vehicleToUpdate.GrossValue;
 
             //LR | 22/02/2023 | Se valida que el valor bruto del vehiculo no sea menor al inicial
-            if (request.GrossValue != null && vehicleToUpdate.GrossValueInitial > request.GrossValue)
-                throw new Exception("El Valor Bruto del vehiculo no puede ser menor al inicial");
+            //if (request.GrossValue != null && vehicleToUpdate.GrossValueInitial > request.GrossValue)
+            //    throw new Exception("El Valor Bruto del vehiculo no puede ser menor al inicial");
 
             // LR | 24/10/2022 | Valida que el carro no esté vendido para poder actualizar los valores adicionales, la cuota inicial y el plazo
             if (vehicleToUpdate.StatusVehicleId != 4)
