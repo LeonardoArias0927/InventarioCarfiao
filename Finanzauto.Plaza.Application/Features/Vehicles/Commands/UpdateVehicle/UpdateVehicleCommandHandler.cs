@@ -43,6 +43,10 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle
             // LR | 24/10/2022 | Valida que el carro no esté vendido para poder actualizar los valores adicionales, la cuota inicial y el plazo
             if (vehicleToUpdate.StatusVehicleId != 4)
             {
+                decimal percentage = Decimal.Parse(_mediator.Send(new GetConfigurationByKeyQuery("PorcentajeCuotaInicial")).Result.Value);
+                percentage = percentage >= 1 ? percentage / 100 : percentage;
+                vehicleToUpdate.InitialFee = (int?)Math.Round((decimal)(request.GrossValue * percentage));
+
                 decimal grossValue = (decimal)(request.GrossValue.HasValue || request.GrossValue > 0 ? request.GrossValue : vehicleToUpdate.GrossValue);
                 int? term = request.Term.HasValue && request.Term > 0 ? request.Term : _unitOfWork.Repository<Term>().GetAllAsync().Result.FirstOrDefault(x => x.Default == true).NumMonths;
                 request.Interest = request.Interest == null ? 0 : request.Interest;
