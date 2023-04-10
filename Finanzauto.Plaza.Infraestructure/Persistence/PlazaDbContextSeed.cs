@@ -279,6 +279,10 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                 new TypeFuel
                 {
                     Name = "Híbrido",
+                },
+                new TypeFuel
+                {
+                    Name = "Gas Gasolina"
                 }
             };
         }
