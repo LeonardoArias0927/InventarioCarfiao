@@ -58,6 +58,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
         public int Capacity { get; set; } //Capacidad
         public string VinNumber { get; set; } // ' numero de vin
         public decimal BasicMaintenance { get; set; } // valor del mantenimiento basico
-        public string? CreateBy { get; set; } 
+        public string? CreateBy { get; set; }
+        public decimal? PurchasePrice { get; set; } // Precio de compra
     }
 }
