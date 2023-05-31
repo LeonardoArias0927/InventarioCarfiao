@@ -32,9 +32,8 @@ namespace Finanzauto.Plaza.API.Controllers
         }
 
         [HttpPost("CreateRequest")]
-        public async Task<ActionResult<string>> CreateRequest([FromBody] CreateRequestCommand command)
+        public async Task<ActionResult<RequestDetailVM>> CreateRequest([FromBody] CreateRequestCommand command)
         {
-
             command.UserSenderId = HttpContext.Items["User"].ToString();
             return await _mediator.Send(command);
         }

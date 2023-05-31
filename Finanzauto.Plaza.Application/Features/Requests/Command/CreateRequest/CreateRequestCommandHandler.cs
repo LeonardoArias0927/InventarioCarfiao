@@ -9,7 +9,7 @@ using MediatR;
 
 namespace Finanzauto.Plaza.Application.Features.Requests.Command.CreateRequest
 {
-    public class CreateRequestCommandHandler : IRequestHandler<CreateRequestCommand, string>
+    public class CreateRequestCommandHandler : IRequestHandler<CreateRequestCommand, RequestDetailVM>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
@@ -21,7 +21,7 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Command.CreateRequest
             _mediator = mediator;
         }
 
-        public async Task<string> Handle(CreateRequestCommand request, CancellationToken cancellationToken)
+        public async Task<RequestDetailVM> Handle(CreateRequestCommand request, CancellationToken cancellationToken)
         {
             // LR | 13/02/2023 | validacion para que no se pueda activar gps si aun no esta instalado
             if (request.TypeRequestId == 5)
@@ -40,12 +40,14 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Command.CreateRequest
             var requestEntity = _mapper.Map<Request>(request);
             requestEntity.CreatedBy = request.UserSenderId;
             var newRequest = await _unitOfWork.Repository<Request>().AddAsync(requestEntity);
+            var detailId = 0;
 
             request.DetailRequests.ForEach(x => x.RequestId = newRequest.Id);
             foreach (var detail in request.DetailRequests)
             {
                 var newDetailsRequest = await _unitOfWork.Repository<DetailRequest>().AddAsync(_mapper.Map<DetailRequest>(detail));
                 detail.Observations.ForEach(x => x.DetailRequestId = newDetailsRequest.Id);
+                detailId = newDetailsRequest.Id;
                 foreach (var observation in detail.Observations)
                 {
                     var observationEntity = _mapper.Map<Observation>(observation);
@@ -79,7 +81,7 @@ namespace Finanzauto.Plaza.Application.Features.Requests.Command.CreateRequest
             };
             await _mediator.Send(_command);
 
-            return "Registro exitoso.";
+            return new RequestDetailVM(newRequest.Id, detailId);
         }
     }
 }

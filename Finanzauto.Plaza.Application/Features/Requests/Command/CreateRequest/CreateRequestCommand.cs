@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace Finanzauto.Plaza.Application.Features.Requests.Command.CreateRequest
 {
-    public class CreateRequestCommand : IRequest<string>
+    public class CreateRequestCommand : IRequest<RequestDetailVM>
     {
         public Guid VehicleId { get; set; }
         public int StatusVehicleId { get; set; }
