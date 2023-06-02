@@ -35,7 +35,7 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                 .Ignore(ap => ap.Id);
 
             modelBuilder.Entity<Alert>()
-              .HasKey(ap => new { ap.UserSenderId, ap.RequestId, ap.UserAddresseeId });
+              .HasKey(ap => new { ap.UserSenderId, ap.RequestId });
 
             modelBuilder.Entity<Alert>()
                .HasOne(ap => ap.Request)

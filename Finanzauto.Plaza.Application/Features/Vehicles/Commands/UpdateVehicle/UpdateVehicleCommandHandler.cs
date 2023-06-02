@@ -45,6 +45,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle
             {
                 decimal percentage = Decimal.Parse(_mediator.Send(new GetConfigurationByKeyQuery("PorcentajeCuotaInicial")).Result.Value);
                 percentage = percentage >= 1 ? percentage / 100 : percentage;
+                request.GrossValue = request.GrossValue ?? 0;
                 vehicleToUpdate.InitialFee = (int?)Math.Round((decimal)(request.GrossValue * percentage));
 
                 decimal grossValue = (decimal)(request.GrossValue.HasValue || request.GrossValue > 0 ? request.GrossValue : vehicleToUpdate.GrossValue);
@@ -61,7 +62,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle
                 try
                 {
                     rates = _unitOfWork.Repository<Rate>().GetAllAsync()
-                    .Result.FirstOrDefault(x => (Int32.Parse(vehicleToUpdate.Model) >= Int32.Parse(x.ModelMin) && Int32.Parse(vehicleToUpdate.Model) >= Int32.Parse(x.ModelMin))
+                    .Result.FirstOrDefault(x => Int32.Parse(vehicleToUpdate.Model) >= Int32.Parse(x.ModelMin) && Int32.Parse(vehicleToUpdate.Model) >= Int32.Parse(x.ModelMin)
                                            && x.ClassId.Split(",").Contains(vehicleToUpdate.ClassId)
                                            && x.Zone == zone).Percent;
                 }

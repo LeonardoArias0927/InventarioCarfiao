@@ -31,9 +31,6 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                     b.Property<int>("RequestId")
                         .HasColumnType("int");
 
-                    b.Property<string>("UserAddresseeId")
-                        .HasColumnType("nvarchar(450)");
-
                     b.Property<string>("CreatedBy")
                         .HasColumnType("nvarchar(max)");
 
@@ -52,7 +49,11 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                     b.Property<int>("TypeRequestId")
                         .HasColumnType("int");
 
-                    b.HasKey("UserSenderId", "RequestId", "UserAddresseeId");
+                    b.Property<string>("UserAddresseeId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("UserSenderId", "RequestId");
 
                     b.HasIndex("RequestId");
 
