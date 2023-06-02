@@ -28,6 +28,7 @@ using Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle;
 using Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicleStatus;
 using Finanzauto.Plaza.Application.Features.Vehicles.Queries.GetVehicleById;
 using Finanzauto.Plaza.Application.Features.Vehicles.Queries.GetVehiclePriceCalculator;
+using Finanzauto.Plaza.Application.Features.Vehicles.Queries.GetVehicleRequestTotal;
 using Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehiclesByFilters;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -325,8 +326,14 @@ namespace Finanzauto.Plaza.API.Controllers
             return Ok(result);
         }
 
-
-
+#if !DEBUG
+        [Authorize]
+#endif
+        [HttpGet("{VehicleId}/requests/summary")]
+        public async Task<ActionResult<decimal>> GetRate(Guid VehicleId)
+        {
+            return Ok(await _mediator.Send(new GetVehicleRequestTotalQuery(VehicleId)));
+        }
 
     }
 }
