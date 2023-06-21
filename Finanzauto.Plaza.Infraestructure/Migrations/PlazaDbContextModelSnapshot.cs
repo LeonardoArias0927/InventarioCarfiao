@@ -1235,6 +1235,12 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                     b.Property<int>("TypeTransmissionId")
                         .HasColumnType("int");
 
+                    b.Property<string>("Ulr360")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UlrMainImg")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<decimal?>("UnlimitedWashes")
                         .HasColumnType("decimal(18,2)");
 

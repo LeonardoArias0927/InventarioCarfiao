@@ -84,6 +84,8 @@ namespace Finanzauto.Plaza.Domain
         public decimal? TotalInsurances { get; set; } // total seguros
         public bool? ActiveGPS { get; set; } // Activar o desactivar GPS
         public decimal? PurchasePrice { get; set; } // Precio de compra
+        public string? Url360 { get; set; } // url vista 360
+        public string? UrlMainImg { get; set; } // url imagen principal - vista 360
 
         public virtual StatusVehicle StatusVehicle { get; set; }
         public virtual TypeTransmission TypeTransmission { get; set; }

@@ -10,6 +10,8 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicleS
     public class UpdateVehicleStatusCommand : IRequest<Guid>
     {
         public Guid VehicleId { get; set; }
-        public int StatusVehicleId { get; set; } 
+        public int StatusVehicleId { get; set; }
+        public string? Url360 { get; set; }
+        public string? UrlMainImg { get; set; } 
     }
 }
