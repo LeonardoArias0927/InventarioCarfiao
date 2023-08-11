@@ -24,6 +24,7 @@ namespace Finanzauto.Plaza.Application.Specifications.Vehicles
                 (string.IsNullOrEmpty(specificationParams.LicencePlate) || so.LicencePlate == specificationParams.LicencePlate) &&
                 (string.IsNullOrEmpty(specificationParams.BrandId) || so.BrandId == specificationParams.BrandId) &&
                 (string.IsNullOrEmpty(specificationParams.ClassId) || so.ClassId == specificationParams.ClassId) &&
+                (!specificationParams.ClassIds.Any() || specificationParams.ClassIds.Any(i => so.ClassId == i)) &&
                 (!specificationParams.LineId.HasValue || so.LineId == specificationParams.LineId) &&
                 (string.IsNullOrEmpty(specificationParams.ModelId) || so.ModelId == specificationParams.ModelId) &&
                 (!specificationParams.StatusVehicleIds.Any() || specificationParams.StatusVehicleIds.Any(i => so.StatusVehicleId == i)) &&

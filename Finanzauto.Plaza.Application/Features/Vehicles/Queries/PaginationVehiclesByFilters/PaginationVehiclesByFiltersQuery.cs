@@ -22,6 +22,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehic
         public string? BrandId { get; set; }         // Marca 
         public int? OriginId { get; set; }        //Finanzauto, Fasecolda
         public string? ClassId { get; set; }
+        public string? ClassIds { get; set; }
         public DateTime? DateEntry { get; set; } // Fecha Ingreso
         public int? LineId { get; set; }        //Referencia 1
         public int? ConditionId { get; set; }    // Usado / Nuevo
