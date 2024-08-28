@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Finanzauto.Plaza.Application.Contracts.Persistence;
+using Finanzauto.Plaza.Application.Exceptions;
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
 using Finanzauto.Plaza.Application.Specifications.Images;
 using Finanzauto.Plaza.Application.Specifications.Vehicles;
@@ -24,6 +25,12 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.GetVehicleById
         {
             var spec = new VehicleByIdSpecification(request.Id);
             var vehicle = await _unitOfWork.Repository<Vehicle>().GetByIdWithSpec(spec);
+
+            if (vehicle == null)
+            {
+                throw new NotFoundException("Vehicle not found");
+            }
+
             var vehicleVM = _mapper.Map<VehicleVM>(vehicle);
             
             var specImage = new ImagesByVehicleIdSpecification(vehicle.VehicleId);
