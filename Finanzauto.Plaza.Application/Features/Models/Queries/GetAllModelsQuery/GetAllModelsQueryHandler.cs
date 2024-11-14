@@ -24,7 +24,13 @@ namespace Finanzauto.Plaza.Application.Features.Models.Queries.GetAllModelsQuery
             var vehicleParameters = new VehiclesWithRelatedDataSpecificationParams() { StatusVehicleIds = new int[2] { 10, 9 }, PageSize = 30 };
             var spec = new VehiclesWithRelatedDataSpecification(vehicleParameters);
 
-            List<ModelVM> models = _unitOfWork.Repository<Vehicle>().GetAllWithSpec(spec).Result.DistinctBy(x => x.ModelId).AsEnumerable().Select(x => new ModelVM()
+            List<ModelVM> models = _unitOfWork.Repository<Vehicle>().GetAllWithSpec(spec).Result
+                //Valida si el "Model" no es null
+                .Where(x => x.Model is not null)
+                //Valida si la conversión de "Model" a "Int" es posible
+                .Where(x => Int32.TryParse(x.Model, out var result))
+                .DistinctBy(x => x.ModelId)
+                .AsEnumerable().Select(x => new ModelVM()
             {
                 Id = x.ModelId,
                 Name = Int32.Parse(x.Model)
