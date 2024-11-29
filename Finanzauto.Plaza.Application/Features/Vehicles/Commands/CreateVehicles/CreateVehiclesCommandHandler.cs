@@ -82,10 +82,6 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicles
                 vehicles.Add(vehicleEntity);
             }
             
-
-            // LR | 21/10/2022 | Guarda
-            var newVehicle = await _unitOfWork.Repository<Vehicle>().AddRangeAsync(vehicles);
-
             _logger.LogInformation($"los vehiculos han sido creado exitosamente.");
 
             return "Vehiculos creados exitosamente";

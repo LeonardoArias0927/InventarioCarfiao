@@ -32,12 +32,6 @@ namespace WebsiteForms
         {
             string projectDirectory = Path.GetFullPath(".\\");
 
-            var envFilePaths = new string[]
-            {
-                Path.Combine(projectDirectory, ".env"),
-                Path.Combine(Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"..\..\..")), ".env")
-            };
-
             //DotEnv.Load(options: new DotEnvOptions(envFilePaths: envFilePaths)) ;
 
             RootPath = projectDirectory;

@@ -70,7 +70,6 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.GetVehiclePrice
             priceCalculatorVM.Term = priceCalculator.Term;
             priceCalculatorVM.AddPercentInsuranceVH = priceCalculator.AddPercentInsuranceVH;
             priceCalculatorVM.TotalInsurances = priceCalculator.TotalInsurances;
-            var GPSValue = _unitOfWork.Repository<Feature>().GetAllAsync().Result.FirstOrDefault(x => x.Name.Contains("GPS")).Value;
             priceCalculatorVM.AddValues = ((decimal)(priceCalculator.UnlimitedWashes + vehicle.BasicMaintenance));
             priceCalculatorVM.Interest = priceCalculator.Interest;
             

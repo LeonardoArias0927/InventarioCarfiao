@@ -44,8 +44,6 @@ namespace WebsiteForms.Helpers
         {
             if (token ==  null) return null;
 
-            var tokenHandler = new JwtSecurityTokenHandler();
-            var key = Encoding.ASCII.GetBytes(Secretkey);
             try
             {
                 var stream = token;
