@@ -94,5 +94,7 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
         public DbSet<Tax> Taxes { get; set; }
         public DbSet<DetailRequestTax> DetailRequestTaxes { get; set; }
         public DbSet<PercentInsuranceVehicle> PercentInsuranceVehicles { get; set; }
+        public DbSet<Campaign> Campaigns { get; set; }
+        public DbSet<CampaignResponse> CampaignResponses { get; set; }
     }
 }

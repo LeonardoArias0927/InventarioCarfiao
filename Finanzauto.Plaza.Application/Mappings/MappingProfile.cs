@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Finanzauto.Plaza.Application.Features.Alerts.Commands.UploadTypeRequestAlert;
+using Finanzauto.Plaza.Application.Features.Campaigns.Commands.AddCampaignResponse;
 using Finanzauto.Plaza.Application.Features.Colserautos.Command.CreateColserauto;
 using Finanzauto.Plaza.Application.Features.Colserautos.Command.CreateColserautoVehicle;
 using Finanzauto.Plaza.Application.Features.Colserautos.Command.UpdateColserauto;
@@ -90,6 +91,7 @@ namespace Finanzauto.Plaza.Application.Mappings
             CreateMap<DetailRequestTax, DetailRequestTaxVM>();
             CreateMap<Tax, TaxVM>();
             CreateMap<TypeEstimateVM, TypeEstimate>();
+            CreateMap<Campaign, CampaignVM>();
             #endregion
 
             #region Commands
@@ -109,6 +111,7 @@ namespace Finanzauto.Plaza.Application.Mappings
             CreateMap<UploadAlertCommand, Alert>();
             CreateMap<UpdateTypeEstimateCommand, TypeEstimate>();
             CreateMap<CreateTypeEstimateCommand, TypeEstimate>();
+            CreateMap<AddCampaignResponseCommand, CampaignResponse>();
             #endregion
 
             #region Specifications
