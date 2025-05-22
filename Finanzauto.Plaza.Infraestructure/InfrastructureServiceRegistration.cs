@@ -1,6 +1,8 @@
 ﻿using Finanzauto.Plaza.Application.Contracts.Persistence;
+using Finanzauto.Plaza.Application.Contracts.Services;
 using Finanzauto.Plaza.Infrastructure.Persistence;
 using Finanzauto.Plaza.Infrastructure.Repositories;
+using Finanzauto.Plaza.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,6 +17,8 @@ namespace Finanzauto.Plaza.Infrastructure
 
             services.AddScoped<IUnitOfWork, UnitOfWork>();
             services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
+
+            services.AddTransient<ICreditSimulatorService, CreditSimulatorService>();
 
             return services;
         }

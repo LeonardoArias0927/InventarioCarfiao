@@ -20,6 +20,8 @@ using Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicles;
 using Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle;
 using Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicleStatus;
 using Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehiclesByFilters;
+using Finanzauto.Plaza.Application.Models.Services.CreditSimulator;
+using Finanzauto.Plaza.Application.Models.Services.CreditSimulator.Request;
 using Finanzauto.Plaza.Application.Specifications.Requests;
 using Finanzauto.Plaza.Application.Specifications.Vehicles;
 using Finanzauto.Plaza.Domain;
@@ -92,6 +94,7 @@ namespace Finanzauto.Plaza.Application.Mappings
             CreateMap<Tax, TaxVM>();
             CreateMap<TypeEstimateVM, TypeEstimate>();
             CreateMap<Campaign, CampaignVM>();
+            CreateMap<CreditSimulatorSettings, CreditSimulatorRequest>();
             #endregion
 
             #region Commands

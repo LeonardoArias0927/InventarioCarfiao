@@ -1,15 +1,22 @@
 ﻿using AutoMapper;
 using AutoMapper.Features;
 using Finanzauto.Plaza.Application.Contracts.Persistence;
+using Finanzauto.Plaza.Application.Contracts.Services;
 using Finanzauto.Plaza.Application.Exceptions;
+using Finanzauto.Plaza.Application.Extensions;
 using Finanzauto.Plaza.Application.Features.Configurations.Queries.GetConfigurationByKey;
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
 using Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle;
+using Finanzauto.Plaza.Application.Models.Services.CreditSimulator;
+using Finanzauto.Plaza.Application.Models.Services.CreditSimulator.Request;
+using Finanzauto.Plaza.Application.Models.Services.CreditSimulator.Response;
 using Finanzauto.Plaza.Domain;
 using MediatR;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -22,13 +29,17 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.GetVehiclePrice
         private readonly IMediator _mediator;
         private readonly IMapper _mapper;
         private readonly ILogger<UpdateVehicleCommandHandler> _logger;
+        private readonly ICreditSimulatorService _creditSimulatorService;
+        private readonly CreditSimulatorSettings _creditSimulatorSettings;
 
-        public GetVehiclePriceCalculatorQueryHadler(IUnitOfWork unitOfWork, IMapper mapper, ILogger<UpdateVehicleCommandHandler> logger, IMediator mediator)
+        public GetVehiclePriceCalculatorQueryHadler(IUnitOfWork unitOfWork, IMapper mapper, ILogger<UpdateVehicleCommandHandler> logger, IMediator mediator, ICreditSimulatorService creditSimulatorService, IOptions<CreditSimulatorSettings> creditSimulatorSettings)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
             _logger = logger;
             _mediator = mediator;
+            _creditSimulatorService = creditSimulatorService;
+            _creditSimulatorSettings = creditSimulatorSettings.Value;
         }
 
         public async Task<PriceCalculatorVM> Handle(GetVehiclePriceCalculatorQuery request, CancellationToken cancellationToken)
@@ -43,38 +54,47 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.GetVehiclePrice
                 AddPercentInsuranceVH = (decimal)vehicle.AddPercentInsuranceVH
             };
 
-            var iva = Decimal.Parse(_mediator.Send(new GetConfigurationByKeyQuery("IvaRequest")).Result.Value);
-            iva = iva > 1 ? iva / 100: iva;
-            var SalaryMin = _mediator.Send(new GetConfigurationByKeyQuery("PorcentajeDelSalarioMinimo")).Result.Value;
-            var PrimaMin = (Decimal.Parse(SalaryMin.Split(",")[0]) * Decimal.Parse(SalaryMin.Split(",")[1])) / 100;
-            var zone = _unitOfWork.Repository<City>().GetAllAsync().Result.FirstOrDefault(x => x.Code == vehicle.CityCode).Zone;
-            //LR | por defecto se coloca la zona 1 (bogotá, cundinamarca)
-            zone = zone == 0 || zone == null ? 1 : zone;
-            var rates = _unitOfWork.Repository<Rate>().GetAllAsync()
-                .Result.FirstOrDefault(x => (Int32.Parse(vehicle.Model) >= Int32.Parse(x.ModelMin) && Int32.Parse(vehicle.Model) >= Int32.Parse(x.ModelMin))
-                                       && x.ClassId.Split(",").Contains(vehicle.ClassId)
-                                       && x.Zone == zone).Percent;
+            var rate = await GetRate();
+            var financialValue = vehicle.GrossValue - request.InitialFee;
+            var gpsValue = _creditSimulatorSettings.GpsPlusValue * _creditSimulatorSettings.GpsPlusQuantity;
 
-            PriceCalculatorVM priceCalculator = await new PriceCalculatorVM(_unitOfWork, _mediator).GetTotalValueVehicleAsync((decimal)vehicle.GrossValue, (int)request.InitialFee
-                , request.Term, 0, vehicle.BasicMaintenance, PrimaMin, rates, iva, (decimal)vehicle.AddPercentInsuranceVH);
+            var creditSimulatorRequest = _mapper.Map<CreditSimulatorRequest>(_creditSimulatorSettings);
+            creditSimulatorRequest.VehicleValue = (double)vehicle.GrossValue;
+            creditSimulatorRequest.FinancialValue = (double)financialValue;
+            creditSimulatorRequest.Term = (int)request.Term;
+            creditSimulatorRequest.Rate = rate;
+            creditSimulatorRequest.GPSValue = gpsValue;
 
-            priceCalculatorVM.RealValue = priceCalculator.RealValue;
-            priceCalculatorVM.MonthlyFee = priceCalculator.MonthlyFee;
-            priceCalculatorVM.Rate = priceCalculator.Rate;
-            priceCalculatorVM.RateId = priceCalculator.RateId;
-            priceCalculatorVM.InsuraceFinancialProtection = priceCalculator.InsuraceFinancialProtection;
-            priceCalculatorVM.AccidentInsurance = priceCalculator.AccidentInsurance;
-            priceCalculatorVM.LifeInsurance = priceCalculator.LifeInsurance;
-            priceCalculatorVM.UnlimitedWashes = priceCalculator.UnlimitedWashes;
-            priceCalculatorVM.VhInsurance = priceCalculator.VhInsurance;
-            priceCalculatorVM.Term = priceCalculator.Term;
-            priceCalculatorVM.AddPercentInsuranceVH = priceCalculator.AddPercentInsuranceVH;
-            priceCalculatorVM.TotalInsurances = priceCalculator.TotalInsurances;
-            priceCalculatorVM.AddValues = ((decimal)(priceCalculator.UnlimitedWashes + vehicle.BasicMaintenance));
-            priceCalculatorVM.Interest = priceCalculator.Interest;
-            
+            var creditSimulatorResponse = await _creditSimulatorService.GetAmortizationPlan(creditSimulatorRequest);
+            var firstMonthAmortization = creditSimulatorResponse.Amortizations.FirstOrDefault(a => a.QuotaNumber == 1);
+            var totalInsuraces = GetTotalInsurances(creditSimulatorResponse.Resume, firstMonthAmortization);
+
+            priceCalculatorVM.RealValue = creditSimulatorResponse.Resume.TotalDebt.ToDecimal();
+            priceCalculatorVM.MonthlyFee = firstMonthAmortization.QuotaTotalValue.ToDecimal() + firstMonthAmortization.InterestValue.ToDecimal();
+            priceCalculatorVM.Rate = (decimal)rate;
+            priceCalculatorVM.RateId = _creditSimulatorSettings.Category;
+            priceCalculatorVM.AccidentInsurance = creditSimulatorResponse.Resume.MetLifeInsuranceValue.ToDecimal();
+            priceCalculatorVM.LifeInsurance = creditSimulatorResponse.Resume.LifeInsuranceValue.ToDecimal();
+            priceCalculatorVM.VhInsurance = creditSimulatorResponse.Resume.VehicleInsuranceValue.ToDecimal();
+            priceCalculatorVM.TotalInsurances = totalInsuraces;   
+            priceCalculatorVM.Interest = creditSimulatorResponse.Resume.TotalInterest.ToDecimal();
+            priceCalculatorVM.AddValues = totalInsuraces + firstMonthAmortization.AsisyaAssistanceValue.ToDecimal();
+
             return priceCalculatorVM;
-
         }
+
+        private async Task<double> GetRate()
+        {
+            var ratesRequest = new RatesRequest
+            {
+                Key = _creditSimulatorSettings.RatesKey,
+            };
+            var rates = await _creditSimulatorService.GetRates(ratesRequest);
+            return rates.Where(r => r.Code == _creditSimulatorSettings.Category).Select(r => r.Rate).FirstOrDefault();
+        }
+
+        private decimal GetTotalInsurances(CreditSimulationResumeResponse resume, CreditSimulationAmortizationResponse firstMonthAmortization)
+            => resume.MetLifeInsuranceValue.ToDecimal() + resume.LifeInsuranceValue.ToDecimal() + resume.VehicleInsuranceValue.ToDecimal()
+                + firstMonthAmortization.CancerInsuranceValue.ToDecimal() + firstMonthAmortization.UnemploymentInsuranceValue.ToDecimal();
     }
 }

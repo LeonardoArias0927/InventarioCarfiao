@@ -67,7 +67,7 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
         }
         public DbSet<City> Cities { get; set; }
         public DbSet<Condition> Conditions { get; set; }
-        public DbSet<Configuration> Configurations { get; set; }
+        public DbSet<Domain.Configuration> Configurations { get; set; }
         public DbSet<Feature> Features { get; set; }
         public DbSet<Image> Images { get; set; }
         public DbSet<Office> Offices { get; set; }

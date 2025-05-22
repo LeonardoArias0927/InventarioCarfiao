@@ -1,7 +1,9 @@
+using Finanzauto.Configuration.DatabaseProvider;
 using Finanzauto.Plaza.API.Configuration;
 using Finanzauto.Plaza.API.Middleware;
 using Finanzauto.Plaza.Application;
 using Finanzauto.Plaza.Application.Mappings;
+using Finanzauto.Plaza.Application.Models.Services.CreditSimulator;
 using Finanzauto.Plaza.Identity;
 using Finanzauto.Plaza.Identity.Persistence;
 using Finanzauto.Plaza.Infrastructure;
@@ -28,6 +30,7 @@ builder.Host.ConfigureAppConfiguration((hostingContext, config) =>
 
 //CultureInfo.DefaultThreadCurrentCulture = cultureInfo;
 //CultureInfo.DefaultThreadCurrentUICulture = cultureInfo;
+builder.Configuration.AddSqlServer(builder.Configuration.GetConnectionString("ConnectionString"), "p.Configurations", TimeSpan.FromSeconds(5));
 
 // Add services to the container.
 builder.Services.AddControllers();
@@ -36,10 +39,13 @@ builder.Services.ConfigureSwagger();
 
 builder.Services.AddTransient<AppSettings, AppSettings>();
 builder.Services.AddTransient<JwtUtils>();
+builder.Services.Configure<CreditSimulatorSettings>(builder.Configuration.GetSection(nameof(CreditSimulatorSettings)));
 
 builder.Services.AddInfrastructureServices(builder.Configuration);
 builder.Services.AddApplicationServices();
 builder.Services.ConfigureIdentityServices(builder.Configuration);
+
+
 
 builder.Services.AddCors(options =>
 {

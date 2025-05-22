@@ -365,143 +365,143 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                 }
             };
         }
-        public static IEnumerable<Configuration> GetDefaultConfigurations()
+        public static IEnumerable<Domain.Configuration> GetDefaultConfigurations()
         {
-            return new List<Configuration>
+            return new List<Domain.Configuration>
             {
-                new Configuration
+                new Domain.Configuration
                 {
                     Key = "routeImageVehicle",
                     Description = "Ruta para acceder a las imagenes de los vehiculos desde el servidor.",
                     Value = "https://www.finanzauto.info/LaPlaza/ImagesVehicle"
                 },
-                new Configuration
+                new Domain.Configuration
                 {
                     Key = "emailPasswordRecovery",
                     Description = "Configuración envio de correo para restablecer contraseña.",
                     Value = "{\"Subject\":\"Restablecer contraseña\",\"From\": \"comunicaciones@finanzauto.com.co\", \"Port\": \"587\",\"Host\": \"smtp.gmail.com\",\"Password\": \"n0t1f01*\",\"Body\": \"<p>Para restablecer la contraseña por favor de click <a href={url}>aqui</a></p>\",\"Url\":\"https://www.finanzauto.info/LaPlaza/account/recovery-password?Token={token}\",\"To\":[\"{to}\"],\"Minutes\":60,\"CC\":\"\",\"BCC\":\"\"}"
                 },
-                new Configuration
+                new Domain.Configuration
                 {
                     Key = "apiKey",
                     Description = "Configuración envio de correo para restablecer contraseña.",
                     Value = "018BF7AD-83FD-435E-B280-F08FF5416BD5"
                 },
-                new Configuration
+                new Domain.Configuration
                 {
                     Key = "TiposIdentificacion",
                     Description = "Servicio para consultar tipos de identificación.",
                     Value = "http://www.finanzauto.info/Services/ApiPostgreSql/api/ConsultarTipoIdentificacion"
                 },
-                new Configuration
+                new Domain.Configuration
                 {
                     Key = "MarcasVehiulo",
                     Description = "Servicio para consultar marcas de vehiculo.",
                     Value = "http://www.finanzauto.info/Services/ApiPostgreSql/api/ConsultasMarcaVehiculo"
                 },
-                new Configuration
+                new Domain.Configuration
                 {
                     Key = "ClasesVehiculoPorMarca",
                     Description = "Servicio para consultar las clases de vehiculo segun la marca.",
                     Value = "http://www.finanzauto.info/Services/ApiPostgreSql/api/ConsultaClaseVehiculo"
                 },
-                new Configuration
+                new Domain.Configuration
                 {
                     Key = "LineasVehiculoPorClase",
                     Description = "Servicio para consultar las lineas de vehiuclo segun la clase del vehiculo.",
                     Value = "http://www.finanzauto.info/Services/ApiPostgreSql/api/ConsultaModeloVehiculo"
                 },
-                new Configuration
+                new Domain.Configuration
                 {
                     Key = "ModelosVehiuclo",
                     Description = "Servicio para consultar los modelos de vehiculo",
                     Value = "http://www.finanzauto.info/Services/ApiPostgreSql/api/ConsultaModeloVehiculo"
                 },
-                new Configuration
+                new Domain.Configuration
                 {
                     Key = "ClaveServiciosQD",
                     Description = "",
                     Value = "ZmluYW56YXV0bzIwMjAq"
                 },
-                new Configuration
+                new Domain.Configuration
                 {
                     Key = "SizeImageVehicle",
                     Description = "Limitar el tamaño de la imagen (escribir solo en números)",
                     Value = "2000000"
                 },
-                new Configuration
+                new Domain.Configuration
                 {
                     Key = "ExtensionsImageVehicle",
                     Description = "extenciones de imagenes permitidas para las imagenes del vehiculo (guardar sin espacios y separados por comas)",
                     Value = "png,jpg,jpeg"
                 },
-                new Configuration
+                new Domain.Configuration
                 {
                     Key = "PorcentajeCuotaInicial",
                     Description = "porcentaje para el calculo de lacuota inicial, colocar el valor real y no como porcentaje, por ejemplo 50% -> 0,50",
                     Value = "0,01"
                 },
-                new Configuration
+                new Domain.Configuration
                 {
                     Key = "PorcentajeInteresVehiculo",
                     Description = "porcentaje de intereses por defecto con el que se hacen los calculos al registrar o actualizar el vehiculo (decimales deben ir separados por [,] )",
                     Value = "2,25"
                 },
-                new Configuration
+                new Domain.Configuration
                 {
                     Key = "TasaGaviota",
                     Description = "Dato de tipo booleano que define somar la tasa de interes que trae los servicios maestros conectados a gaviota, o si toma la tasa de intue esta por defecto ta tabla de configuracion [PorcentajeInteresVehiculo] (acepta: true/false o 1/0)",
                     Value = "True"
                 },
-                new Configuration
+                new Domain.Configuration
                 {
                     Key = "ServicioTasaGaviota",
                     Description = "Estructura: url del servicio mastro para obtener la tasa de interes de gaviota, key, clave, (cada uno de los elementos deben ir separados por coma [,] y solo son permitidas 3 llaves en el orden en el que se indicaron al inicio de la descripción, el apykey se envia en el header)",
                     Value = "http://localhost:8081/api/v1/Fee,XApiKey,pgH7QzFHfI~5Uzsd3wRvtTwlasdS"
                 },
-                new Configuration
+                new Domain.Configuration
                 {
                     Key = "LetraTasaGaviota",
                     Description = "es el id de la tasa que se debe tomar del listado de la respuesta del ServicioTasaGaviota",
                     Value = "B"
                 },
-                new Configuration
+                new Domain.Configuration
                 {
                     Key = "EstadosProcesosFirma",
                     Description = "Estados Firmado/no firmado de el procso de firma en la base de datos Request. Deben ir separados por comas (IdEstadoSinFirmar,IdEstadoFirmado)",
                     Value = "6,8"
                 },
-                new Configuration
+                new Domain.Configuration
                 {
                     Key = "CredencialesTokenAutentic",
                     Description = "Para el logueo del token colocar datos separados por coma, en el siguiente orden: url,client_id,client_secret,audience,grant_type",
                     Value = "https://stag-mpl-fabricacredito.us.auth0.com/oauth/token,q82gjyiNXzaxJzEj7F5BAhAjwb7xgdlP,gwTH8NOI7EPSNdBFL8OcZz8154V1AFDtQxj1yK4N72-E_UtBn5sEoACTGSWHSpqw,qa-mpl.autenticsign.com,client_credentials"
                 },
-                new Configuration
+                new Domain.Configuration
                 {
                     Key = "ResolucionImagenVehiculo",
                     Description = "Tamaño minimo que debe tener la imagen para que se vea bien (ancho,alto). ingesar sin espacios y separado por coma",
                     Value = "1080,720"
                 },
-                new Configuration
+                new Domain.Configuration
                 {
                     Key = "IvaRequest",
                     Description = "Iva aplicado para los calculos de las solicitudes (reparaciones, alistamientos, GPS...)",
                     Value = "0.19"
                 },
-                new Configuration
+                new Domain.Configuration
                 {
                     Key = "routeImageRequest",
                     Description = "Ruta para acceder a las imagenes de los detalles del request desde el servidor.",
                     Value = "https://www.finanzauto.info/LaPlaza/ImagesRequest"
                 },
-                new Configuration
+                new Domain.Configuration
                 {
                     Key = "PorcentajeDelSalarioMinimo",
                     Description = "porcentaje que se toma del salario minimo y Valor del salario minimo para calculo de la prima en seguro vehiculo",
                     Value = "60,1160000"
                 },
-                new Configuration
+                new Domain.Configuration
                 {
                     Key = "PorcentajeAdicionalSeguroVehiculo",
                     Description = "porcentage que se le adiciona al seguro del vehiculo de acuerdo a la marca y clase del veiculo (registrar separado por , sin espacios)",
