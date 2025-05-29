@@ -1,19 +1,12 @@
 ﻿using AutoMapper;
 using Finanzauto.Plaza.Application.Contracts.Persistence;
+using Finanzauto.Plaza.Application.Contracts.Services;
 using Finanzauto.Plaza.Application.Exceptions;
-using Finanzauto.Plaza.Application.Features.Configurations.Queries.GetConfigurationByKey;
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
 using Finanzauto.Plaza.Application.Specifications.Vehicles;
 using Finanzauto.Plaza.Domain;
-using FluentValidation.Validators;
 using MediatR;
 using Microsoft.Extensions.Logging;
-using Newtonsoft.Json;
-using System.Collections.Generic;
-using System.Net;
-using System.Net.Http.Headers;
-using System.Reflection;
-using System.Security.Cryptography.X509Certificates;
 
 namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
 {
@@ -23,12 +16,14 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
         private readonly IMapper _mapper;
         private readonly ILogger<CreateVehicleCommandHandler> _logger;
         private readonly IMediator _mediator;
-        public CreateVehicleCommandHandler(IUnitOfWork unitOfWork, IMapper mapper, ILogger<CreateVehicleCommandHandler> logger, IMediator mediator)
+        private readonly ICreditSimulatorAdapter _creditSimulatorAdapter;
+        public CreateVehicleCommandHandler(IUnitOfWork unitOfWork, IMapper mapper, ILogger<CreateVehicleCommandHandler> logger, IMediator mediator, ICreditSimulatorAdapter creditSimulatorAdapter)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
             _logger = logger;
             _mediator = mediator;
+            _creditSimulatorAdapter = creditSimulatorAdapter;
         }
 
         public async Task<Guid> Handle(CreateVehicleCommand request, CancellationToken cancellationToken)
@@ -45,20 +40,10 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
             var vehicleEntity = _mapper.Map<Vehicle>(request);
             vehicleEntity.ActiveGPS = null;
 
-            decimal percentage = Decimal.Parse(_mediator.Send(new GetConfigurationByKeyQuery("PorcentajeCuotaInicial")).Result.Value);
-            percentage = percentage >= 1 ? percentage / 100 : percentage;
-            int termDefault = _unitOfWork.Repository<Term>().GetAllAsync().Result.FirstOrDefault(x => x.Default == true).NumMonths;
-
             // LR | 21/10/2022 | Calculo cuota inicial
-            vehicleEntity.InitialFee = (int?)Math.Round(request.GrossValue * percentage);
             vehicleEntity.LicencePlatePair = Int32.Parse(vehicleEntity.LicencePlate.Substring(vehicleEntity.LicencePlate.Length - 1, 1)) % 2 == 0 ? true : false;
             
             //Calculos
-            var iva = Decimal.Parse(_mediator.Send(new GetConfigurationByKeyQuery("IvaRequest")).Result.Value);
-            iva = iva > 1 ? iva / 100 : iva;
-            var salaryMin = _mediator.Send(new GetConfigurationByKeyQuery("PorcentajeDelSalarioMinimo")).Result.Value;
-            var primaMin = (Decimal.Parse(salaryMin.Split(",")[0]) * Decimal.Parse(salaryMin.Split(",")[1])) / 100;
-
             var percent = await _unitOfWork.Repository<PercentInsuranceVehicle>().GetAllAsync();
             if (percent == null)
                 vehicleEntity.AddPercentInsuranceVH = 1;
@@ -84,20 +69,17 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
                 rates = _unitOfWork.Repository<Rate>().GetAllAsync()
                .Result.FirstOrDefault(x => (Int32.Parse(vehicleEntity.Model) >= Int32.Parse(x.ModelMin) && Int32.Parse(vehicleEntity.Model) >= Int32.Parse(x.ModelMin)) && x.Zone == zone).Percent;
             }
-           
-            PriceCalculatorVM priceCalculator = await new PriceCalculatorVM(_unitOfWork, _mediator).GetTotalValueVehicleAsync((decimal)vehicleEntity.GrossValue
-                    , (int)vehicleEntity.InitialFee, termDefault, 0
-                    , (decimal)vehicleEntity.BasicMaintenance, primaMin, rates, iva, (decimal)vehicleEntity.AddPercentInsuranceVH);
+
+            PriceCalculatorVM priceCalculator = await _creditSimulatorAdapter.CalculateVehiclePrices(vehicleEntity, rates);
 
             vehicleEntity.RealValue = priceCalculator.RealValue;
             vehicleEntity.AddValues = priceCalculator.AddValues;
             vehicleEntity.MonthlyFee = priceCalculator.MonthlyFee;
-            vehicleEntity.InsuraceFinancialProtection = priceCalculator.InsuraceFinancialProtection;
             vehicleEntity.AccidentInsurance = priceCalculator.AccidentInsurance;
             vehicleEntity.LifeInsurance = priceCalculator.LifeInsurance;
-            vehicleEntity.UnlimitedWashes = priceCalculator.UnlimitedWashes;
             vehicleEntity.Term = priceCalculator.Term;
             vehicleEntity.VhInsurance = priceCalculator.VhInsurance;
+            vehicleEntity.InitialFee = priceCalculator.InitialFee;
 
             // LR | 21/10/2022 | Guarda
             var newVehicle = await _unitOfWork.Repository<Vehicle>().AddAsync(vehicleEntity);

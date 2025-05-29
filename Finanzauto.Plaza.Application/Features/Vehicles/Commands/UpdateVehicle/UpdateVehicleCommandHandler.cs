@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Finanzauto.Plaza.Application.Contracts.Persistence;
+using Finanzauto.Plaza.Application.Contracts.Services;
 using Finanzauto.Plaza.Application.Exceptions;
 using Finanzauto.Plaza.Application.Features.Configurations.Queries.GetConfigurationByKey;
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
@@ -15,13 +16,15 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle
         private readonly IMediator _mediator;
         private readonly IMapper _mapper;
         private readonly ILogger<UpdateVehicleCommandHandler> _logger;
+        private readonly ICreditSimulatorAdapter _creditSimulatorAdapter;
 
-        public UpdateVehicleCommandHandler(IUnitOfWork unitOfWork, IMapper mapper, ILogger<UpdateVehicleCommandHandler> logger, IMediator mediator)
+        public UpdateVehicleCommandHandler(IUnitOfWork unitOfWork, IMapper mapper, ILogger<UpdateVehicleCommandHandler> logger, IMediator mediator, ICreditSimulatorAdapter creditSimulatorAdapter)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
             _logger = logger;
             _mediator = mediator;
+            _creditSimulatorAdapter = creditSimulatorAdapter;
         }
 
         public async Task<Guid> Handle(UpdateVehicleCommand request, CancellationToken cancellationToken)
@@ -43,22 +46,29 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle
             // LR | 24/10/2022 | Valida que el carro no esté vendido para poder actualizar los valores adicionales, la cuota inicial y el plazo
             if (vehicleToUpdate.StatusVehicleId != 4)
             {
-                decimal percentage = Decimal.Parse(_mediator.Send(new GetConfigurationByKeyQuery("PorcentajeCuotaInicial")).Result.Value);
-                percentage = percentage >= 1 ? percentage / 100 : percentage;
-                request.GrossValue = request.GrossValue ?? 0;
-                vehicleToUpdate.InitialFee = (int?)Math.Round((decimal)(request.GrossValue * percentage));
-
+                bool groosValueChanged = request.GrossValue.HasValue || request.GrossValue > 0 ? vehicleToUpdate.GrossValue != request.GrossValue : false;
                 decimal grossValue = (decimal)(request.GrossValue.HasValue || request.GrossValue > 0 ? request.GrossValue : vehicleToUpdate.GrossValue);
+                vehicleToUpdate.GrossValue = grossValue;
+
+                bool termChanged = request.Term.HasValue && request.Term > 0;
                 int? term = request.Term.HasValue && request.Term > 0 ? request.Term : _unitOfWork.Repository<Term>().GetAllAsync().Result.FirstOrDefault(x => x.Default == true).NumMonths;
                 request.Interest = request.Interest == null ? 0 : request.Interest;
 
-                var iva = Decimal.Parse(_mediator.Send(new GetConfigurationByKeyQuery("IvaRequest")).Result.Value);
-                iva = iva > 1 ? iva / 100 : iva;
-                var salaryMin = _mediator.Send(new GetConfigurationByKeyQuery("PorcentajeDelSalarioMinimo")).Result.Value;
-                var primaMin = (Decimal.Parse(salaryMin.Split(",")[0]) * Decimal.Parse(salaryMin.Split(",")[1])) / 100;
+                bool rateChanged = (!string.IsNullOrEmpty(request.Model) && request.Model != vehicleToUpdate.Model) ||
+                (!string.IsNullOrEmpty(request.ClassId) && request.ClassId != vehicleToUpdate.ClassId);
+
+                bool cityChanged = !string.IsNullOrEmpty(request.CityCode) && request.CityCode != vehicleToUpdate.CityCode;
+                if (cityChanged)
+                    vehicleToUpdate.CityCode = request.CityCode;
                 var zone = _unitOfWork.Repository<City>().GetAllAsync().Result.FirstOrDefault(x => x.Code == vehicleToUpdate.CityCode).Zone;
                 zone = zone == 0 || zone == null ? 1 : zone;
+
                 decimal rates = 0;
+                if (rateChanged)
+                {
+                    vehicleToUpdate.Model = string.IsNullOrEmpty(request.Model) ? vehicleToUpdate.Model : request.Model;
+                    vehicleToUpdate.ClassId = string.IsNullOrEmpty(request.ClassId) ? vehicleToUpdate.ClassId : request.ClassId;
+                }
                 try
                 {
                     rates = _unitOfWork.Repository<Rate>().GetAllAsync()
@@ -72,31 +82,37 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle
                    .Result.FirstOrDefault(x => (Int32.Parse(vehicleToUpdate.Model) >= Int32.Parse(x.ModelMin) && Int32.Parse(vehicleToUpdate.Model) >= Int32.Parse(x.ModelMin)) && x.Zone == zone).Percent;
                 }
 
-                var percent = await _unitOfWork.Repository<PercentInsuranceVehicle>().GetAllAsync();
-                if (percent == null)
-                    vehicleToUpdate.AddPercentInsuranceVH = 1;
-                else
+                bool fasecoldaCodeChanged = (request.CodeFasecolda.HasValue && request.CodeFasecolda > 0) && request.CodeFasecolda.ToString().Trim() != vehicleToUpdate.CodeFasecolda;
+                if (fasecoldaCodeChanged)
                 {
-                    try { vehicleToUpdate.AddPercentInsuranceVH = percent.FirstOrDefault(x => x.CodeFasecolda == vehicleToUpdate.CodeFasecolda).Value; }
-                    catch { vehicleToUpdate.AddPercentInsuranceVH = 1; }
+                    vehicleToUpdate.CodeFasecolda = $"0{request.CodeFasecolda.ToString().Trim()}";
+                    var percent = await _unitOfWork.Repository<PercentInsuranceVehicle>().GetAllAsync();
+                    if (percent == null)
+                        vehicleToUpdate.AddPercentInsuranceVH = 1;
+                    else
+                    {
+                        try { vehicleToUpdate.AddPercentInsuranceVH = percent.FirstOrDefault(x => x.CodeFasecolda == vehicleToUpdate.CodeFasecolda).Value; }
+                        catch { vehicleToUpdate.AddPercentInsuranceVH = 1; }
+                    }
                 }
 
-                PriceCalculatorVM priceCalculator = await new PriceCalculatorVM(_unitOfWork, _mediator).GetTotalValueVehicleAsync(grossValue
-                        , (int)vehicleToUpdate.InitialFee, term, (decimal)request.Interest
-                        , vehicleToUpdate.BasicMaintenance, primaMin, rates, iva, (decimal)vehicleToUpdate.AddPercentInsuranceVH);
+                if (groosValueChanged || termChanged || rateChanged || cityChanged || fasecoldaCodeChanged)
+                {
+                    PriceCalculatorVM priceCalculator = await _creditSimulatorAdapter.CalculateVehiclePrices(vehicleToUpdate, rates, term: term);
 
-                vehicleToUpdate.RealValue = priceCalculator.RealValue;
-                vehicleToUpdate.MonthlyFee = priceCalculator.MonthlyFee;
-                vehicleToUpdate.InsuraceFinancialProtection = priceCalculator.InsuraceFinancialProtection;
-                vehicleToUpdate.AccidentInsurance = priceCalculator.AccidentInsurance;
-                vehicleToUpdate.LifeInsurance = priceCalculator.LifeInsurance;
-                vehicleToUpdate.UnlimitedWashes = priceCalculator.UnlimitedWashes;
-                vehicleToUpdate.VhInsurance = priceCalculator.VhInsurance;
-                vehicleToUpdate.Term = priceCalculator.Term;
-                vehicleToUpdate.TotalInsurances = priceCalculator.TotalInsurances;
+                    vehicleToUpdate.RealValue = priceCalculator.RealValue;
+                    vehicleToUpdate.MonthlyFee = priceCalculator.MonthlyFee;
+                    vehicleToUpdate.InsuraceFinancialProtection = priceCalculator.InsuraceFinancialProtection;
+                    vehicleToUpdate.AccidentInsurance = priceCalculator.AccidentInsurance;
+                    vehicleToUpdate.LifeInsurance = priceCalculator.LifeInsurance;
+                    vehicleToUpdate.UnlimitedWashes = priceCalculator.UnlimitedWashes;
+                    vehicleToUpdate.VhInsurance = priceCalculator.VhInsurance;
+                    vehicleToUpdate.Term = priceCalculator.Term;
+                    vehicleToUpdate.TotalInsurances = priceCalculator.TotalInsurances;
+                    vehicleToUpdate.AddValues = priceCalculator.AddValues;
+                    vehicleToUpdate.InitialFee = priceCalculator.InitialFee;
+                }
 
-                var GPSValue = _unitOfWork.Repository<Feature>().GetAllAsync().Result.FirstOrDefault(x => x.Name.Contains("GPS")).Value;
-                vehicleToUpdate.AddValues = ((decimal)(priceCalculator.UnlimitedWashes + vehicleToUpdate.BasicMaintenance + GPSValue));
                 vehicleToUpdate.LicencePlatePair = Int32.Parse(vehicleToUpdate.LicencePlate.Substring(vehicleToUpdate.LicencePlate.Length - 1, 1)) % 2 == 0 ? true : false;
             }
 
@@ -107,7 +123,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle
             _logger.LogInformation($"Se actualizó el vehiculo con id {request.VehicleId}");
 
             return vehicleToUpdate.VehicleId;
-            
+
         }
     }
 }

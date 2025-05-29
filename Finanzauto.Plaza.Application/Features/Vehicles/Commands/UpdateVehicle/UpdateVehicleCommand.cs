@@ -6,7 +6,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle
     public class UpdateVehicleCommand : IRequest<Guid>
     {
         public Guid VehicleId { get; set; }
-        public int? CodeFasecolda { get; set; }
+        public string? CodeFasecolda { get; set; }
 
         [StringLength(6)] // placa
         public string? LicencePlate { get; set; }

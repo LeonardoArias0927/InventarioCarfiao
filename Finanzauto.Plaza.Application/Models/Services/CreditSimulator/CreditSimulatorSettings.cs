@@ -16,5 +16,9 @@
         public int LifeInsuranceQuantity { get; set; }
         public int GpsPlusQuantity { get; set; }
         public double GpsPlusValue { get; set; }
+        public decimal Iva { get; set; }
+        public string MinWage { get; set; }
+        public int DefaultTermValue { get; set; }
+        public decimal DefaultPercentageInitialFee { get; set; }
     }
 }

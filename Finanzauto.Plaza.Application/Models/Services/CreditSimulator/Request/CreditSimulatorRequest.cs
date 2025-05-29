@@ -40,6 +40,9 @@ namespace Finanzauto.Plaza.Application.Models.Services.CreditSimulator.Request
         [JsonProperty("aplicaSeguroCan")]
         public bool AppliesCanInsurance { get; set; }
 
+        [JsonProperty("VlrSeguroVeh")]
+        public double VehicleInsuranceValue { get; set; }
+
         [JsonProperty("cantidadSegurosVida")]
         public int LifeInsuranceQuantity { get; set; }
 

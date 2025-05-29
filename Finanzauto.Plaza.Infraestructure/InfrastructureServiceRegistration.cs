@@ -19,6 +19,7 @@ namespace Finanzauto.Plaza.Infrastructure
             services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 
             services.AddTransient<ICreditSimulatorService, CreditSimulatorService>();
+            services.AddTransient<ICreditSimulatorAdapter, CreditSimulatorAdapter>();
 
             return services;
         }

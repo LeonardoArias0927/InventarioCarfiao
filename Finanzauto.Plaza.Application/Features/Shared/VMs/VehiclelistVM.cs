@@ -4,7 +4,7 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
 {
     public class VehicleListVM
     {
-        public int? CodeFasecolda { get; set; }
+        public string? CodeFasecolda { get; set; }
 
         [StringLength(6)] // placa
         public string? LicencePlate { get; set; }
