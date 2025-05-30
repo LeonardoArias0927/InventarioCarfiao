@@ -67,7 +67,7 @@ namespace Finanzauto.Plaza.Infrastructure.Services
             var totalInsuraces = GetTotalInsurances(creditSimulatorResponse.Resume, firstMonthAmortization);
 
             priceCalculatorVM.RealValue = creditSimulatorResponse.Resume.TotalDebt.ToDecimal();
-            priceCalculatorVM.MonthlyFee = firstMonthAmortization.QuotaTotalValue.ToDecimal() + firstMonthAmortization.InterestValue.ToDecimal();
+            priceCalculatorVM.MonthlyFee = firstMonthAmortization.QuotaTotalValue.ToDecimal();
             priceCalculatorVM.Rate = (decimal)rate;
             priceCalculatorVM.RateId = _creditSimulatorSettings.Category;
             priceCalculatorVM.AccidentInsurance = creditSimulatorResponse.Resume.MetLifeInsuranceValue.ToDecimal();

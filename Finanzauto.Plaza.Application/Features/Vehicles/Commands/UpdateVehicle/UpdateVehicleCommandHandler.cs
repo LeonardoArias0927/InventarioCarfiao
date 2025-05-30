@@ -82,10 +82,10 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle
                    .Result.FirstOrDefault(x => (Int32.Parse(vehicleToUpdate.Model) >= Int32.Parse(x.ModelMin) && Int32.Parse(vehicleToUpdate.Model) >= Int32.Parse(x.ModelMin)) && x.Zone == zone).Percent;
                 }
 
-                bool fasecoldaCodeChanged = (request.CodeFasecolda.HasValue && request.CodeFasecolda > 0) && request.CodeFasecolda.ToString().Trim() != vehicleToUpdate.CodeFasecolda;
+                bool fasecoldaCodeChanged = !string.IsNullOrEmpty(request.CodeFasecolda) && request.CodeFasecolda.Trim() != vehicleToUpdate.CodeFasecolda;
                 if (fasecoldaCodeChanged)
                 {
-                    vehicleToUpdate.CodeFasecolda = $"0{request.CodeFasecolda.ToString().Trim()}";
+                    vehicleToUpdate.CodeFasecolda = request.CodeFasecolda.Trim();
                     var percent = await _unitOfWork.Repository<PercentInsuranceVehicle>().GetAllAsync();
                     if (percent == null)
                         vehicleToUpdate.AddPercentInsuranceVH = 1;
