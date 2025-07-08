@@ -45,9 +45,6 @@ namespace Finanzauto.Plaza.Infrastructure.Services
             var x = (CreditSimulationResponse)serializer.Deserialize(reader);
             return x;
 
-            //if (!response.IsSuccessStatusCode)
-            //    throw new BadRequestException("An error occurred during the call to the masiv service");
-            //return responseContent.FromJson<MasivEmailResponse>();
         }
 
         public async Task<IReadOnlyList<RatesResponse>> GetRates(RatesRequest request)

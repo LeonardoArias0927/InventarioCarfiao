@@ -1,5 +1,7 @@
 ﻿using AutoMapper;
+using Finanzauto.Plaza.Application.Contracts.Persistence;
 using Finanzauto.Plaza.Application.Contracts.Services;
+using Finanzauto.Plaza.Application.Exceptions;
 using Finanzauto.Plaza.Application.Extensions;
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
 using Finanzauto.Plaza.Application.Models.Services.CreditSimulator;
@@ -15,12 +17,19 @@ namespace Finanzauto.Plaza.Infrastructure.Services
         private readonly ICreditSimulatorService _creditSimulatorService;
         private readonly IMapper _mapper;
         private readonly CreditSimulatorSettings _creditSimulatorSettings;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public CreditSimulatorAdapter(ICreditSimulatorService creditSimulatorService, IOptions<CreditSimulatorSettings> creditSimulatorSettings, IMapper mapper)
+        public CreditSimulatorAdapter(
+            ICreditSimulatorService creditSimulatorService
+            , IOptions<CreditSimulatorSettings> creditSimulatorSettings
+            , IMapper mapper
+            , IUnitOfWork unitOfWork
+            )
         {
             _creditSimulatorService = creditSimulatorService;
             _creditSimulatorSettings = creditSimulatorSettings.Value;
             _mapper = mapper;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<PriceCalculatorVM> CalculateVehiclePrices(Vehicle vehicle, decimal rates, int? initialFeeParam = null, int? termParam = null)
@@ -30,17 +39,25 @@ namespace Finanzauto.Plaza.Infrastructure.Services
             
             if(termParam != null)
                 term = (int)termParam;
+
             if(initialFeeParam != null)
                 initalFee = (int)initialFeeParam;
 
-            var financialValue = vehicle.GrossValue - initalFee;
+            var financialValue = (double)(vehicle.GrossValue) - initalFee;
             var gpsValue = _creditSimulatorSettings.GpsPlusValue * _creditSimulatorSettings.GpsPlusQuantity;
-            var iva = _creditSimulatorSettings.Iva;
-            var ivaValue = iva > 1 ? iva / 100 : iva;
-            var primaMin = (decimal.Parse(_creditSimulatorSettings.MinWage.Split(",")[0]) * decimal.Parse(_creditSimulatorSettings.MinWage.Split(",")[1])) / 100;
-            decimal vhInsurance = (decimal)((vehicle.GrossValue * rates * (iva)) * 12);
-            vhInsurance = (decimal)((vhInsurance * (vehicle.AddPercentInsuranceVH / 100)) + vhInsurance);
-            vhInsurance = vhInsurance < primaMin ? primaMin: (vhInsurance / 12);
+
+            PercentInsuranceVehicle? averageRate = (await _unitOfWork.Repository<PercentInsuranceVehicle>().GetAsync(x => x.CodeFasecolda == vehicle.CodeFasecolda)).FirstOrDefault();
+
+            if(averageRate == null)
+                throw new BadRequestException("La tasa promedio relacionada con el código fasecolda no existe.");
+
+            if (averageRate.AverageRate == null)
+                throw new BadRequestException("La tasa promedio relacionada con el código fasecolda no tiene valor.");
+
+            if (vehicle.GrossValue == null)
+                throw new BadRequestException("El vehiculo no tiene un valor bruto");
+
+            decimal vhInsurance = ((decimal)(averageRate.AverageRate / 100 * vehicle.GrossValue)) / 12;
 
             PriceCalculatorVM priceCalculatorVM = new PriceCalculatorVM()
             {
@@ -60,7 +77,6 @@ namespace Finanzauto.Plaza.Infrastructure.Services
             creditSimulatorRequest.Rate = rate;
             creditSimulatorRequest.GPSValue = gpsValue;
             creditSimulatorRequest.VehicleInsuranceValue = (double)vhInsurance;
-
 
             var creditSimulatorResponse = await _creditSimulatorService.GetAmortizationPlan(creditSimulatorRequest);
             var firstMonthAmortization = creditSimulatorResponse.Amortizations.FirstOrDefault(a => a.QuotaNumber == 1);

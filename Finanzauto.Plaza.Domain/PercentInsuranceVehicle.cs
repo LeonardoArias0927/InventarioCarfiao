@@ -8,6 +8,6 @@ namespace Finanzauto.Plaza.Domain
 
         public string CodeFasecolda { get; set; }
         public decimal Value { get; set; }
-
+        public decimal? AverageRate { get; set; }
     }
 }

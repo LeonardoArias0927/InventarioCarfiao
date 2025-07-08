@@ -612,6 +612,9 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
 
+                    b.Property<decimal?>("AverageRate")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("CodeFasecolda")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");

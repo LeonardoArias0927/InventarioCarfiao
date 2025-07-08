@@ -9,6 +9,7 @@ using Finanzauto.Plaza.Identity.Persistence;
 using Finanzauto.Plaza.Infrastructure;
 using Finanzauto.Plaza.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using System.Globalization;
 using WebsiteForms;
 using WebsiteForms.Helpers;
@@ -39,6 +40,7 @@ builder.Services.ConfigureSwagger();
 
 builder.Services.AddTransient<AppSettings, AppSettings>();
 builder.Services.AddTransient<JwtUtils>();
+
 builder.Services.Configure<CreditSimulatorSettings>(builder.Configuration.GetSection(nameof(CreditSimulatorSettings)));
 
 builder.Services.AddInfrastructureServices(builder.Configuration);
