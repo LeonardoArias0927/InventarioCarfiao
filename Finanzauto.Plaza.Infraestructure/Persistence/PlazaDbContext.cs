@@ -44,6 +44,14 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
 
             modelBuilder.Entity<Alert>()
                 .Ignore(ap => ap.Id);
+
+            modelBuilder.Entity<SurveyClient>().HasKey(v => new { v.SurveyClientId });
+            modelBuilder.Entity<SurveyClient>().Ignore(v => v.Id);
+
+            modelBuilder.Entity<SurveyClient>()
+                .HasOne(sc => sc.Survey)
+                .WithMany()
+                .HasForeignKey(sc => sc.SurveyId);
         }
 
         public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
@@ -96,5 +104,7 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
         public DbSet<PercentInsuranceVehicle> PercentInsuranceVehicles { get; set; }
         public DbSet<Campaign> Campaigns { get; set; }
         public DbSet<CampaignResponse> CampaignResponses { get; set; }
+        public DbSet<Survey> Surveys { get; set; }
+        public DbSet<SurveyClient> SurveyClients { get; set; }
     }
 }

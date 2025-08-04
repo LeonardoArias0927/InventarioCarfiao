@@ -95,6 +95,8 @@ namespace Finanzauto.Plaza.Application.Mappings
             CreateMap<TypeEstimateVM, TypeEstimate>();
             CreateMap<Campaign, CampaignVM>();
             CreateMap<CreditSimulatorSettings, CreditSimulatorRequest>();
+            CreateMap<Survey, SurveyVM>();
+            CreateMap<SurveyClient, SurveyClientVM>();
             #endregion
 
             #region Commands

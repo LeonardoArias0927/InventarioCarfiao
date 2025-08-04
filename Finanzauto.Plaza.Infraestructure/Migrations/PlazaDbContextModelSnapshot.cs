@@ -804,6 +804,81 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                     b.ToTable("StatusVehicles", "P");
                 });
 
+            modelBuilder.Entity("Finanzauto.Plaza.Domain.Survey", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("LastModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("QuestionText")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("score1")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("score2")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Surveys", "P");
+                });
+
+            modelBuilder.Entity("Finanzauto.Plaza.Domain.SurveyClient", b =>
+                {
+                    b.Property<Guid>("SurveyClientId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreditNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("LastModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("LicensePlate")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SurveyId")
+                        .HasColumnType("int");
+
+                    b.HasKey("SurveyClientId");
+
+                    b.HasIndex("SurveyId");
+
+                    b.ToTable("SurveyClients", "P");
+                });
+
             modelBuilder.Entity("Finanzauto.Plaza.Domain.Tax", b =>
                 {
                     b.Property<int>("Id")
@@ -1514,6 +1589,17 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                     b.Navigation("TypeVisit");
 
                     b.Navigation("Vehicle");
+                });
+
+            modelBuilder.Entity("Finanzauto.Plaza.Domain.SurveyClient", b =>
+                {
+                    b.HasOne("Finanzauto.Plaza.Domain.Survey", "Survey")
+                        .WithMany()
+                        .HasForeignKey("SurveyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Survey");
                 });
 
             modelBuilder.Entity("Finanzauto.Plaza.Domain.UserTypeRequest", b =>

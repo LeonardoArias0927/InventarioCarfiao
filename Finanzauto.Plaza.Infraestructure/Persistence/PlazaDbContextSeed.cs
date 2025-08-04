@@ -150,6 +150,13 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                 await context.SaveChangesAsync();
                 logger.LogInformation("Insertando datos predeterminados - TypeRequestAlert");
             }
+            if (!context.Surveys!.Any())
+            {
+                var logger = loggerFactory.CreateLogger<PlazaDbContext>();
+                context.Surveys!.AddRange(GetDefaultSurveys());
+                await context.SaveChangesAsync();
+                logger.LogInformation("Insertando datos predeterminados - Surveys");
+            }
 
         }
         public static IEnumerable<StatusVehicle> GetDefaultStatusVehicles()
@@ -1606,6 +1613,18 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                 }
             };
         }
-
+        public static IEnumerable<Survey> GetDefaultSurveys()
+        {
+            return new List<Survey>
+            {
+                new Survey { QuestionText = "¿Qué tan probable es que recomiendes a Carfiao a un amigo o familiar?", Active = true },
+                new Survey { QuestionText = "¿Cómo calificas la atención y servicio brindados por nuestros asesores?", Active = true },
+                new Survey
+                {
+                    QuestionText = @"¿Qué tan de acuerdo o en desacuerdo estás con la siguiente información: ""La compañía hizo que el trámite de tu solicitud fuera ágil""?",
+                    Active = true
+                },
+            };
+        }
     }
 }

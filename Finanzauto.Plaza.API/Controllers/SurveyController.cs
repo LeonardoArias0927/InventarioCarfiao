@@ -1,0 +1,38 @@
+﻿using Finanzauto.Plaza.Application.Features.Images.Commands.DeleteImage;
+using Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages;
+using Finanzauto.Plaza.Application.Features.Images.Queries.GetImagesByVehicleId;
+using Finanzauto.Plaza.Application.Features.Shared.VMs;
+using Finanzauto.Plaza.Application.Features.Surveys.Commands.CreateSurveyClient;
+using Finanzauto.Plaza.Application.Features.Surveys.Queries.GetAllSurveysQuery;
+using MediatR;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Finanzauto.Plaza.API.Controllers
+{
+    [ApiController]
+    [Route("api/[Controller]")]
+
+    public class SurveyController : Controller
+    {
+        private readonly IMediator _mediator;
+
+        public SurveyController(IMediator mediator)
+        {
+            _mediator = mediator;
+        }
+
+        [HttpGet]
+        public async Task<ActionResult<SurveyVM>> Get()
+        {
+            var surveys = await _mediator.Send(new GetAllSurveysQuery());
+            return Ok(surveys);
+        }
+
+        [HttpPost("CreateSurveyClient")]
+        public async Task<ActionResult<SurveyClientVM>> CreateSurveyClient([FromBody] CreateSurveyClientCommand request)
+        {
+            var surveys = await _mediator.Send(request);
+            return Ok(surveys);
+        }
+    }
+}
