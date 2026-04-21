@@ -28,7 +28,7 @@ namespace Finanzauto.Plaza.Application.Features.Surveys.Queries.GetSurveyStatus
                 };
 
             var surveyClient = await _unitOfWork.Repository<SurveyClient>().GetAsync(sc => sc.CreditNumber.Equals(decodedCreditNumber) && sc.LicensePlate.Equals(decodedLicensePlate));
-            var hasCompleted = surveyClient != null;
+            var hasCompleted = surveyClient != null && surveyClient.Any();
             return new SurveyStatusVm
             {
                 HasCompleted = hasCompleted,
