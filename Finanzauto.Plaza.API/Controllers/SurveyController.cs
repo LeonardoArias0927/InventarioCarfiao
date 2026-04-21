@@ -4,6 +4,7 @@ using Finanzauto.Plaza.Application.Features.Images.Queries.GetImagesByVehicleId;
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
 using Finanzauto.Plaza.Application.Features.Surveys.Commands.CreateSurveyClient;
 using Finanzauto.Plaza.Application.Features.Surveys.Queries.GetAllSurveysQuery;
+using Finanzauto.Plaza.Application.Features.Surveys.Queries.GetSurveyStatus;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -32,6 +33,13 @@ namespace Finanzauto.Plaza.API.Controllers
         public async Task<ActionResult<SurveyClientVM>> CreateSurveyClient([FromBody] CreateSurveyClientCommand request)
         {
             var surveys = await _mediator.Send(request);
+            return Ok(surveys);
+        }
+
+        [HttpGet("check-status")]
+        public async Task<ActionResult<SurveyStatusVm>> GetSurveyStatus([FromQuery] GetSurveyStatusQuery query)
+        {
+            var surveys = await _mediator.Send(query);
             return Ok(surveys);
         }
     }
