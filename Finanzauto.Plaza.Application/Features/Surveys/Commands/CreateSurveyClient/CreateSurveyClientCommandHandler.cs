@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Finanzauto.Plaza.API.Helpers;
 using Finanzauto.Plaza.Application.Commons.Utilities;
 using Finanzauto.Plaza.Application.Contracts.Persistence;
 using Finanzauto.Plaza.Application.Exceptions;
@@ -28,22 +29,18 @@ namespace Finanzauto.Plaza.Application.Features.Surveys.Commands.CreateSurveyCli
 
         public async Task<List<SurveyClient>> Handle(CreateSurveyClientCommand request, CancellationToken cancellationToken)
         {
-            
+
             if (request.Questions == null || !request.Questions.Any())
                 throw new BadRequestException("No se proporcionaron preguntas.");
 
-            string decodedCreditNumber = null;
-            string decodedLicensePlate = null;
+            (string? decodedCreditNumber, string? decodedLicensePlate) = SurveyRequestExtension.Decode(request.CreditNumber, request.LicensePlate);
 
-            if (!string.IsNullOrEmpty(request.CreditNumber))
+            if (SurveyRequestExtension.IsCase(decodedLicensePlate))
             {
-                decodedCreditNumber = Base64Utils.DecodeToString(request.CreditNumber);
+                var surveyClient = await _unitOfWork.Repository<SurveyClient>().GetAsync(sc => sc.CreditNumber.Equals(decodedCreditNumber) && sc.LicensePlate.Equals(decodedLicensePlate));
+                if (surveyClient != null)
+                    throw new BadRequestException("El cliente ya respondió la encuesta");
             }
-            if (!string.IsNullOrEmpty(request.LicensePlate))
-            {
-                decodedLicensePlate = Base64Utils.DecodeToString(request.LicensePlate);
-            }
-           
 
             var surveyClients = request.Questions.Select(q => new SurveyClient
             {
