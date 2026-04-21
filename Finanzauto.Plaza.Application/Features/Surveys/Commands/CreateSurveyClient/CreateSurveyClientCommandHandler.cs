@@ -38,7 +38,7 @@ namespace Finanzauto.Plaza.Application.Features.Surveys.Commands.CreateSurveyCli
             if (SurveyRequestExtension.IsCase(decodedLicensePlate))
             {
                 var surveyClient = await _unitOfWork.Repository<SurveyClient>().GetAsync(sc => sc.CreditNumber.Equals(decodedCreditNumber) && sc.LicensePlate.Equals(decodedLicensePlate));
-                if (surveyClient != null)
+                if (surveyClient != null && surveyClient.Any())
                     throw new BadRequestException("El cliente ya respondió la encuesta");
             }
 
