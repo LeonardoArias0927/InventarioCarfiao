@@ -125,5 +125,7 @@ namespace Finanzauto.Plaza.Infrastructure.Repositories
             _context.Entry(entity).State = EntityState.Modified;
         }
 
+        public async Task<bool> AnyAsync(Expression<Func<T, bool>> predicate)
+            => await _context.Set<T>().AnyAsync(predicate);
     }
 }

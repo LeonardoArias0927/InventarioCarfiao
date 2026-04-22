@@ -44,6 +44,6 @@ namespace Finanzauto.Plaza.Application.Contracts.Persistence
 
         Task<int> CountAsync(ISpecification<T> spec);
 
-
+        Task<bool> AnyAsync(Expression<Func<T, bool>> predicate);
     }
 }

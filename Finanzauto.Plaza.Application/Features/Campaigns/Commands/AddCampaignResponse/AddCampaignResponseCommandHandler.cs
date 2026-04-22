@@ -19,8 +19,8 @@ namespace Finanzauto.Plaza.Application.Features.Campaigns.Commands.AddCampaignRe
 
         public async Task<int> Handle(AddCampaignResponseCommand request, CancellationToken cancellationToken)
         {
-            var campaign = await _unitOfWork.Repository<Campaign>().GetByIdAsync(request.CampaignId) 
-                ?? throw new NotFoundException("No se encontró la campaña");
+            if(!await _unitOfWork.Repository<Campaign>().AnyAsync(c => c.Id == request.CampaignId))
+                throw new NotFoundException("No se encontró la campaña");
 
             var campaignResponse = _mapper.Map<CampaignResponse>(request);
             await _unitOfWork.Repository<CampaignResponse>().AddAsync(campaignResponse);
