@@ -1239,7 +1239,6 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("ChassisNumber")
-                        .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
@@ -1260,7 +1259,7 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("ConditionId")
+                    b.Property<int?>("ConditionId")
                         .HasColumnType("int");
 
                     b.Property<string>("CreatedBy")
@@ -1269,7 +1268,7 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                     b.Property<DateTime?>("CreatedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime>("DateEntry")
+                    b.Property<DateTime?>("DateEntry")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Description")
@@ -1286,7 +1285,6 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Engine")
-                        .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
@@ -1327,7 +1325,6 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("MainColor")
-                        .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
@@ -1351,7 +1348,7 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                     b.Property<int?>("OfficeId")
                         .HasColumnType("int");
 
-                    b.Property<int>("OriginId")
+                    b.Property<int?>("OriginId")
                         .HasColumnType("int");
 
                     b.Property<decimal?>("PurchasePrice")
@@ -1371,7 +1368,7 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                     b.Property<int>("ServiceId")
                         .HasColumnType("int");
 
-                    b.Property<int>("StatusVehicleId")
+                    b.Property<int?>("StatusVehicleId")
                         .HasColumnType("int");
 
                     b.Property<int?>("Term")
@@ -1383,7 +1380,7 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                     b.Property<int>("TypeBodyworkId")
                         .HasColumnType("int");
 
-                    b.Property<int>("TypeFuelId")
+                    b.Property<int?>("TypeFuelId")
                         .HasColumnType("int");
 
                     b.Property<int>("TypeTractionId")
@@ -1402,7 +1399,6 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("UrlQR")
-                        .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
@@ -1617,9 +1613,7 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                 {
                     b.HasOne("Finanzauto.Plaza.Domain.Condition", "Condition")
                         .WithMany()
-                        .HasForeignKey("ConditionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("ConditionId");
 
                     b.HasOne("Finanzauto.Plaza.Domain.Office", "Office")
                         .WithMany()
@@ -1627,33 +1621,23 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
 
                     b.HasOne("Finanzauto.Plaza.Domain.Origin", "Origin")
                         .WithMany()
-                        .HasForeignKey("OriginId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("OriginId");
 
                     b.HasOne("Finanzauto.Plaza.Domain.Service", "Service")
                         .WithMany()
-                        .HasForeignKey("ServiceId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("ServiceId");
 
                     b.HasOne("Finanzauto.Plaza.Domain.StatusVehicle", "StatusVehicle")
                         .WithMany()
-                        .HasForeignKey("StatusVehicleId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("StatusVehicleId");
 
                     b.HasOne("Finanzauto.Plaza.Domain.TypeBodywork", "TypeBodywork")
                         .WithMany()
-                        .HasForeignKey("TypeBodyworkId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("TypeBodyworkId");
 
                     b.HasOne("Finanzauto.Plaza.Domain.TypeFuel", "TypeFuel")
                         .WithMany()
-                        .HasForeignKey("TypeFuelId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("TypeFuelId");
 
                     b.HasOne("Finanzauto.Plaza.Domain.TypeTraction", "TypeTraction")
                         .WithMany()
@@ -1663,9 +1647,7 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
 
                     b.HasOne("Finanzauto.Plaza.Domain.TypeTransmission", "TypeTransmission")
                         .WithMany()
-                        .HasForeignKey("TypeTransmissionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("TypeTransmissionId");
 
                     b.Navigation("Condition");
 

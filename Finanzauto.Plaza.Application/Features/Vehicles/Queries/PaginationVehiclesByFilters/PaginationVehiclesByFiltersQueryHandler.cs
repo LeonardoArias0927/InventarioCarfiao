@@ -48,7 +48,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehic
                 item.Origin = _unitOfWork.Repository<Origin>().GetByIdAsync(item.OriginId).Result.Name;
                 item.Condition = _unitOfWork.Repository<Condition>().GetByIdAsync(item.ConditionId).Result.Name;
                 item.StatusVehicle = _unitOfWork.Repository<StatusVehicle>().GetByIdAsync(item.StatusVehicleId).Result.Name;
-                item.TypeFuel = _unitOfWork.Repository<TypeFuel>().GetByIdAsync(item.TypeFuelId).Result.Name;
+                item.TypeFuel = _unitOfWork.Repository<TypeFuel>().GetByIdAsync((int)item.TypeFuelId).Result.Name;
                 item.Office = _unitOfWork.Repository<Office>().GetByIdAsync((int)item.OfficeId).Result.Name;
                 item.TypeBodywork = _unitOfWork.Repository<TypeBodywork>().GetByIdAsync(item.TypeBodyworkId).Result.Name;
                 item.TypeTransmission = _unitOfWork.Repository<TypeTransmission>().GetByIdAsync(item.TypeTransmissionId).Result.Name;

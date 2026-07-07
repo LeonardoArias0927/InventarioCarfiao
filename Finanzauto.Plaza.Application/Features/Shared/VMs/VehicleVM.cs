@@ -64,13 +64,13 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
         public string StatusVehicle { get; set; } 
 
         [StringLength(500)]
-        public string UrlQR { get; set; }
-        public int TypeFuelId { get; set; }     // Tipo Combustible
-        public string TypeFuel { get; set; }     // Tipo Combustible
+        public string? UrlQR { get; set; }
+        public int? TypeFuelId { get; set; }     // Tipo Combustible
+        public string? TypeFuel { get; set; }     // Tipo Combustible
         public int? OfficeId { get; set; }       // Sede
-        public string Office { get; set; }       // Sede
-        public int TypeBodyworkId { get; set; } // tipo carroceria
-        public string TypeBodywork { get; set; } // tipo carroceria
+        public string? Office { get; set; }       // Sede
+        public int? TypeBodyworkId { get; set; } // tipo carroceria
+        public string? TypeBodywork { get; set; } // tipo carroceria
 
         //[StringLength(30)]
         public decimal? Mileage { get; set; }     // Kilometraje

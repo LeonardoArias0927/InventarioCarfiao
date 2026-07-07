@@ -24,14 +24,14 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
         public string Class { get; set; }
 
         [StringLength(50)]
-        public string Engine { get; set; }      // Motor
+        public string? Engine { get; set; }      // Motor
         public DateTime DateEntry { get; set; } // Fecha Ingreso
         public int LineId { get; set; }        //Referencia 1
         public string Line { get; set; }       //Referencia 1 - nombre
         public string CityCode { get; set; }       //Referencia 1 - nombre
 
         [StringLength(150)]
-        public string MainColor { get; set; }   // Color Principal
+        public string? MainColor { get; set; }   // Color Principal
 
         [StringLength(150)]
         public string? SecondaryColor { get; set; }
@@ -42,10 +42,10 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
         public int StatusVehicleId { get; set; } // Por Publicar, libre, comprado, transaccion*
 
         [StringLength(500)]
-        public string UrlQR { get; set; }
-        public int TypeFuelId { get; set; }     // Tipo Combustible
+        public string? UrlQR { get; set; }
+        public int? TypeFuelId { get; set; }     // Tipo Combustible
         public int? OfficeId { get; set; }       // Sede
-        public int TypeBodyworkId { get; set; } // tipo carroceria
+        public int? TypeBodyworkId { get; set; } // tipo carroceria
 
         [StringLength(30)]
         public string Mileage { get; set; }     // Kilometraje

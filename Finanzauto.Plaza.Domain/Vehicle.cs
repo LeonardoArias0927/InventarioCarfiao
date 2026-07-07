@@ -43,7 +43,7 @@ namespace Finanzauto.Plaza.Domain
         public string? CityCode { get; set; }       //Matriculado en
 
         [StringLength(150)]
-        public string MainColor { get; set; }   // Color Principal
+        public string? MainColor { get; set; }   // Color Principal
 
         [StringLength(150)]
         public string? SecondaryColor { get; set; }  
@@ -58,10 +58,10 @@ namespace Finanzauto.Plaza.Domain
         public int StatusVehicleId { get; set; } // Por Publicar, libre, comprado, transaccion*
 
         [StringLength(500)]
-        public string UrlQR { get; set; }
-        public int TypeFuelId { get; set; }     // Tipo Combustible
+        public string? UrlQR { get; set; }
+        public int? TypeFuelId { get; set; }     // Tipo Combustible
         public int? OfficeId { get; set; }       // Sede
-        public int TypeBodyworkId { get; set; } // tipo carroceria
+        public int? TypeBodyworkId { get; set; } // tipo carroceria
         
         [StringLength(30)]
         public decimal Mileage { get; set; }     // Kilometraje
