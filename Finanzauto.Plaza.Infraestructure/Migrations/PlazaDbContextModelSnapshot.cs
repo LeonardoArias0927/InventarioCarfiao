@@ -1219,10 +1219,10 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                     b.Property<decimal?>("AddPercentInsuranceVH")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<decimal>("AddValues")
+                    b.Property<decimal?>("AddValues")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<decimal>("BasicMaintenance")
+                    b.Property<decimal?>("BasicMaintenance")
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("Brand")
@@ -1235,7 +1235,7 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
-                    b.Property<int>("Capacity")
+                    b.Property<int?>("Capacity")
                         .HasColumnType("int");
 
                     b.Property<string>("ChassisNumber")
@@ -1256,7 +1256,6 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                         .HasColumnType("nvarchar(150)");
 
                     b.Property<string>("CodeFasecolda")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("ConditionId")
@@ -1278,10 +1277,9 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("Distplacement")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("Doors")
+                    b.Property<int?>("Doors")
                         .HasColumnType("int");
 
                     b.Property<string>("Engine")
@@ -1311,13 +1309,14 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                         .HasMaxLength(6)
                         .HasColumnType("nvarchar(6)");
 
-                    b.Property<bool>("LicencePlatePair")
+                    b.Property<bool?>("LicencePlatePair")
                         .HasColumnType("bit");
 
                     b.Property<decimal?>("LifeInsurance")
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("Line")
+                        .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
@@ -1338,7 +1337,6 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                         .HasColumnType("nvarchar(15)");
 
                     b.Property<string>("ModelId")
-                        .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
@@ -1362,10 +1360,9 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                         .HasColumnType("nvarchar(150)");
 
                     b.Property<string>("Serie")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("ServiceId")
+                    b.Property<int?>("ServiceId")
                         .HasColumnType("int");
 
                     b.Property<int?>("StatusVehicleId")
@@ -1377,16 +1374,16 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                     b.Property<decimal?>("TotalInsurances")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<int>("TypeBodyworkId")
+                    b.Property<int?>("TypeBodyworkId")
                         .HasColumnType("int");
 
                     b.Property<int?>("TypeFuelId")
                         .HasColumnType("int");
 
-                    b.Property<int>("TypeTractionId")
+                    b.Property<int?>("TypeTractionId")
                         .HasColumnType("int");
 
-                    b.Property<int>("TypeTransmissionId")
+                    b.Property<int?>("TypeTransmissionId")
                         .HasColumnType("int");
 
                     b.Property<decimal?>("UnlimitedWashes")
@@ -1406,7 +1403,6 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("VinNumber")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("VehicleId");
@@ -1641,9 +1637,7 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
 
                     b.HasOne("Finanzauto.Plaza.Domain.TypeTraction", "TypeTraction")
                         .WithMany()
-                        .HasForeignKey("TypeTractionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("TypeTractionId");
 
                     b.HasOne("Finanzauto.Plaza.Domain.TypeTransmission", "TypeTransmission")
                         .WithMany()

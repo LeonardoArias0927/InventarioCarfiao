@@ -34,6 +34,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using System.Security.Claims;
 
 namespace Finanzauto.Plaza.API.Controllers
 {
@@ -43,10 +44,12 @@ namespace Finanzauto.Plaza.API.Controllers
     {
         private readonly IMediator _mediator;
         private readonly string _apiKey;
+        private readonly IHttpContextAccessor _context;
 
-        public VehicleController(IMediator mediator)
+        public VehicleController(IMediator mediator, IHttpContextAccessor context)
         {
             _mediator = mediator;
+            _context = context;
             _apiKey = _mediator.Send(new GetConfigurationByKeyQuery("ApiKey")).Result.Value;
         }
 
@@ -71,7 +74,8 @@ namespace Finanzauto.Plaza.API.Controllers
         [HttpPost("CreateVehicle")]
         public async Task<ActionResult<Guid>> CreateVehicle([FromBody] CreateVehicleCommand command)
         {
-            command.CreateBy = HttpContext.Items["User"].ToString();
+            //command.CreateBy = HttpContext.User.Claims.FirstOrDefault(d => d.Type.Equals(ClaimTypes.NameIdentifier.ToString()))?.Value;
+            //command.CreateBy = _context.HttpContext!.User.Claims.FirstOrDefault(d => d.Type.Equals("nameIdentifier"))?.Value;
             return await _mediator.Send(command);
         }
 
