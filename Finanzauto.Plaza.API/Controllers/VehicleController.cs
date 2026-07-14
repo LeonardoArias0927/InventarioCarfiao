@@ -43,14 +43,33 @@ namespace Finanzauto.Plaza.API.Controllers
     public class VehicleController : ControllerBase
     {
         private readonly IMediator _mediator;
-        private readonly string _apiKey;
         private readonly IHttpContextAccessor _context;
+        private string? _cachedApiKey;
+        private string _apiKey
+        {
+            get
+            {
+                if (_cachedApiKey == null)
+                {
+                    try
+                    {
+                        var config = _mediator.Send(new GetConfigurationByKeyQuery("ApiKey")).Result;
+                        _cachedApiKey = config?.Value ?? string.Empty;
+                    }
+                    catch
+                    {
+                        _cachedApiKey = string.Empty; 
+                    }
+                }
+                return _cachedApiKey;
+            }
+        }
 
         public VehicleController(IMediator mediator, IHttpContextAccessor context)
         {
             _mediator = mediator;
             _context = context;
-            _apiKey = _mediator.Send(new GetConfigurationByKeyQuery("ApiKey")).Result.Value;
+            
         }
 
         [HttpGet("{id}")]
@@ -61,7 +80,7 @@ namespace Finanzauto.Plaza.API.Controllers
             return await _mediator.Send(new GetVehicleByIdQuery(id));
         }
 
-        
+
         [HttpGet("GetVehiclesByFilters")]
         public async Task<ActionResult<PaginationVM<VehicleVM>>> GetVehiclesByFiters([FromQuery] PaginationVehiclesByFiltersQuery command)
         {
@@ -325,7 +344,7 @@ namespace Finanzauto.Plaza.API.Controllers
         {
             if (_apiKey != apiKey)
                 throw new BadRequestException("apikey no valida.");
-            
+
             decimal result = new PriceCalculatorVM(_mediator).getRate().Item1 * 100;
             return Ok(result);
         }
@@ -338,6 +357,32 @@ namespace Finanzauto.Plaza.API.Controllers
         {
             return Ok(await _mediator.Send(new GetVehicleRequestTotalQuery(VehicleId)));
         }
+        [HttpGet("/api/Master/GetOrigins")]
+        public async Task<IActionResult> GetExternalOrigins()
+        {
+            var origins = await _mediator.Send(new GetAllOriginsQuery());
+            return Ok(origins);
+        }
 
+        [HttpGet("/api/Master/GetStatuses")]
+        public async Task<IActionResult> GetExternalStatuses()
+        {
+            var statuses = await _mediator.Send(new GetAllStatusVehiclesQuery());
+            return Ok(statuses);
+        }
+
+        [HttpGet("/api/Master/GetConditions")]
+        public async Task<IActionResult> GetExternalConditions()
+        {
+            var conditions = await _mediator.Send(new GetAllConditionsQuery());
+            return Ok(conditions);
+        }
+
+        [HttpGet("/api/Master/GetTypeFuels")]
+        public async Task<IActionResult> GetExternalTypeFuels()
+        {
+            var typeFuels = await _mediator.Send(new GetAllTypeFuelsQuery());
+            return Ok(typeFuels);
+        }
     }
 }

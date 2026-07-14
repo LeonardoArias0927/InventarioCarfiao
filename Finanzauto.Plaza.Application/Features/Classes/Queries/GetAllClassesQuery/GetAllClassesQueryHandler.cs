@@ -20,11 +20,15 @@ namespace Finanzauto.Plaza.Application.Features.Classes.Queries.GetAllClassesQue
 
         public async Task<List<ClassVM>> Handle(GetAllClassesQuery request, CancellationToken cancellationToken)
         {
-            var classes = _unitOfWork.Repository<Vehicle>().GetAllAsync().Result.DistinctBy(x => x.ClassId).AsEnumerable().Select(x => new ClassVM()
-            {
-                Id = x.ClassId,
-                Name = x.Class
-            }).ToList();
+            var vehicleList = await _unitOfWork.Repository<Vehicle>().GetAllAsync();
+
+            var classes = vehicleList
+                .DistinctBy(x => x.ClassId)
+                .Select(x => new ClassVM()
+                {
+                    Id = x.ClassId,
+                    Name = x.Class
+                }).ToList();
 
             if (!classes.Any()) throw new NotFoundException("No hay clases registrados");
 
