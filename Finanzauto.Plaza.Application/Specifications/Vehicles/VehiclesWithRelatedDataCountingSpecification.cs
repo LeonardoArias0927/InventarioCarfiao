@@ -22,10 +22,10 @@ namespace Finanzauto.Plaza.Application.Specifications.Vehicles
                 (string.IsNullOrEmpty(specificationParams.LicencePlate) || so.LicencePlate == specificationParams.LicencePlate) &&
                 (string.IsNullOrEmpty(specificationParams.BrandId) || so.BrandId == specificationParams.BrandId) &&
                 (string.IsNullOrEmpty(specificationParams.ClassId) || so.ClassId == specificationParams.ClassId) &&
-                (!specificationParams.ClassIds.Any() || specificationParams.ClassIds.Any(i => so.ClassId == i)) &&
+                (!specificationParams.ClassIds.Any() || specificationParams.ClassIds.Contains(so.ClassId)) && 
                 (!specificationParams.LineId.HasValue || so.LineId == specificationParams.LineId) &&
                 (string.IsNullOrEmpty(specificationParams.ModelId) || so.ModelId == specificationParams.ModelId) &&
-                (!specificationParams.StatusVehicleIds.Any() || specificationParams.StatusVehicleIds.Any(i => so.StatusVehicleId == i)) &&
+                (!specificationParams.StatusVehicleIds.Any() || (so.StatusVehicleId.HasValue && specificationParams.StatusVehicleIds.Contains(so.StatusVehicleId.Value))) && 
                 (!specificationParams.ServiceId.HasValue || so.ServiceId == specificationParams.ServiceId) &&
                 (!specificationParams.ConditionId.HasValue || so.ConditionId == specificationParams.ConditionId) &&
                 (!specificationParams.TypeFuelId.HasValue || so.TypeFuelId == specificationParams.TypeFuelId) &&

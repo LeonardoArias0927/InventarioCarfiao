@@ -65,7 +65,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
                                       && x.ClassId.Split(",").Contains(vehicleEntity.ClassId) && x.Zone == zone).Percent;
             }
             catch
-            {
+                {
                 rates = _unitOfWork.Repository<Rate>().GetAllAsync()
                .Result.FirstOrDefault(x => (Int32.Parse(vehicleEntity.Model) >= Int32.Parse(x.ModelMin) && Int32.Parse(vehicleEntity.Model) >= Int32.Parse(x.ModelMin)) && x.Zone == zone).Percent;
             }
