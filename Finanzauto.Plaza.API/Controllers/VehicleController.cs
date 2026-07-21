@@ -33,6 +33,7 @@ using Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehiclesB
 
 using MediatR;
 
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Finanzauto.Plaza.API.Controllers
@@ -86,9 +87,7 @@ namespace Finanzauto.Plaza.API.Controllers
             return await _mediator.Send(command);
         }
 
-#if !DEBUG
         [Authorize]
-#endif
         [HttpPost("CreateVehicle")]
         public async Task<ActionResult<Guid>> CreateVehicle([FromBody] CreateVehicleCommand command)
         {
@@ -97,18 +96,14 @@ namespace Finanzauto.Plaza.API.Controllers
             return await _mediator.Send(command);
         }
 
-#if !DEBUG
         [Authorize]
-#endif
         [HttpPost("CreateVehicles")]
         public async Task<ActionResult<string>> CreateVehicles([FromBody] CreateVehiclesCommand command)
         {
             return await _mediator.Send(command);
         }
 
-#if !DEBUG
         [Authorize]
-#endif
         [HttpPost("UpdateVehicle")]
         public async Task<ActionResult<Guid>> UpdateVehicle([FromBody] UpdateVehicleCommand command)
         {
@@ -116,9 +111,7 @@ namespace Finanzauto.Plaza.API.Controllers
             return await _mediator.Send(command);
         }
 
-#if !DEBUG
         [Authorize]
-#endif
         [HttpPost("UpdateVehicleStatus")]
         public async Task<ActionResult<Guid>> UpdateVehicleStatus([FromBody] UpdateVehicleStatusCommand command)
         {
