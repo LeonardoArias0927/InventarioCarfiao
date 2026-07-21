@@ -74,8 +74,8 @@ namespace Finanzauto.Plaza.API.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<VehicleVM>> GetVehicleById(Guid id, [FromHeader] string apiKey)
         {
-            //if (_apiKey != apiKey)
-            //    throw new BadRequestException("apikey no valida.");
+            if (_apiKey != apiKey)
+                throw new BadRequestException("apikey no valida.");
             return await _mediator.Send(new GetVehicleByIdQuery(id));
         }
 
