@@ -1,11 +1,14 @@
 ﻿using AutoMapper;
+
 using Finanzauto.Plaza.Application.Contracts.Persistence;
 using Finanzauto.Plaza.Application.Contracts.Services;
 using Finanzauto.Plaza.Application.Exceptions;
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
 using Finanzauto.Plaza.Application.Specifications.Vehicles;
 using Finanzauto.Plaza.Domain;
+
 using MediatR;
+
 using Microsoft.Extensions.Logging;
 
 namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
@@ -28,9 +31,10 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
 
         public async Task<Guid> Handle(CreateVehicleCommand request, CancellationToken cancellationToken)
         {
-            // LR | 16/12/2022
-            request.StatusVehicleId = 2; //Disponible
-            request.GrossValueInitial = request.GrossValue; 
+            if (request.StatusVehicleId <= 0)
+                request.StatusVehicleId = 2; //Disponible
+
+            request.GrossValueInitial = request.GrossValue;
             var spec = new VehiclesWithRelatedDataSpecification(new VehiclesWithRelatedDataSpecificationParams() { LicencePlate = request.LicencePlate });
             var vehicleExist = await _unitOfWork.Repository<Vehicle>().GetAllWithSpec(spec);
 
@@ -42,7 +46,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
 
             // LR | 21/10/2022 | Calculo cuota inicial
             vehicleEntity.LicencePlatePair = Int32.Parse(vehicleEntity.LicencePlate.Substring(vehicleEntity.LicencePlate.Length - 1, 1)) % 2 == 0 ? true : false;
-            
+
             //Calculos
             var percent = await _unitOfWork.Repository<PercentInsuranceVehicle>().GetAllAsync();
             if (percent == null)
@@ -50,14 +54,14 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
             else
             {
                 try { vehicleEntity.AddPercentInsuranceVH = percent.FirstOrDefault(x => x.CodeFasecolda == vehicleEntity.CodeFasecolda).Value; }
-                catch { vehicleEntity.AddPercentInsuranceVH = 1;}   
+                catch { vehicleEntity.AddPercentInsuranceVH = 1; }
             }
 
             vehicleEntity.CityCode = String.IsNullOrEmpty(vehicleEntity.CityCode) ? "11001" : vehicleEntity.CityCode;
             var zone = _unitOfWork.Repository<City>().GetAllAsync().Result.FirstOrDefault(x => x.Code == vehicleEntity.CityCode).Zone;
             zone = zone == 0 || zone == null ? 1 : zone;
             decimal rates = 0;
-            
+
             try
             {
                 rates = _unitOfWork.Repository<Rate>().GetAllAsync()
@@ -65,7 +69,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
                                       && x.ClassId.Split(",").Contains(vehicleEntity.ClassId) && x.Zone == zone).Percent;
             }
             catch
-                {
+            {
                 rates = _unitOfWork.Repository<Rate>().GetAllAsync()
                .Result.FirstOrDefault(x => (Int32.Parse(vehicleEntity.Model) >= Int32.Parse(x.ModelMin) && Int32.Parse(vehicleEntity.Model) >= Int32.Parse(x.ModelMin)) && x.Zone == zone).Percent;
             }
