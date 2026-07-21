@@ -1327,7 +1327,7 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
-                    b.Property<decimal>("Mileage")
+                    b.Property<decimal?>("Mileage")
                         .HasMaxLength(30)
                         .HasColumnType("decimal(18,2)");
 

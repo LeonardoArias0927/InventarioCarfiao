@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+
 using Finanzauto.Plaza.Application.Features.Alerts.Commands.UploadTypeRequestAlert;
 using Finanzauto.Plaza.Application.Features.Campaigns.Commands.AddCampaignResponse;
 using Finanzauto.Plaza.Application.Features.Colserautos.Command.CreateColserauto;
@@ -100,7 +101,8 @@ namespace Finanzauto.Plaza.Application.Mappings
             #endregion
 
             #region Commands
-            CreateMap<CreateVehicleCommand, Vehicle>();
+            CreateMap<CreateVehicleCommand, Vehicle>()
+                .ForMember(dest => dest.Mileage, opt => opt.MapFrom(src => string.IsNullOrWhiteSpace(src.Mileage) ? (decimal?)null : decimal.Parse(src.Mileage)));
             CreateMap<CreateVehiclesCommand, Vehicle>();
             CreateMap<CreateColserautoCommand, ColserautoVM>();
             CreateMap<CreateColserautoVehicleCommand, ColserautoVehicle>();

@@ -1,7 +1,7 @@
-﻿using Finanzauto.Plaza.Domain;
-using MediatR;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
+
+using MediatR;
 
 namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
 {
@@ -13,7 +13,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
         public string LicencePlate { get; set; }
         public string ModelId { get; set; }          // año 
         public string Model { get; set; }
-        public int ServiceId { get; set; }        // publico , particular
+        public int? ServiceId { get; set; }        // publico , particular
         public string BrandId { get; set; }          // Marca 
         public string Brand { get; set; }
 
@@ -50,8 +50,8 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
         [StringLength(30)]
         public string Mileage { get; set; }     // Kilometraje
         public string? Description { get; set; }
-        public int TypeTransmissionId { get; set; } // Automatica/Manual*
-        public int TypeTractionId { get; set; }
+        public int? TypeTransmissionId { get; set; } // Automatica/Manual*
+        public int? TypeTractionId { get; set; }
         public string Distplacement { get; set; } //cilindraje
         public string Serie { get; set; } // numero de serie
         public int Doors { get; set; } //Puertas

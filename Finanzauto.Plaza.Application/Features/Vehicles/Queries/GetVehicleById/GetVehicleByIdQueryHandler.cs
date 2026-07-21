@@ -40,17 +40,17 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.GetVehicleById
 
             var rate = new PriceCalculatorVM(_unitOfWork, _mediator).getRate().Item1;
 
-            vehicleVM.Service = _unitOfWork.Repository<Service>().GetByIdAsync(vehicle.ServiceId).Result.Name;
-            vehicleVM.Origin = _unitOfWork.Repository<Origin>().GetByIdAsync(vehicle.OriginId).Result.Name;
-            vehicleVM.Condition = _unitOfWork.Repository<Condition>().GetByIdAsync(vehicle.ConditionId).Result.Name;
-            vehicleVM.StatusVehicle = _unitOfWork.Repository<StatusVehicle>().GetByIdAsync(vehicle.StatusVehicleId).Result.Name;
-            vehicleVM.TypeFuel =  _unitOfWork.Repository<TypeFuel>().GetByIdAsync(vehicle.TypeFuelId).Result.Name;
-            vehicleVM.Office = _unitOfWork.Repository<Office>().GetByIdAsync((int)vehicle.OfficeId).Result.Name;
-            vehicleVM.TypeBodywork = _unitOfWork.Repository<TypeBodywork>().GetByIdAsync(vehicle.TypeBodyworkId).Result.Name;
-            vehicleVM.TypeTransmission = _unitOfWork.Repository<TypeTransmission>().GetByIdAsync(vehicle.TypeTransmissionId).Result.Name;
-            vehicleVM.GPSValue = _unitOfWork.Repository<Feature>().GetAllAsync().Result.FirstOrDefault(x => x.Name.Contains("GPS")).Value;
-            vehicleVM.CityName = _unitOfWork.Repository<City>().GetAllAsync().Result.FirstOrDefault(x => x.Code == vehicleVM.CityCode).Name;
-            vehicleVM.TypeTraction = _unitOfWork.Repository<TypeTraction>().GetByIdAsync(vehicleVM.TypeTractionId).Result.Name;
+            vehicleVM.Service = _unitOfWork.Repository<Service>().GetByIdAsync(vehicle.ServiceId ?? 0).Result?.Name;
+            vehicleVM.Origin = _unitOfWork.Repository<Origin>().GetByIdAsync(vehicle.OriginId ?? 0).Result?.Name;
+            vehicleVM.Condition = _unitOfWork.Repository<Condition>().GetByIdAsync(vehicle.ConditionId ?? 0).Result?.Name;
+            vehicleVM.StatusVehicle = _unitOfWork.Repository<StatusVehicle>().GetByIdAsync(vehicle.StatusVehicleId ?? 0).Result?.Name;
+            vehicleVM.TypeFuel =  _unitOfWork.Repository<TypeFuel>().GetByIdAsync(vehicle.TypeFuelId ?? 0).Result?.Name;
+            vehicleVM.Office = _unitOfWork.Repository<Office>().GetByIdAsync(vehicle.OfficeId ?? 0).Result?.Name;
+            vehicleVM.TypeBodywork = _unitOfWork.Repository<TypeBodywork>().GetByIdAsync(vehicle.TypeBodyworkId ?? 0).Result?.Name;
+            vehicleVM.TypeTransmission = _unitOfWork.Repository<TypeTransmission>().GetByIdAsync(vehicle.TypeTransmissionId ?? 0).Result?.Name;
+            vehicleVM.GPSValue = _unitOfWork.Repository<Feature>().GetAllAsync().Result?.FirstOrDefault(x => x.Name.Contains("GPS"))?.Value;
+            vehicleVM.CityName = _unitOfWork.Repository<City>().GetAllAsync().Result?.FirstOrDefault(x => x.Code == vehicleVM.CityCode)?.Name;
+            vehicleVM.TypeTraction = _unitOfWork.Repository<TypeTraction>().GetByIdAsync(vehicleVM.TypeTractionId ?? 0).Result?.Name;
             vehicleVM.Rate = rate;
             return vehicleVM;
         }

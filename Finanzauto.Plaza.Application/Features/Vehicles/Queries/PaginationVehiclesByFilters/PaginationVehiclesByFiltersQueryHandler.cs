@@ -1,11 +1,12 @@
 ﻿using AutoMapper;
+
 using Finanzauto.Plaza.Application.Contracts.Persistence;
 using Finanzauto.Plaza.Application.Features.Shared.Queries;
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
-using Finanzauto.Plaza.Application.Specifications;
 using Finanzauto.Plaza.Application.Specifications.Images;
 using Finanzauto.Plaza.Application.Specifications.Vehicles;
 using Finanzauto.Plaza.Domain;
+
 using MediatR;
 
 namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehiclesByFilters
@@ -28,7 +29,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehic
             var vehicleParameters = _mapper.Map<VehiclesWithRelatedDataSpecificationParams>(request);
             var spec = new VehiclesWithRelatedDataSpecification(vehicleParameters);
             var vehiclesEntity = await _unitOfWork.Repository<Vehicle>().GetAllWithSpec(spec);
-            
+
             var specCount = new VehiclesWithRelatedDataCountingSpecification(vehicleParameters);
             var totalVehicle = await _unitOfWork.Repository<Vehicle>().CountAsync(specCount);
 
@@ -44,17 +45,17 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehic
                 if (imagesVehicle.Count() > 0)
                     item.RouteImageMain = imagesVehicle[0].Route;
 
-                item.Service = _unitOfWork.Repository<Service>().GetByIdAsync(item.ServiceId).Result.Name;
-                item.Origin = _unitOfWork.Repository<Origin>().GetByIdAsync(item.OriginId).Result.Name;
-                item.Condition = _unitOfWork.Repository<Condition>().GetByIdAsync(item.ConditionId).Result.Name;
-                item.StatusVehicle = _unitOfWork.Repository<StatusVehicle>().GetByIdAsync(item.StatusVehicleId).Result.Name;
-                item.TypeFuel = _unitOfWork.Repository<TypeFuel>().GetByIdAsync((int)item.TypeFuelId).Result.Name;
-                item.Office = _unitOfWork.Repository<Office>().GetByIdAsync((int)item.OfficeId).Result.Name;
-                item.TypeBodywork = _unitOfWork.Repository<TypeBodywork>().GetByIdAsync(item.TypeBodyworkId).Result.Name;
-                item.TypeTransmission = _unitOfWork.Repository<TypeTransmission>().GetByIdAsync(item.TypeTransmissionId).Result.Name;
-                item.TypeTraction = _unitOfWork.Repository<TypeTraction>().GetByIdAsync(item.TypeTractionId).Result.Name;
-                item.GPSValue = _unitOfWork.Repository<Feature>().GetAllAsync().Result.FirstOrDefault(x => x.Name.Contains("GPS")).Value;
-                item.CityName = _unitOfWork.Repository<City>().GetAllAsync().Result.FirstOrDefault(x => x.Code == item.CityCode).Name;
+                item.Service = _unitOfWork.Repository<Service>().GetByIdAsync(item.ServiceId).Result?.Name;
+                item.Origin = _unitOfWork.Repository<Origin>().GetByIdAsync(item.OriginId ?? 0).Result?.Name;
+                item.Condition = _unitOfWork.Repository<Condition>().GetByIdAsync(item.ConditionId ?? 0).Result?.Name;
+                item.StatusVehicle = _unitOfWork.Repository<StatusVehicle>().GetByIdAsync(item.StatusVehicleId ?? 0).Result?.Name;
+                item.TypeFuel = _unitOfWork.Repository<TypeFuel>().GetByIdAsync((int)(item.TypeFuelId ?? 0)).Result?.Name;
+                item.Office = _unitOfWork.Repository<Office>().GetByIdAsync((int)(item.OfficeId ?? 0)).Result?.Name;
+                item.TypeBodywork = _unitOfWork.Repository<TypeBodywork>().GetByIdAsync(item.TypeBodyworkId ?? 0).Result?.Name;
+                item.TypeTransmission = _unitOfWork.Repository<TypeTransmission>().GetByIdAsync(item.TypeTransmissionId ?? 0).Result?.Name;
+                item.TypeTraction = _unitOfWork.Repository<TypeTraction>().GetByIdAsync(item.TypeTractionId ?? 0).Result?.Name;
+                item.GPSValue = _unitOfWork.Repository<Feature>().GetAllAsync().Result?.FirstOrDefault(x => x.Name.Contains("GPS"))?.Value;
+                item.CityName = _unitOfWork.Repository<City>().GetAllAsync().Result?.FirstOrDefault(x => x.Code == item.CityCode)?.Name;
                 item.Rate = rate;
             }
 

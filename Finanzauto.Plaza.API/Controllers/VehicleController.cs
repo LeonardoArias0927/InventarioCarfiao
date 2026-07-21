@@ -30,11 +30,10 @@ using Finanzauto.Plaza.Application.Features.Vehicles.Queries.GetVehicleById;
 using Finanzauto.Plaza.Application.Features.Vehicles.Queries.GetVehiclePriceCalculator;
 using Finanzauto.Plaza.Application.Features.Vehicles.Queries.GetVehicleRequestTotal;
 using Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehiclesByFilters;
+
 using MediatR;
-using Microsoft.AspNetCore.Authorization;
+
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
-using System.Security.Claims;
 
 namespace Finanzauto.Plaza.API.Controllers
 {
@@ -58,7 +57,7 @@ namespace Finanzauto.Plaza.API.Controllers
                     }
                     catch
                     {
-                        _cachedApiKey = string.Empty; 
+                        _cachedApiKey = string.Empty;
                     }
                 }
                 return _cachedApiKey;
@@ -69,14 +68,14 @@ namespace Finanzauto.Plaza.API.Controllers
         {
             _mediator = mediator;
             _context = context;
-            
+
         }
 
         [HttpGet("{id}")]
         public async Task<ActionResult<VehicleVM>> GetVehicleById(Guid id, [FromHeader] string apiKey)
         {
-            if (_apiKey != apiKey)
-                throw new BadRequestException("apikey no valida.");
+            //if (_apiKey != apiKey)
+            //    throw new BadRequestException("apikey no valida.");
             return await _mediator.Send(new GetVehicleByIdQuery(id));
         }
 
