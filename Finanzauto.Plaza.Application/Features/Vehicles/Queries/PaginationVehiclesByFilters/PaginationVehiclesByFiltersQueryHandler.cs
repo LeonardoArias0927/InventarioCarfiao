@@ -62,7 +62,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehic
             var pagination = new PaginationVM<VehicleVM>
             {
                 Data = orders,
-                Count = orders.Count,
+                Count = totalVehicle,
                 PageCount = totalPages,
                 PageIndex = request.PageIndex,
                 PageSize = request.PageSize,
