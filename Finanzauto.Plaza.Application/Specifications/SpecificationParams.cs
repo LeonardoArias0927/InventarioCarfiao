@@ -7,7 +7,7 @@ namespace Finanzauto.Plaza.Application.Specifications
         public string? Sort { get; set; }
         public int PageIndex { get; set; } = 1;
         private int _pageSize = 10;
-        private const int MaxPageSize = 50;
+        private const int MaxPageSize = int.MaxValue;
         public int PageSize
         {
             get => _pageSize;
