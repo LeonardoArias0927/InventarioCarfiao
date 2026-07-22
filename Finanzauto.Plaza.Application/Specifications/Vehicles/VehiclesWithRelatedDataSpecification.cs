@@ -1,6 +1,6 @@
-﻿using Finanzauto.Plaza.Application.Features.Shared.VMs;
+﻿using System.Collections.Immutable;
+
 using Finanzauto.Plaza.Domain;
-using System.Collections.Immutable;
 
 namespace Finanzauto.Plaza.Application.Specifications.Vehicles
 {
@@ -24,10 +24,11 @@ namespace Finanzauto.Plaza.Application.Specifications.Vehicles
                 (string.IsNullOrEmpty(specificationParams.LicencePlate) || so.LicencePlate == specificationParams.LicencePlate) &&
                 (string.IsNullOrEmpty(specificationParams.BrandId) || so.BrandId == specificationParams.BrandId) &&
                 (string.IsNullOrEmpty(specificationParams.ClassId) || so.ClassId == specificationParams.ClassId) &&
-                (!specificationParams.ClassIds.Any() || specificationParams.ClassIds.Contains(so.ClassId)) && 
+                (string.IsNullOrEmpty(specificationParams.ClassName) || so.Class == specificationParams.ClassName) &&
+                (!specificationParams.ClassIds.Any() || specificationParams.ClassIds.Contains(so.ClassId)) &&
                 (!specificationParams.LineId.HasValue || so.LineId == specificationParams.LineId) &&
                 (string.IsNullOrEmpty(specificationParams.ModelId) || so.ModelId == specificationParams.ModelId) &&
-                (!specificationParams.StatusVehicleIds.Any() || (so.StatusVehicleId.HasValue && specificationParams.StatusVehicleIds.Contains(so.StatusVehicleId.Value))) && 
+                (!specificationParams.StatusVehicleIds.Any() || (so.StatusVehicleId.HasValue && specificationParams.StatusVehicleIds.Contains(so.StatusVehicleId.Value))) &&
                 (!specificationParams.ServiceId.HasValue || so.ServiceId == specificationParams.ServiceId) &&
                 (!specificationParams.ConditionId.HasValue || so.ConditionId == specificationParams.ConditionId) &&
                 (!specificationParams.TypeFuelId.HasValue || so.TypeFuelId == specificationParams.TypeFuelId) &&

@@ -1,13 +1,10 @@
-﻿using Finanzauto.Plaza.Application.Features.Shared.VMs;
-using System.Runtime.Serialization;
-
-namespace Finanzauto.Plaza.Application.Specifications.Vehicles
+﻿namespace Finanzauto.Plaza.Application.Specifications.Vehicles
 {
     public class VehiclesWithRelatedDataSpecificationParams : SpecificationParams
     {
         public VehiclesWithRelatedDataSpecificationParams()
         {
-            
+
         }
         public Guid? VehicleId { get; set; }
         public Guid? VehicleIdExclude { get; set; }
@@ -19,6 +16,7 @@ namespace Finanzauto.Plaza.Application.Specifications.Vehicles
         public string? BrandId { get; set; }      // Marca 
         public int? OriginId { get; set; }        //Finanzauto, Fasecolda
         public string ClassId { get; set; }
+        public string ClassName { get; set; }
         public string[]? ClassIds { get; set; } = Array.Empty<string>();
         public DateTime? DateEntry { get; set; } // Fecha Ingreso
         public int? LineId { get; set; }        //Referencia 1
