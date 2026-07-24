@@ -1,12 +1,7 @@
 ﻿using Finanzauto.Plaza.Application.Features.Shared.Queries;
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
+
 using MediatR;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehiclesByFilters
 {
@@ -22,6 +17,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehic
         public string? BrandId { get; set; }         // Marca 
         public int? OriginId { get; set; }        //Finanzauto, Fasecolda
         public string? ClassId { get; set; }
+        public string? ClassName { get; set; }
         public string? ClassIds { get; set; }
         public DateTime? DateEntry { get; set; } // Fecha Ingreso
         public int? LineId { get; set; }        //Referencia 1
