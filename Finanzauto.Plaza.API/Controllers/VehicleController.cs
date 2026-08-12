@@ -213,7 +213,7 @@ namespace Finanzauto.Plaza.API.Controllers
             return Ok(Terms);
         }
 
-        [HttpGet("GetAllModels")]
+        [HttpGet("/api/Vehicle/GetAllModels")]
         public async Task<ActionResult<List<ModelVM>>> GetAllModels([FromHeader] string apiKey)
         {
             if (_apiKey != apiKey)
@@ -223,7 +223,7 @@ namespace Finanzauto.Plaza.API.Controllers
             return Ok(Models);
         }
 
-        [HttpGet("GetAllBrands")]
+        [HttpGet("/api/Vehicle/GetAllBrands")]
         public async Task<ActionResult<List<BrandVM>>> GetAllBrands([FromHeader] string apiKey)
         {
             if (_apiKey != apiKey)
@@ -233,7 +233,7 @@ namespace Finanzauto.Plaza.API.Controllers
             return Ok(Brands);
         }
 
-        [HttpGet("GetAllClasses")]
+        [HttpGet("/api/Vehicle/GetAllClasses")]
         public async Task<ActionResult<List<ModelVM>>> GetAllClasses([FromHeader] string apiKey)
         {
             if (_apiKey != apiKey)
