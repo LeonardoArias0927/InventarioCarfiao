@@ -11,6 +11,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehic
         public Guid? VehicleIdExclude { get; set; }
         public string? CodeFasecolda { get; set; }
         public string? LicencePlate { get; set; }
+        public string? LicencePlatesExclude { get; set; } // Placas a excluir, separadas por coma
         public bool? LicencePlatePair { get; set; } // Placa par o implar
         public string? ModelId { get; set; }         // año 
         public int? ServiceId { get; set; }       // publico , particular

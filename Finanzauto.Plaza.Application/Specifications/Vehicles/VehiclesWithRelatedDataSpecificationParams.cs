@@ -10,6 +10,7 @@
         public Guid? VehicleIdExclude { get; set; }
         public string? CodeFasecolda { get; set; }
         public string? LicencePlate { get; set; }
+        public string[]? LicencePlatesExclude { get; set; } = Array.Empty<string>();
         public bool? LicencePlatePair { get; set; } // Placa par o impar
         public string? ModelId { get; set; }       // año 
         public int? ServiceId { get; set; }       // publico , particular

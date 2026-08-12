@@ -125,6 +125,7 @@ namespace Finanzauto.Plaza.Application.Mappings
             CreateMap<PaginationVehiclesByFiltersQuery, VehiclesWithRelatedDataSpecificationParams>()
                 .ForMember(dest => dest.StatusVehicleIds, opt => opt.MapFrom(src => ToIntArray(src.StatusVehicleIds)))
                 .ForMember(dest => dest.ClassIds, opt => opt.MapFrom(src => ToStringArray(src.ClassIds)))
+                .ForMember(dest => dest.LicencePlatesExclude, opt => opt.MapFrom(src => ToStringArray(src.LicencePlatesExclude)))
                 .ForMember(dest => dest.PagingEnable, opt => opt.MapFrom(src => true));
 
             CreateMap<GetRequestsByFiltersQuery, RequestsWithRelatedDataSpecificationParams>()
@@ -147,7 +148,7 @@ namespace Finanzauto.Plaza.Application.Mappings
         {
             if (String.IsNullOrEmpty(@value))
                 return Array.Empty<string>();
-            return @value.Split(',').ToArray();
+            return @value.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(s => s.Trim()).ToArray();
         }
 
     }
