@@ -87,6 +87,17 @@ namespace Finanzauto.Plaza.API.Controllers
             return await _mediator.Send(command);
         }
 
+        // ponytail: duplicado en POST del endpoint anterior. Todo sigue por query string como en el GET;
+        // solo LicencePlatesExclude viaja por body porque puede exceder el límite de tamaño de la URL.
+        [HttpPost("GetVehiclesByFilters")]
+        public async Task<ActionResult<PaginationVM<VehicleVM>>> GetVehiclesByFitersPost([FromQuery] PaginationVehiclesByFiltersQuery command, [FromBody] List<string>? licencePlatesExclude)
+        {
+            if (licencePlatesExclude != null && licencePlatesExclude.Any())
+                command.LicencePlatesExclude = string.Join(",", licencePlatesExclude);
+
+            return await _mediator.Send(command);
+        }
+
         [Authorize]
         [HttpPost("CreateVehicle")]
         public async Task<ActionResult<Guid>> CreateVehicle([FromBody] CreateVehicleCommand command)
