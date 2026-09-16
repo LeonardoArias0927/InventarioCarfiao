@@ -23,6 +23,7 @@ using Finanzauto.Plaza.Application.Features.TypeFuels.Queries.GetAllTypeFuelsQue
 using Finanzauto.Plaza.Application.Features.TypeTractions.Queries.GetAllTypeTractionsQuery;
 using Finanzauto.Plaza.Application.Features.TypeTransmissions.Queries.GetAllTypeTransmissionsQuery;
 using Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle;
+using Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicleExternal;
 using Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicles;
 using Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicle;
 using Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicleStatus;
@@ -105,6 +106,15 @@ namespace Finanzauto.Plaza.API.Controllers
             //command.CreateBy = HttpContext.User.Claims.FirstOrDefault(d => d.Type.Equals(ClaimTypes.NameIdentifier.ToString()))?.Value;
             //command.CreateBy = _context.HttpContext!.User.Claims.FirstOrDefault(d => d.Type.Equals("nameIdentifier"))?.Value;
             return await _mediator.Send(command);
+        }
+
+        [Authorize]
+        [HttpPost("CreateVehicleExternal")]
+        public async Task<ActionResult> CreateVehicleExternal([FromBody] CreateVehicleExternalCommand command)
+        {
+            await _mediator.Send(command);
+
+            return Ok();
         }
 
         [Authorize]

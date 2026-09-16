@@ -1,5 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Finanzauto.Plaza.Identity.Configurations
@@ -26,6 +26,12 @@ namespace Finanzauto.Plaza.Identity.Configurations
                     Id = "0FEDD65F-AAFA-4518-94E7-A0399D1BAA12",
                     Name = "Manager",
                     NormalizedName = "MANAGER"
+                },
+                new IdentityRole
+                {
+                    Id = "5f0880c9-2efa-41f3-8bc9-e7574d49dc4d",
+                    Name = "External",
+                    NormalizedName = "EXTERNAL"
                 }
             );
         }
