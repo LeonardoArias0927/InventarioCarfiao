@@ -1,16 +1,17 @@
 using Finanzauto.Configuration.DatabaseProvider;
 using Finanzauto.Plaza.API.Configuration;
 using Finanzauto.Plaza.API.Middleware;
+using Finanzauto.Plaza.API.Services;
 using Finanzauto.Plaza.Application;
-using Finanzauto.Plaza.Application.Mappings;
+using Finanzauto.Plaza.Application.Contracts.Services;
 using Finanzauto.Plaza.Application.Models.Services.CreditSimulator;
 using Finanzauto.Plaza.Identity;
 using Finanzauto.Plaza.Identity.Persistence;
 using Finanzauto.Plaza.Infrastructure;
 using Finanzauto.Plaza.Infrastructure.Persistence;
+
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
-using System.Globalization;
+
 using WebsiteForms;
 using WebsiteForms.Helpers;
 
@@ -34,12 +35,14 @@ builder.Host.ConfigureAppConfiguration((hostingContext, config) =>
 builder.Configuration.AddSqlServer(builder.Configuration.GetConnectionString("ConnectionString"), "p.Configurations", TimeSpan.FromSeconds(5));
 
 // Add services to the container.
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.ConfigureSwagger();
 
 builder.Services.AddTransient<AppSettings, AppSettings>();
 builder.Services.AddTransient<JwtUtils>();
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
 builder.Services.Configure<CreditSimulatorSettings>(builder.Configuration.GetSection(nameof(CreditSimulatorSettings)));
 

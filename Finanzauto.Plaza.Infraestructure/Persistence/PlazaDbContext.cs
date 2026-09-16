@@ -1,14 +1,18 @@
-﻿using Finanzauto.Plaza.Domain;
+﻿using Finanzauto.Plaza.Application.Contracts.Services;
+using Finanzauto.Plaza.Domain;
 using Finanzauto.Plaza.Domain.Common;
+
 using Microsoft.EntityFrameworkCore;
 
 namespace Finanzauto.Plaza.Infrastructure.Persistence
 {
     public class PlazaDbContext : DbContext
     {
-        public PlazaDbContext(DbContextOptions<PlazaDbContext> options) : base(options)
-        {
+        private readonly ICurrentUserService _currentUserService;
 
+        public PlazaDbContext(DbContextOptions<PlazaDbContext> options, ICurrentUserService currentUserService) : base(options)
+        {
+            _currentUserService = currentUserService;
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -52,20 +56,27 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                 .HasOne(sc => sc.Survey)
                 .WithMany()
                 .HasForeignKey(sc => sc.SurveyId);
+
+            modelBuilder.Entity<HistoryLog>(b =>
+            {
+                b.ToTable("HistoryLogs");
+            });
         }
 
         public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         {
+            var currentUserId = _currentUserService.GetCurrentUserId();
+
             foreach (var entry in ChangeTracker.Entries<BaseDomainModel>())
             {
                 switch (entry.State)
                 {
                     case EntityState.Added:
-                        entry.Entity.CreatedBy = entry.Entity.CreatedBy?? "system";
+                        entry.Entity.CreatedBy = currentUserId?.ToString() ?? "system";
                         entry.Entity.CreatedDate = DateTime.Now;
                         break;
                     case EntityState.Modified:
-                        entry.Entity.LastModifiedBy = entry.Entity.CreatedBy ??  "system";
+                        entry.Entity.LastModifiedBy = currentUserId?.ToString() ?? "system";
                         entry.Entity.LastModifiedDate = DateTime.Now;
                         break;
                 }
@@ -106,5 +117,6 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
         public DbSet<CampaignResponse> CampaignResponses { get; set; }
         public DbSet<Survey> Surveys { get; set; }
         public DbSet<SurveyClient> SurveyClients { get; set; }
+        public DbSet<HistoryLog> HistoryLogs { get; set; }
     }
 }
