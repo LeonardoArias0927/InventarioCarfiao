@@ -43,7 +43,8 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicleE
             vehicleEntity.Line = request.Line ?? string.Empty;
             vehicleEntity.Model = request.Model?.ToString();
             vehicleEntity.ModelId = request.Model?.ToString();
-            vehicleEntity.Engine = request.EngineCapacity;
+            vehicleEntity.Distplacement = request.EngineCapacity;
+            vehicleEntity.Engine = request.EngineNumber;
             vehicleEntity.MainColor = request.Color;
             vehicleEntity.ConditionId = 2; //Usado
             vehicleEntity.DateEntry = DateTime.Now;
@@ -80,7 +81,6 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicleE
             #endregion
 
             vehicleEntity.Capacity = request.LoadCapacity;
-            vehicleEntity.Engine = request.EngineCapacity;
             vehicleEntity.VinNumber = request.VinNumber;
             vehicleEntity.Serie = request.SerialNumber;
             vehicleEntity.ChassisNumber = request.ChassisNumber;
