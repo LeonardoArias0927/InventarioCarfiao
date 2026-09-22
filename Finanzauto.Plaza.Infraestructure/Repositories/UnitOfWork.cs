@@ -1,12 +1,10 @@
-﻿using Finanzauto.Plaza.Application.Contracts.Persistence;
+﻿using System.Collections;
+
+using Finanzauto.Plaza.Application.Contracts.Persistence;
 using Finanzauto.Plaza.Domain.Common;
 using Finanzauto.Plaza.Infrastructure.Persistence;
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+
+using Microsoft.EntityFrameworkCore;
 
 namespace Finanzauto.Plaza.Infrastructure.Repositories
 {
@@ -37,15 +35,17 @@ namespace Finanzauto.Plaza.Infrastructure.Repositories
                 _repositories = new Hashtable();
             var type = typeof(TEntity).Name;
 
-            if (!_repositories.ContainsKey(type))                                                                       
+            if (!_repositories.ContainsKey(type))
             {
                 var repositoryType = typeof(Repository<>);
                 var repository = Activator.CreateInstance(repositoryType.MakeGenericType(typeof(TEntity)), _context);
                 _repositories.Add(type, repository);
             }
 
-            return (IRepository<TEntity>) _repositories[type];
+            return (IRepository<TEntity>)_repositories[type];
         }
 
+        public DbSet<T> Set<T>() where T : BaseDomainModel
+            => _context.Set<T>();
     }
 }

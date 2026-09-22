@@ -1,11 +1,7 @@
-﻿using Finanzauto.Plaza.Application.Specifications;
+﻿using System.Linq.Expressions;
+
+using Finanzauto.Plaza.Application.Specifications;
 using Finanzauto.Plaza.Domain.Common;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Finanzauto.Plaza.Application.Contracts.Persistence
 {
