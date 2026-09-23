@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Finanzauto.Plaza.Application.Contracts.Persistence;
+using Finanzauto.Plaza.Application.Contracts.Services;
 using Finanzauto.Plaza.Application.Exceptions;
 using Finanzauto.Plaza.Domain;
 using MediatR;
@@ -17,12 +18,14 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicleS
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
         private readonly ILogger<UpdateVehicleStatusCommandHandler> _logger;
+        private readonly IDashboardNotifier _dashboardNotifier;
 
-        public UpdateVehicleStatusCommandHandler(IUnitOfWork unitOfWork, IMapper mapper, ILogger<UpdateVehicleStatusCommandHandler> logger)
+        public UpdateVehicleStatusCommandHandler(IUnitOfWork unitOfWork, IMapper mapper, ILogger<UpdateVehicleStatusCommandHandler> logger, IDashboardNotifier dashboardNotifier)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
             _logger = logger;
+            _dashboardNotifier = dashboardNotifier;
         }
 
         public async Task<Guid> Handle(UpdateVehicleStatusCommand request, CancellationToken cancellationToken)
@@ -40,6 +43,8 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.UpdateVehicleS
             await _unitOfWork.Repository<Vehicle>().UpdateAsync(vehicleToUpdate);
 
             _logger.LogInformation($"Se actualizó el estado del vehiculo con id {request.VehicleId}");
+
+            await _dashboardNotifier.NotifyDashboardUpdated(cancellationToken);
 
             return vehicleToUpdate.VehicleId;
         }

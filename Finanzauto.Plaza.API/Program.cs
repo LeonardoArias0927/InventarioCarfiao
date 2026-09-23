@@ -1,5 +1,6 @@
 using Finanzauto.Configuration.DatabaseProvider;
 using Finanzauto.Plaza.API.Configuration;
+using Finanzauto.Plaza.API.Hubs;
 using Finanzauto.Plaza.API.Middleware;
 using Finanzauto.Plaza.API.Services;
 using Finanzauto.Plaza.Application;
@@ -43,6 +44,8 @@ builder.Services.ConfigureSwagger();
 builder.Services.AddTransient<AppSettings, AppSettings>();
 builder.Services.AddTransient<JwtUtils>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+builder.Services.AddSignalR();
+builder.Services.AddScoped<IDashboardNotifier, DashboardNotifier>();
 
 builder.Services.Configure<CreditSimulatorSettings>(builder.Configuration.GetSection(nameof(CreditSimulatorSettings)));
 
@@ -85,6 +88,7 @@ app.UseMiddleware<JwtMiddleware>();
 app.UseCors("CorsPolicy");
 
 app.MapControllers();
+app.MapHub<DashboardHub>("/hubs/dashboard");
 
 //Executing database migrations while the application starts
 using (var scope = app.Services.CreateScope())

@@ -10,11 +10,13 @@ namespace Finanzauto.Plaza.Application.Features.HistoryLogs.Commands.Create
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUserService _currentUserService;
+        private readonly IDashboardNotifier _dashboardNotifier;
 
-        public CreateHistoryLogCommandHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUserService)
+        public CreateHistoryLogCommandHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUserService, IDashboardNotifier dashboardNotifier)
         {
             _unitOfWork = unitOfWork;
             _currentUserService = currentUserService;
+            _dashboardNotifier = dashboardNotifier;
         }
 
         public async Task<Unit> Handle(CreateHistoryLogCommand request, CancellationToken cancellationToken)
@@ -39,6 +41,8 @@ namespace Finanzauto.Plaza.Application.Features.HistoryLogs.Commands.Create
                 LicensePlate = request.LicensePlate,
                 VehicleId = vehicleId
             });
+
+            await _dashboardNotifier.NotifyDashboardUpdated(cancellationToken);
 
             return Unit.Value;
         }
