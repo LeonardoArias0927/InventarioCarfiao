@@ -46,6 +46,7 @@ builder.Services.AddTransient<JwtUtils>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddSignalR();
 builder.Services.AddScoped<IDashboardNotifier, DashboardNotifier>();
+builder.Services.AddScoped<IMinioService, MinioService>();
 
 builder.Services.Configure<CreditSimulatorSettings>(builder.Configuration.GetSection(nameof(CreditSimulatorSettings)));
 

@@ -61,6 +61,14 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
             {
                 b.ToTable("HistoryLogs");
             });
+
+            modelBuilder.Entity<VehicleDocument>(b =>
+            {
+                b.ToTable("VehicleDocuments");
+                b.HasOne(d => d.Vehicle)
+                    .WithMany()
+                    .HasForeignKey(d => d.VehicleId);
+            });
         }
 
         public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
@@ -118,5 +126,6 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
         public DbSet<Survey> Surveys { get; set; }
         public DbSet<SurveyClient> SurveyClients { get; set; }
         public DbSet<HistoryLog> HistoryLogs { get; set; }
+        public DbSet<VehicleDocument> VehicleDocuments { get; set; }
     }
 }
