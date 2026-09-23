@@ -46,6 +46,10 @@ builder.Services.AddTransient<JwtUtils>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddSignalR();
 builder.Services.AddScoped<IDashboardNotifier, DashboardNotifier>();
+builder.Services.AddSingleton<ILondonService>(sp => new LondonService(
+    new HttpClient(),
+    sp,
+    sp.GetRequiredService<ILogger<LondonService>>()));
 
 builder.Services.Configure<CreditSimulatorSettings>(builder.Configuration.GetSection(nameof(CreditSimulatorSettings)));
 

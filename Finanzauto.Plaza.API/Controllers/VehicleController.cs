@@ -1,4 +1,5 @@
-﻿using Finanzauto.Plaza.Application.Exceptions;
+﻿using Finanzauto.Plaza.Application.Contracts.Services;
+using Finanzauto.Plaza.Application.Exceptions;
 using Finanzauto.Plaza.Application.Features.Brands.Queries.GetAllBrandsQuery;
 using Finanzauto.Plaza.Application.Features.Cities.Queries.GetAllCitiesQuery;
 using Finanzauto.Plaza.Application.Features.Classes.Queries.GetAllClassesQuery;
@@ -45,6 +46,7 @@ namespace Finanzauto.Plaza.API.Controllers
     {
         private readonly IMediator _mediator;
         private readonly IHttpContextAccessor _context;
+        private readonly ILondonService _londonService;
         private string? _cachedApiKey;
         private string _apiKey
         {
@@ -66,11 +68,11 @@ namespace Finanzauto.Plaza.API.Controllers
             }
         }
 
-        public VehicleController(IMediator mediator, IHttpContextAccessor context)
+        public VehicleController(IMediator mediator, IHttpContextAccessor context, ILondonService londonService)
         {
             _mediator = mediator;
             _context = context;
-
+            _londonService = londonService;
         }
 
         [HttpGet("{id}")]
@@ -389,6 +391,13 @@ namespace Finanzauto.Plaza.API.Controllers
         {
             var conditions = await _mediator.Send(new GetAllConditionsQuery());
             return Ok(conditions);
+        }
+
+        [Authorize]
+        [HttpGet("GetLondonVehicleByPlate/{licensePlate}")]
+        public async Task<ActionResult> GetLondonVehicleByPlate(string licensePlate, CancellationToken cancellationToken)
+        {
+            return Ok(await _londonService.GetVehicleByPlateAsync(licensePlate, cancellationToken));
         }
 
         [HttpGet("/api/Master/GetTypeFuels")]
