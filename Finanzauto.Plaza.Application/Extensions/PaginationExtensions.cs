@@ -8,7 +8,7 @@ namespace Finanzauto.Plaza.Application.Extensions
     {
         public static async Task<PaginationVM<T>> ToPaginatedCollection<T>(this IQueryable<T> query, int pageIndex, int pageSize, CancellationToken cancellationToken) where T : class
         {
-            var data = await query.Skip(pageIndex - 1)
+            var data = await query.Skip((pageIndex - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync(cancellationToken);
 

@@ -108,8 +108,26 @@ namespace Finanzauto.Plaza.API.Services
 
         public async Task<JsonElement> GetVehicleByPlateAsync(string licensePlate, CancellationToken cancellationToken = default)
         {
+            return await GetJsonAsync($"{await GetBaseUrlAsync(cancellationToken)}/api/v1/external/vehicle/{Uri.EscapeDataString(licensePlate)}", $"el vehículo con placa {licensePlate}", cancellationToken);
+        }
+
+        public async Task<JsonElement> GetVehicleAuditLogsAsync(string licensePlate, int pageIndex, int pageSize, CancellationToken cancellationToken = default)
+        {
+            var baseUrl = await GetBaseUrlAsync(cancellationToken);
+            var url = $"{baseUrl}/api/v1/external/vehicle/{Uri.EscapeDataString(licensePlate)}/audit-logs?pageIndex={pageIndex}&pageSize={pageSize}";
+
+            return await GetJsonAsync(url, $"los audit-logs del vehículo {licensePlate}", cancellationToken);
+        }
+
+        private async Task<string> GetBaseUrlAsync(CancellationToken cancellationToken)
+        {
+            await GetTokenAsync(cancellationToken);
+            return _baseUrl!;
+        }
+
+        private async Task<JsonElement> GetJsonAsync(string url, string resourceDescription, CancellationToken cancellationToken)
+        {
             var token = await GetTokenAsync(cancellationToken);
-            var url = $"{_baseUrl}/api/v1/external/vehicle/{Uri.EscapeDataString(licensePlate)}";
 
             var response = await SendWithTokenAsync(url, token, cancellationToken);
 
@@ -122,7 +140,7 @@ namespace Finanzauto.Plaza.API.Services
             }
 
             if (response.StatusCode == HttpStatusCode.NotFound)
-                throw new NotFoundException($"No se encontró el vehículo con placa {licensePlate} en London");
+                throw new NotFoundException($"No se encontró {resourceDescription} en London");
 
             response.EnsureSuccessStatusCode();
 

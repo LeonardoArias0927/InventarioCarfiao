@@ -400,6 +400,17 @@ namespace Finanzauto.Plaza.API.Controllers
             return Ok(await _londonService.GetVehicleByPlateAsync(licensePlate, cancellationToken));
         }
 
+        [Authorize]
+        [HttpGet("GetLondonVehicleAuditLogs/{licensePlate}")]
+        public async Task<ActionResult> GetLondonVehicleAuditLogs(string licensePlate, [FromQuery] int pageIndex, [FromQuery] int pageSize, CancellationToken cancellationToken)
+        {
+            return Ok(await _londonService.GetVehicleAuditLogsAsync(
+                licensePlate,
+                pageIndex > 0 ? pageIndex : 1,
+                pageSize > 0 ? pageSize : 10,
+                cancellationToken));
+        }
+
         [HttpGet("/api/Master/GetTypeFuels")]
         public async Task<IActionResult> GetExternalTypeFuels()
         {
