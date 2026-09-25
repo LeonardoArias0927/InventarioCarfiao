@@ -10,12 +10,29 @@ using Finanzauto.Plaza.Identity.Persistence;
 using Finanzauto.Plaza.Infrastructure;
 using Finanzauto.Plaza.Infrastructure.Persistence;
 
+using Finanzauto.Plaza.API.Filters;
+
+using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.EntityFrameworkCore;
+
+using Serilog;
+using Serilog.Events;
 
 using WebsiteForms;
 using WebsiteForms.Helpers;
 
+//Serilog.Debugging.SelfLog.Enable(Console.Error); // descomentar si un sink no escribe
+
 var builder = WebApplication.CreateBuilder(args);
+
+// Logger bootstrap: captura fallos durante el arranque
+Log.Logger = new LoggerConfiguration()
+    .ReadFrom.Configuration(builder.Configuration)
+    .Enrich.FromLogContext()
+    .CreateLogger();
+
+builder.Host.UseSerilog((context, loggerConfig) =>
+    loggerConfig.ReadFrom.Configuration(context.Configuration));
 
 builder.Host.ConfigureAppConfiguration((hostingContext, config) =>
 {
@@ -36,7 +53,7 @@ builder.Configuration.AddSqlServer(builder.Configuration.GetConnectionString("Co
 
 // Add services to the container.
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddControllers();
+builder.Services.AddControllers(options => options.Filters.Add<LogActionFilter>());
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.ConfigureSwagger();
 
@@ -82,6 +99,32 @@ app.UseAuthentication();
 
 app.UseAuthorization();
 app.UseMiddleware<JwtMiddleware>();
+
+// Después de la autenticación: el User ya está resuelto
+app.UseMiddleware<LogUserNameMiddleware>();
+app.UseSerilogRequestLogging(options =>
+{
+    options.GetLevel = (httpContext, elapsed, ex) =>
+    {
+        if (ex is not null || httpContext.Response.StatusCode >= 500) return LogEventLevel.Error;
+        if (httpContext.Response.StatusCode >= 400) return LogEventLevel.Warning;
+        return LogEventLevel.Verbose; // < Information => los 2xx NO se persisten
+    };
+
+    options.MessageTemplate =
+        "{RemoteIpAddress} {RequestScheme} {RequestHost} {RequestMethod} {RequestPath} responded {StatusCode} in {Elapsed:0.0000} ms";
+
+    options.EnrichDiagnosticContext = (diagnosticContext, httpContext) =>
+    {
+        diagnosticContext.Set("RequestHost", httpContext.Request.Host.Value);
+        diagnosticContext.Set("RequestScheme", httpContext.Request.Scheme);
+        diagnosticContext.Set("RemoteIpAddress", httpContext.Connection.RemoteIpAddress?.ToString());
+        diagnosticContext.Set("RequestUrl", httpContext.Request.GetDisplayUrl());
+        diagnosticContext.Set("RequestMethod", httpContext.Request.Method);
+        diagnosticContext.Set("StatusCode", httpContext.Response.StatusCode);
+    };
+});
+
 app.UseCors("CorsPolicy");
 
 app.MapControllers();
@@ -109,4 +152,11 @@ using (var scope = app.Services.CreateScope())
 }
 
 
-app.Run();
+try
+{
+    app.Run();
+}
+finally
+{
+    Log.CloseAndFlush();
+}
