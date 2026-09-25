@@ -39,6 +39,11 @@ namespace Finanzauto.Plaza.API.Filters
 
         // Excluye archivos/streams (pesados o sensibles)
         private static List<object?> GetArguments(IEnumerable<object?> arguments) =>
-            arguments.Where(arg => arg is not null and not IFormFile and not IFormFileCollection and not Stream).ToList();
+            arguments.Where(arg =>
+            arg is not null and not IFormFile
+            and not IFormFileCollection
+            and not Stream
+            and not CancellationToken
+            ).ToList();
     }
 }
