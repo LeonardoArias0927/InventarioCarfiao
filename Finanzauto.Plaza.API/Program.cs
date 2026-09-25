@@ -1,6 +1,6 @@
 using Finanzauto.Configuration.DatabaseProvider;
 using Finanzauto.Plaza.API.Configuration;
-using Finanzauto.Plaza.API.Hubs;
+using Finanzauto.Plaza.API.Filters;
 using Finanzauto.Plaza.API.Middleware;
 using Finanzauto.Plaza.API.Services;
 using Finanzauto.Plaza.Application;
@@ -11,110 +11,157 @@ using Finanzauto.Plaza.Identity.Persistence;
 using Finanzauto.Plaza.Infrastructure;
 using Finanzauto.Plaza.Infrastructure.Persistence;
 
+using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.EntityFrameworkCore;
+
+using Serilog;
+using Serilog.Events;
 
 using WebsiteForms;
 using WebsiteForms.Helpers;
 
-var builder = WebApplication.CreateBuilder(args);
-
-builder.Host.ConfigureAppConfiguration((hostingContext, config) =>
+try
 {
-    var env = hostingContext.HostingEnvironment;
-    var envName = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIROMENT");
-    config.AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
-    .AddJsonFile($"appsettings.{envName}.json", optional: true, reloadOnChange: true);
-});
+    //Serilog.Debugging.SelfLog.Enable(Console.Error); // descomentar si un sink no escribe
 
-//var cultureInfo = new CultureInfo("es-CO");
-//cultureInfo.NumberFormat.CurrencySymbol = "$";
-//cultureInfo.NumberFormat.NumberDecimalSeparator = ",";
-//cultureInfo.NumberFormat.NumberGroupSeparator = ".";
+    var builder = WebApplication.CreateBuilder(args);
 
-//CultureInfo.DefaultThreadCurrentCulture = cultureInfo;
-//CultureInfo.DefaultThreadCurrentUICulture = cultureInfo;
-builder.Configuration.AddSqlServer(builder.Configuration.GetConnectionString("ConnectionString"), "p.Configurations", TimeSpan.FromSeconds(5));
+    // Logger bootstrap: captura fallos durante el arranque
+    Log.Logger = new LoggerConfiguration()
+        .ReadFrom.Configuration(builder.Configuration)
+        .Enrich.FromLogContext()
+        .CreateLogger();
 
-// Add services to the container.
-builder.Services.AddHttpContextAccessor();
-builder.Services.AddControllers();
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.ConfigureSwagger();
+    Log.Information("Starting up the application");
 
-builder.Services.AddTransient<AppSettings, AppSettings>();
-builder.Services.AddTransient<JwtUtils>();
-builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
-builder.Services.AddSignalR();
-builder.Services.AddScoped<IDashboardNotifier, DashboardNotifier>();
-builder.Services.AddSingleton<ILondonService>(sp => new LondonService(
-    new HttpClient(),
-    sp,
-    sp.GetRequiredService<ILogger<LondonService>>()));
+    builder.Host.UseSerilog((context, loggerConfig) =>
+        loggerConfig.ReadFrom.Configuration(context.Configuration));
 
-builder.Services.Configure<CreditSimulatorSettings>(builder.Configuration.GetSection(nameof(CreditSimulatorSettings)));
-
-builder.Services.AddInfrastructureServices(builder.Configuration);
-builder.Services.AddApplicationServices();
-builder.Services.ConfigureIdentityServices(builder.Configuration);
-
-
-
-var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>();
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("CorsPolicy", builder => builder
-    .WithOrigins(allowedOrigins)
-    .AllowAnyMethod()
-    .AllowAnyHeader()
-    );
-});
-
-var app = builder.Build();
-
-// Configure the HTTP request pipeline.
-if (!app.Environment.IsDevelopment())
-{
-}
-
-app.UseSwagger();
-app.UseSwaggerUI(options =>
-{
-    options.SwaggerEndpoint("./v1/swagger.json", "Plaza API V1");
-});
-
-
-app.UseMiddleware<ExceptionMiddleware>();
-
-app.UseAuthentication();
-
-app.UseAuthorization();
-app.UseMiddleware<JwtMiddleware>();
-app.UseCors("CorsPolicy");
-
-app.MapControllers();
-app.MapHub<DashboardHub>("/hubs/dashboard");
-
-//Executing database migrations while the application starts
-using (var scope = app.Services.CreateScope())
-{
-    var service = scope.ServiceProvider;
-    var loggerFactory = service.GetRequiredService<ILoggerFactory>();
-    try
+    builder.Host.ConfigureAppConfiguration((hostingContext, config) =>
     {
-        var context = service.GetRequiredService<PlazaDbContext>();
-        await context.Database.MigrateAsync();
-        await PlazaDbContextSeed.SeedAsync(context, loggerFactory);
+        var env = hostingContext.HostingEnvironment;
+        var envName = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIROMENT");
+        config.AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
+        .AddJsonFile($"appsettings.{envName}.json", optional: true, reloadOnChange: true);
+    });
 
-        var contextIdentity = service.GetRequiredService<PlazaIdentityContext>();
-        await contextIdentity.Database.MigrateAsync();
+    //var cultureInfo = new CultureInfo("es-CO");
+    //cultureInfo.NumberFormat.CurrencySymbol = "$";
+    //cultureInfo.NumberFormat.NumberDecimalSeparator = ",";
+    //cultureInfo.NumberFormat.NumberGroupSeparator = ".";
 
-    }
-    catch (Exception ex)
+    //CultureInfo.DefaultThreadCurrentCulture = cultureInfo;
+    //CultureInfo.DefaultThreadCurrentUICulture = cultureInfo;
+    builder.Configuration.AddSqlServer(builder.Configuration.GetConnectionString("ConnectionString"), "p.Configurations", TimeSpan.FromSeconds(5));
+
+    // Add services to the container.
+    builder.Services.AddHttpContextAccessor();
+    builder.Services.AddControllers(options => options.Filters.Add<LogActionFilter>());
+    builder.Services.AddEndpointsApiExplorer();
+    builder.Services.ConfigureSwagger();
+
+    builder.Services.AddTransient<AppSettings, AppSettings>();
+    builder.Services.AddTransient<JwtUtils>();
+    builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+
+    builder.Services.Configure<CreditSimulatorSettings>(builder.Configuration.GetSection(nameof(CreditSimulatorSettings)));
+
+    builder.Services.AddInfrastructureServices(builder.Configuration);
+    builder.Services.AddApplicationServices();
+    builder.Services.ConfigureIdentityServices(builder.Configuration);
+
+
+
+    var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>();
+    builder.Services.AddCors(options =>
     {
-        var logger = loggerFactory.CreateLogger<Program>();
-        logger.LogError(ex, "Migration error");
+        options.AddPolicy("CorsPolicy", builder => builder
+        .WithOrigins(allowedOrigins)
+        .AllowAnyMethod()
+        .AllowAnyHeader()
+        );
+    });
+
+    var app = builder.Build();
+
+    // Configure the HTTP request pipeline.
+    if (!app.Environment.IsDevelopment())
+    {
     }
+
+    app.UseSwagger();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("./v1/swagger.json", "Plaza API V1");
+    });
+
+
+    app.UseMiddleware<ExceptionMiddleware>();
+
+    app.UseAuthentication();
+
+    app.UseAuthorization();
+    app.UseMiddleware<JwtMiddleware>();
+
+    // Después de la autenticación: el User ya está resuelto
+    app.UseMiddleware<LogUserNameMiddleware>();
+    app.UseSerilogRequestLogging(options =>
+    {
+        options.GetLevel = (httpContext, elapsed, ex) =>
+        {
+            if (ex is not null || httpContext.Response.StatusCode >= 500) return LogEventLevel.Error;
+            if (httpContext.Response.StatusCode >= 400) return LogEventLevel.Warning;
+            return LogEventLevel.Verbose; // < Information => los 2xx NO se persisten
+        };
+
+        options.MessageTemplate =
+            "{RemoteIpAddress} {RequestScheme} {RequestHost} {RequestMethod} {RequestPath} responded {StatusCode} in {Elapsed:0.0000} ms";
+
+        options.EnrichDiagnosticContext = (diagnosticContext, httpContext) =>
+        {
+            diagnosticContext.Set("RequestHost", httpContext.Request.Host.Value);
+            diagnosticContext.Set("RequestScheme", httpContext.Request.Scheme);
+            diagnosticContext.Set("RemoteIpAddress", httpContext.Connection.RemoteIpAddress?.ToString());
+            diagnosticContext.Set("RequestUrl", httpContext.Request.GetDisplayUrl());
+            diagnosticContext.Set("RequestMethod", httpContext.Request.Method);
+            diagnosticContext.Set("StatusCode", httpContext.Response.StatusCode);
+        };
+    });
+
+    app.UseCors("CorsPolicy");
+
+    app.MapControllers();
+
+    //Executing database migrations while the application starts
+    using (var scope = app.Services.CreateScope())
+    {
+        var service = scope.ServiceProvider;
+        var loggerFactory = service.GetRequiredService<ILoggerFactory>();
+        try
+        {
+            var context = service.GetRequiredService<PlazaDbContext>();
+            await context.Database.MigrateAsync();
+            await PlazaDbContextSeed.SeedAsync(context, loggerFactory);
+
+            var contextIdentity = service.GetRequiredService<PlazaIdentityContext>();
+            await contextIdentity.Database.MigrateAsync();
+
+        }
+        catch (Exception ex)
+        {
+            var logger = loggerFactory.CreateLogger<Program>();
+            logger.LogError(ex, "Migration error");
+        }
+    }
+
+    app.Run();
 }
-
-
-app.Run();
+catch (Exception exe)
+{
+    Log.Fatal(exe, "There was a problem starting the application");
+    throw;
+}
+finally
+{
+    Log.CloseAndFlush();
+}

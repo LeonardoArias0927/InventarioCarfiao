@@ -61,6 +61,27 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
             {
                 b.ToTable("HistoryLogs");
             });
+
+            modelBuilder.Entity<SystemLog>(b =>
+            {
+                b.ToTable("Logs");
+                b.HasKey(x => x.Id);
+                b.Property(x => x.Id).ValueGeneratedOnAdd();
+                b.Property(x => x.Message).HasColumnType("nvarchar(max)");
+                b.Property(x => x.Level).HasColumnType("nvarchar(max)");
+                b.Property(x => x.Exception).HasColumnType("nvarchar(max)");
+                b.Property(x => x.LogEvent).HasColumnType("nvarchar(max)");
+                b.Property(x => x.UserName).HasMaxLength(200);
+                b.Property(x => x.RequestMethod).HasMaxLength(50);
+                b.Property(x => x.RequestUrl).HasMaxLength(1000);
+                b.Property(x => x.RequestPath).HasMaxLength(800);
+                b.Property(x => x.ClientIp).HasMaxLength(45);
+                b.HasIndex(x => x.TimeStamp);
+                b.HasIndex(x => x.ClientIp);
+                b.HasIndex(x => x.UserId);
+                b.HasIndex(x => x.UserName);
+                b.HasIndex(x => x.StatusCode);
+            });
         }
 
         public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
@@ -118,5 +139,6 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
         public DbSet<Survey> Surveys { get; set; }
         public DbSet<SurveyClient> SurveyClients { get; set; }
         public DbSet<HistoryLog> HistoryLogs { get; set; }
+        public DbSet<SystemLog> SystemLogs { get; set; }
     }
 }
