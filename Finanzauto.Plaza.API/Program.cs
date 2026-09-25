@@ -1,6 +1,7 @@
 using Finanzauto.Configuration.DatabaseProvider;
 using Finanzauto.Plaza.API.Configuration;
 using Finanzauto.Plaza.API.Filters;
+using Finanzauto.Plaza.API.Hubs;
 using Finanzauto.Plaza.API.Middleware;
 using Finanzauto.Plaza.API.Services;
 using Finanzauto.Plaza.Application;
@@ -64,13 +65,19 @@ try
     builder.Services.AddTransient<JwtUtils>();
     builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
+    builder.Services.AddSignalR();
+    builder.Services.AddScoped<IDashboardNotifier, DashboardNotifier>();
+
     builder.Services.Configure<CreditSimulatorSettings>(builder.Configuration.GetSection(nameof(CreditSimulatorSettings)));
 
     builder.Services.AddInfrastructureServices(builder.Configuration);
     builder.Services.AddApplicationServices();
     builder.Services.ConfigureIdentityServices(builder.Configuration);
 
-
+    builder.Services.AddSingleton<ILondonService>(sp => new LondonService(
+    new HttpClient(),
+    sp,
+    sp.GetRequiredService<ILogger<LondonService>>()));
 
     var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>();
     builder.Services.AddCors(options =>
@@ -131,6 +138,7 @@ try
     app.UseCors("CorsPolicy");
 
     app.MapControllers();
+    app.MapHub<DashboardHub>("/hubs/dashboard");
 
     //Executing database migrations while the application starts
     using (var scope = app.Services.CreateScope())
