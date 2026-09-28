@@ -1,5 +1,6 @@
 ﻿using Finanzauto.Plaza.Application.Contracts.Persistence;
 using Finanzauto.Plaza.Application.Contracts.Services;
+using Finanzauto.Plaza.Application.Exceptions;
 using Finanzauto.Plaza.Domain;
 
 using MediatR;
@@ -21,6 +22,13 @@ namespace Finanzauto.Plaza.Application.Features.HistoryLogs.Commands.Create
 
         public async Task<Unit> Handle(CreateHistoryLogCommand request, CancellationToken cancellationToken)
         {
+            var validator = new CreateHistoryLogCommandValidator();
+
+            var result = validator.Validate(request);
+
+            if (!result.IsValid)
+                throw new BadRequestException($"Existen errores de validación: {result.Errors?.Select(_ => _.ErrorMessage)}");
+
             Guid? vehicleId = null;
 
             if (!string.IsNullOrEmpty(request.LicensePlate))

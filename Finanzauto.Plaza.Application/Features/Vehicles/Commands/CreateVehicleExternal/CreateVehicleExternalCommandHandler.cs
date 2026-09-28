@@ -25,6 +25,13 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicleE
 
         public async Task<Unit> Handle(CreateVehicleExternalCommand request, CancellationToken cancellationToken)
         {
+            var validator = new CreateVehicleExternalCommandValidator();
+
+            var result = validator.Validate(request);
+
+            if (!result.IsValid)
+                throw new BadRequestException($"Existen errores de validación: {result.Errors?.Select(_ => _.ErrorMessage)}");
+
             var spec = new VehiclesWithRelatedDataSpecification(new VehiclesWithRelatedDataSpecificationParams() { LicencePlate = request.LicensePlate });
             var vehicleExist = await _unitOfWork.Repository<Vehicle>().GetAllWithSpec(spec);
 
