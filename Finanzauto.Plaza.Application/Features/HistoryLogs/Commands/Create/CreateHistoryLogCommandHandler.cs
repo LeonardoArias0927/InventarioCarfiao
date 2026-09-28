@@ -27,7 +27,7 @@ namespace Finanzauto.Plaza.Application.Features.HistoryLogs.Commands.Create
             var result = validator.Validate(request);
 
             if (!result.IsValid)
-                throw new BadRequestException($"Existen errores de validación: {result.Errors?.Select(_ => _.ErrorMessage)}");
+                throw new BadRequestException($"Existen errores de validación: {string.Join(", ", result.Errors?.Select(_ => _.ErrorMessage))}");
 
             Guid? vehicleId = null;
 

@@ -30,7 +30,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicleE
             var result = validator.Validate(request);
 
             if (!result.IsValid)
-                throw new BadRequestException($"Existen errores de validación: {result.Errors?.Select(_ => _.ErrorMessage)}");
+                throw new BadRequestException($"Existen errores de validación: {string.Join(", ", result.Errors?.Select(_ => _.ErrorMessage))}");
 
             var spec = new VehiclesWithRelatedDataSpecification(new VehiclesWithRelatedDataSpecificationParams() { LicencePlate = request.LicensePlate });
             var vehicleExist = await _unitOfWork.Repository<Vehicle>().GetAllWithSpec(spec);
