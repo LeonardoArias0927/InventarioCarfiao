@@ -45,6 +45,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicleE
 
             #region Map values
 
+            vehicleEntity.CreatedFromExternalSource = true;
             vehicleEntity.Brand = request.Brand ?? string.Empty;
             vehicleEntity.BrandId = string.Empty;
             vehicleEntity.Line = request.Line ?? string.Empty;
