@@ -36,8 +36,8 @@ namespace Finanzauto.Plaza.API.Controllers
             [FromQuery] string? licensePlate
         ) => Ok(await _sender.Send(new GetHistoryLogsByVehicleQuery()
         {
-            PageIndex = pageIndex,
-            PageSize = pageSize,
+            PageIndex = pageIndex > 0 ? pageIndex : 1,
+            PageSize = pageSize > 0 ? pageSize : 10,
             LicensePlate = licensePlate,
             VehicleId = vehicleId
         }));

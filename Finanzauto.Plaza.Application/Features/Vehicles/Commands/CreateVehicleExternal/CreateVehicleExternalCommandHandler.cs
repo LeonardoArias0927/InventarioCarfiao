@@ -25,6 +25,13 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicleE
 
         public async Task<Unit> Handle(CreateVehicleExternalCommand request, CancellationToken cancellationToken)
         {
+            var validator = new CreateVehicleExternalCommandValidator();
+
+            var result = validator.Validate(request);
+
+            if (!result.IsValid)
+                throw new BadRequestException($"Existen errores de validación: {string.Join(", ", result.Errors?.Select(_ => _.ErrorMessage))}");
+
             var spec = new VehiclesWithRelatedDataSpecification(new VehiclesWithRelatedDataSpecificationParams() { LicencePlate = request.LicensePlate });
             var vehicleExist = await _unitOfWork.Repository<Vehicle>().GetAllWithSpec(spec);
 
@@ -38,6 +45,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicleE
 
             #region Map values
 
+            vehicleEntity.CreatedFromExternalSource = true;
             vehicleEntity.Brand = request.Brand ?? string.Empty;
             vehicleEntity.BrandId = string.Empty;
             vehicleEntity.Line = request.Line ?? string.Empty;
