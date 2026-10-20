@@ -1,5 +1,5 @@
-﻿using Finanzauto.Plaza.Application.Exceptions;
-using Finanzauto.Plaza.Application.Features.Configurations.Queries.GetConfigurationByKey;
+﻿using Finanzauto.Plaza.API.Filters;
+using Finanzauto.Plaza.Application.Exceptions;
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
 using Finanzauto.Plaza.Application.Features.VehicleFeatures.Common.UpdateVehicleFeature;
 using Finanzauto.Plaza.Application.Features.VehicleFeatures.Queries.GetAllVehicleFeaturesQuery;
@@ -14,19 +14,16 @@ namespace Finanzauto.Plaza.API.Controllers
     public class FeatureController : Controller
     {
         private readonly IMediator _mediator;
-        private readonly string _apiKey;
 
         public FeatureController(IMediator mediator)
         {
             _mediator = mediator;
-            _apiKey = _mediator.Send(new GetConfigurationByKeyQuery("ApiKey")).Result.Value;
         }
 
         [HttpGet]
-        public async Task<ActionResult<List<FeatureVM>>> GetAllVehicleFeatures([FromHeader] string apiKey)
+        [ApiKey]
+        public async Task<ActionResult<List<FeatureVM>>> GetAllVehicleFeatures()
         {
-            if (_apiKey != apiKey)
-                throw new BadRequestException("apikey no valida.");
             var VehicleFeatures = await _mediator.Send(new GetAllVehicleFeaturesQuery());
             return Ok(VehicleFeatures);
         }

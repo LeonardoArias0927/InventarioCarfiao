@@ -1,5 +1,5 @@
-﻿using Finanzauto.Plaza.Application.Exceptions;
-using Finanzauto.Plaza.Application.Features.Configurations.Queries.GetConfigurationByKey;
+﻿using Finanzauto.Plaza.API.Filters;
+using Finanzauto.Plaza.Application.Exceptions;
 using Finanzauto.Plaza.Application.Features.Images.Commands.DeleteImage;
 using Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages;
 using Finanzauto.Plaza.Application.Features.Images.Commands.UploadImagesDetailsRequests;
@@ -23,31 +23,26 @@ namespace Finanzauto.Plaza.API.Controllers
     public class ImageController : Controller
     {
         private readonly IMediator _mediator;
-        private readonly string _apiKey;
         private readonly IHostingEnvironment _env;
 
         public ImageController(IMediator mediator, IHostingEnvironment env)
         {
             _mediator = mediator;
-            _apiKey = _mediator.Send(new GetConfigurationByKeyQuery("ApiKey")).Result.Value;
             _env = env;
         }
 
         [HttpGet("{vehicleId}")]
-        public async Task<ActionResult<List<ImageVM>>> GetImagesVehicle(Guid vehicleId, [FromHeader] string apiKey)
+        [ApiKey]
+        public async Task<ActionResult<List<ImageVM>>> GetImagesVehicle(Guid vehicleId)
         {
-            if (_apiKey != apiKey)
-                throw new BadRequestException("apikey no valida.");
             return await _mediator.Send(new GetImagesByVehicleIdQuery(vehicleId));
         }
 
         private const string MimeType = "application/octet-stream";
         [HttpGet("GetFileImage/{fileName}")]
-        public async Task<ActionResult<Object>> GetImageVehicle(string fileName, [FromHeader] string apiKey)
+        [ApiKey]
+        public async Task<ActionResult<Object>> GetImageVehicle(string fileName)
         {
-            if (_apiKey != apiKey)
-                throw new BadRequestException("apikey no valida.");
-
             var path = Path.Combine(Directory.GetCurrentDirectory(), "ImagesVehicle", fileName);
             bool fileExist = _File.File.Exists(path);
             if (!fileExist)
