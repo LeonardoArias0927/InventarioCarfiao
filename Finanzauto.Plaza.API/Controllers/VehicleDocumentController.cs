@@ -1,6 +1,7 @@
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
 using Finanzauto.Plaza.Application.Features.VehicleDocuments.Commands.DeleteVehicleDocument;
 using Finanzauto.Plaza.Application.Features.VehicleDocuments.Commands.UploadVehicleDocument;
+using Finanzauto.Plaza.Application.Features.VehicleDocuments.Queries.GetUnifiedVehicleDocuments;
 using Finanzauto.Plaza.Application.Features.VehicleDocuments.Queries.GetVehicleDocuments;
 using Finanzauto.Plaza.Application.Features.VehicleDocuments.Queries.GetVehicleDocumentUrl;
 
@@ -27,6 +28,12 @@ namespace Finanzauto.Plaza.API.Controllers
         public async Task<ActionResult<List<VehicleDocumentVm>>> GetVehicleDocuments(Guid vehicleId, CancellationToken cancellationToken)
         {
             return Ok(await _mediator.Send(new GetVehicleDocumentsQuery { VehicleId = vehicleId }, cancellationToken));
+        }
+
+        [HttpGet("{vehicleId}/all")]
+        public async Task<ActionResult<List<UnifiedVehicleDocumentVm>>> GetUnifiedVehicleDocuments(Guid vehicleId, CancellationToken cancellationToken)
+        {
+            return Ok(await _mediator.Send(new GetUnifiedVehicleDocumentsQuery { VehicleId = vehicleId }, cancellationToken));
         }
 
         [HttpGet("{id}/url")]

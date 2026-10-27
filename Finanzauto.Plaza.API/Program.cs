@@ -27,6 +27,9 @@ try
 
     var builder = WebApplication.CreateBuilder(args);
 
+    // Config local (no versionada): secretos y overrides de la maquina de cada dev
+    builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
+
     // Logger bootstrap: captura fallos durante el arranque
     Log.Logger = new LoggerConfiguration()
         .ReadFrom.Configuration(builder.Configuration)
@@ -46,10 +49,10 @@ builder.Services.AddScoped<IMinioService, MinioService>();
 
     builder.Host.ConfigureAppConfiguration((hostingContext, config) =>
     {
-        var env = hostingContext.HostingEnvironment;
-        var envName = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIROMENT");
+        var envName = hostingContext.HostingEnvironment.EnvironmentName;
         config.AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
-        .AddJsonFile($"appsettings.{envName}.json", optional: true, reloadOnChange: true);
+        .AddJsonFile($"appsettings.{envName}.json", optional: true, reloadOnChange: true)
+        .AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
     });
 
     //var cultureInfo = new CultureInfo("es-CO");
@@ -92,6 +95,7 @@ builder.Services.AddScoped<IMinioService, MinioService>();
         .WithOrigins(allowedOrigins)
         .AllowAnyMethod()
         .AllowAnyHeader()
+        .AllowCredentials()
         );
     });
 
@@ -145,6 +149,7 @@ builder.Services.AddScoped<IMinioService, MinioService>();
 
     app.MapControllers();
     app.MapHub<DashboardHub>("/hubs/dashboard");
+    app.MapHub<DashboardHub>("/api/hubs/dashboard");
 
     //Executing database migrations while the application starts
     using (var scope = app.Services.CreateScope())

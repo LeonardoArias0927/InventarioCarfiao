@@ -1,0 +1,19 @@
+namespace Finanzauto.Plaza.Application.Features.Shared.VMs
+{
+    /// <summary>
+    /// Documento de vehículo unificado entre los orígenes MinIO (Plaza) y London.
+    /// </summary>
+    public class UnifiedVehicleDocumentVm
+    {
+        /// <summary>Id del registro en P.VehicleDocuments. 0 cuando proviene de London.</summary>
+        public int Id { get; set; }
+        public Guid VehicleId { get; set; }
+        public string? FileName { get; set; }
+        public string? ContentType { get; set; }
+        /// <summary>Contenido del archivo (base64) cuando el origen lo entrega; vacío para MinIO.</summary>
+        public string? Content { get; set; }
+        public DateTime? CreatedDate { get; set; }
+        /// <summary>"Plaza" (MinIO) o "London".</summary>
+        public string Source { get; set; } = string.Empty;
+    }
+}
