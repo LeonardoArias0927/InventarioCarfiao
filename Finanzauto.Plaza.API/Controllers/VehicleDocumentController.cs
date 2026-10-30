@@ -2,6 +2,7 @@ using Finanzauto.Plaza.Application.Features.Shared.VMs;
 using Finanzauto.Plaza.Application.Features.VehicleDocuments.Commands.DeleteVehicleDocument;
 using Finanzauto.Plaza.Application.Features.VehicleDocuments.Commands.UploadVehicleDocument;
 using Finanzauto.Plaza.Application.Features.VehicleDocuments.Queries.GetUnifiedVehicleDocuments;
+using Finanzauto.Plaza.Application.Features.VehicleDocuments.Queries.GetVehicleDocumentFile;
 using Finanzauto.Plaza.Application.Features.VehicleDocuments.Queries.GetVehicleDocuments;
 using Finanzauto.Plaza.Application.Features.VehicleDocuments.Queries.GetVehicleDocumentUrl;
 
@@ -31,9 +32,16 @@ namespace Finanzauto.Plaza.API.Controllers
         }
 
         [HttpGet("{vehicleId}/all")]
-        public async Task<ActionResult<List<UnifiedVehicleDocumentVm>>> GetUnifiedVehicleDocuments(Guid vehicleId, CancellationToken cancellationToken)
+        public async Task<ActionResult<List<UnifiedVehicleDocumentVm>>> GetUnifiedVehicleDocuments(Guid vehicleId, [FromQuery] string? concept, CancellationToken cancellationToken)
         {
-            return Ok(await _mediator.Send(new GetUnifiedVehicleDocumentsQuery { VehicleId = vehicleId }, cancellationToken));
+            return Ok(await _mediator.Send(new GetUnifiedVehicleDocumentsQuery { VehicleId = vehicleId, Concept = concept }, cancellationToken));
+        }
+
+        [HttpGet("{id}/download")]
+        public async Task<ActionResult> DownloadDocument(int id, CancellationToken cancellationToken)
+        {
+            var (file, mimeType, fileName) = await _mediator.Send(new GetVehicleDocumentFileQuery { Id = id }, cancellationToken);
+            return File(file, mimeType, fileName);
         }
 
         [HttpGet("{id}/url")]

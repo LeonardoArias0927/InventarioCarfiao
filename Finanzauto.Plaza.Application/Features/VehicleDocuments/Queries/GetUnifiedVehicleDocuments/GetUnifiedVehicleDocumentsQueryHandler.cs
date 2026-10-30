@@ -28,6 +28,7 @@ namespace Finanzauto.Plaza.Application.Features.VehicleDocuments.Queries.GetUnif
         private static readonly string[] ContentTypeKeys = { "contentType", "mimeType", "mediaType" };
         private static readonly string[] ContentKeys = { "content", "base64", "contentBase64", "fileContent", "data" };
         private static readonly string[] ExtensionKeys = { "extension", "fileExtension" };
+        private static readonly string[] ConceptKeys = { "concept", "conceptType", "conceptName", "documentType", "type", "tipo", "category" };
 
         public GetUnifiedVehicleDocumentsQueryHandler(
             IUnitOfWork unitOfWork,
@@ -62,7 +63,8 @@ namespace Finanzauto.Plaza.Application.Features.VehicleDocuments.Queries.GetUnif
                     ContentType = d.ContentType,
                     Content = string.Empty,
                     CreatedDate = d.CreatedDate,
-                    Source = "Plaza"
+                    Concept = d.Concept,
+                    Source = "Inventario/Equirent"
                 })
                 .ToListAsync(cancellationToken);
 
@@ -70,6 +72,8 @@ namespace Finanzauto.Plaza.Application.Features.VehicleDocuments.Queries.GetUnif
 
             return plazaDocuments
                 .Concat(londonDocuments)
+                .Where(d => string.IsNullOrWhiteSpace(request.Concept)
+                    || string.Equals(d.Concept, request.Concept, StringComparison.OrdinalIgnoreCase))
                 .OrderByDescending(d => d.CreatedDate ?? DateTime.MinValue)
                 .ToList();
         }
@@ -110,6 +114,7 @@ namespace Finanzauto.Plaza.Application.Features.VehicleDocuments.Queries.GetUnif
                     ContentType = GetString(item, ContentTypeKeys),
                     Content = GetString(item, ContentKeys) ?? string.Empty,
                     CreatedDate = null,
+                    Concept = GetString(item, ConceptKeys),
                     Source = "London"
                 });
             }

@@ -7,5 +7,6 @@ namespace Finanzauto.Plaza.Application.Features.VehicleDocuments.Queries.GetUnif
     public class GetUnifiedVehicleDocumentsQuery : IRequest<List<UnifiedVehicleDocumentVm>>
     {
         public Guid VehicleId { get; set; }
+        public string? Concept { get; set; }
     }
 }

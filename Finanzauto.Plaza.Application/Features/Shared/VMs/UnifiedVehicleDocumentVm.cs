@@ -13,7 +13,9 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
         /// <summary>Contenido del archivo (base64) cuando el origen lo entrega; vacío para MinIO.</summary>
         public string? Content { get; set; }
         public DateTime? CreatedDate { get; set; }
-        /// <summary>"Plaza" (MinIO) o "London".</summary>
+        /// <summary>Concepto/tipo del documento (P.VehicleDocuments.Concept o el campo equivalente en London).</summary>
+        public string? Concept { get; set; }
+        /// <summary>"Inventario/Equirent" (MinIO) o "London".</summary>
         public string Source { get; set; } = string.Empty;
     }
 }

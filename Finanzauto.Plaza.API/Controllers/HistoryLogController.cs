@@ -1,5 +1,6 @@
 ﻿using Finanzauto.Plaza.Application.Features.HistoryLogs.Commands.Create;
 using Finanzauto.Plaza.Application.Features.HistoryLogs.Querys.HistoryLogsPaginated;
+using Finanzauto.Plaza.Application.Features.HistoryLogs.Querys.UnifiedHistoryLogsPaginated;
 
 using MediatR;
 
@@ -35,6 +36,20 @@ namespace Finanzauto.Plaza.API.Controllers
             [FromQuery] Guid? vehicleId,
             [FromQuery] string? licensePlate
         ) => Ok(await _sender.Send(new GetHistoryLogsByVehicleQuery()
+        {
+            PageIndex = pageIndex > 0 ? pageIndex : 1,
+            PageSize = pageSize > 0 ? pageSize : 10,
+            LicensePlate = licensePlate,
+            VehicleId = vehicleId
+        }));
+
+        [HttpGet("unified")]
+        public async Task<ActionResult> GetUnifiedHistoryLogs(
+            [FromQuery] int pageIndex,
+            [FromQuery] int pageSize,
+            [FromQuery] Guid? vehicleId,
+            [FromQuery] string? licensePlate
+        ) => Ok(await _sender.Send(new GetUnifiedHistoryLogsByVehicleQuery()
         {
             PageIndex = pageIndex > 0 ? pageIndex : 1,
             PageSize = pageSize > 0 ? pageSize : 10,

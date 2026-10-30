@@ -110,6 +110,36 @@ namespace Finanzauto.Plaza.API.Services
                 .WithExpiry(expiryInSeconds));
         }
 
+        public async Task<(Stream file, string contentType)> DownloadFileAsync(string objectKey, CancellationToken cancellationToken = default)
+        {
+            var (client, bucket) = await GetClientAsync();
+
+            var memoryStream = new MemoryStream();
+            try
+            {
+                await client.GetObjectAsync(new GetObjectArgs()
+                    .WithBucket(bucket)
+                    .WithObject(objectKey)
+                    .WithCallbackStream(async (stream, ct) =>
+                    {
+                        await stream.CopyToAsync(memoryStream, ct);
+                    }), cancellationToken);
+
+                var stat = await client.StatObjectAsync(new StatObjectArgs()
+                    .WithBucket(bucket)
+                    .WithObject(objectKey), cancellationToken);
+
+                memoryStream.Position = 0;
+                return (memoryStream, stat?.ContentType ?? "application/octet-stream");
+            }
+            catch (Exception ex)
+            {
+                memoryStream.Dispose();
+                _logger.LogError(ex, "Error descargando {ObjectKey} del bucket {Bucket} de MinIO", objectKey, bucket);
+                throw new BadRequestException($"No fue posible descargar el documento del gestor documental: {ex.Message}");
+            }
+        }
+
         public async Task DeleteFileAsync(string objectKey, CancellationToken cancellationToken = default)
         {
             var (client, bucket) = await GetClientAsync();
