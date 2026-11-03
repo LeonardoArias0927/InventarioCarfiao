@@ -137,11 +137,12 @@ namespace Finanzauto.Plaza.Application.Features.HistoryLogs.Querys.UnifiedHistor
             try
             {
                 var users = (await _authService.GetUsers(null!))
-                    .ToDictionary(u => u.Id, u => $"{u.Name} {u.LastName}".Trim());
+                    .Where(u => Guid.TryParse(u.Id, out _))
+                    .ToDictionary(u => Guid.Parse(u.Id), u => $"{u.Name} {u.LastName}".Trim());
 
                 foreach (var log in logs)
                 {
-                    if (!string.IsNullOrEmpty(log.User) && users.TryGetValue(log.User, out var name))
+                    if (Guid.TryParse(log.User, out var id) && users.TryGetValue(id, out var name))
                         log.UserName = name;
                 }
             }
