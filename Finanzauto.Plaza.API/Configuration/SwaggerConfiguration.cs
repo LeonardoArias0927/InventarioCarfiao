@@ -1,7 +1,7 @@
 ﻿using Finanzauto.Plaza.API.Filters;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Localization;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.SwaggerGen;
 using System.Globalization;
 
@@ -22,19 +22,13 @@ namespace Finanzauto.Plaza.API.Configuration
                     Type = SecuritySchemeType.Http,
                     Description = "Put **_ONLY_** your JWT Bearer token on textbox below!",
 
-                    Reference = new OpenApiReference
-                    {
-                        Id = JwtBearerDefaults.AuthenticationScheme,
-                        Type = ReferenceType.SecurityScheme
-                    }
-
                 };
 
-                options.AddSecurityDefinition(jwtSecurityScheme.Reference.Id, jwtSecurityScheme);
+                options.AddSecurityDefinition(JwtBearerDefaults.AuthenticationScheme, jwtSecurityScheme);
 
-                options.AddSecurityRequirement(new OpenApiSecurityRequirement
+                options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
                 {
-                    { jwtSecurityScheme, Array.Empty<string>() }
+                    [new OpenApiSecuritySchemeReference(JwtBearerDefaults.AuthenticationScheme, document)] = []
                 });
 
                 options.SwaggerDoc("v1", new OpenApiInfo
@@ -64,13 +58,13 @@ namespace Finanzauto.Plaza.API.Configuration
             if (!context.MethodInfo.GetCustomAttributes(true).OfType<ApiKeyAttribute>().Any())
                 return;
 
-            operation.Parameters ??= new List<OpenApiParameter>();
+            operation.Parameters ??= new List<IOpenApiParameter>();
             operation.Parameters.Add(new OpenApiParameter
             {
                 Name = "apiKey",
                 In = ParameterLocation.Header,
                 Required = true,
-                Schema = new OpenApiSchema { Type = "string" }
+                Schema = new OpenApiSchema { Type = JsonSchemaType.String }
             });
         }
     }

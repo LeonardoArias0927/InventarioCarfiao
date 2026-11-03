@@ -22,7 +22,7 @@ namespace Finanzauto.Plaza.Application.Features.VehicleDocuments.Commands.Delete
             _logger = logger;
         }
 
-        public async Task<Unit> Handle(DeleteVehicleDocumentCommand request, CancellationToken cancellationToken)
+        public async Task Handle(DeleteVehicleDocumentCommand request, CancellationToken cancellationToken)
         {
             var document = await _unitOfWork.Repository<VehicleDocument>().GetByIdAsync(request.Id);
 
@@ -41,7 +41,7 @@ namespace Finanzauto.Plaza.Application.Features.VehicleDocuments.Commands.Delete
                 _logger.LogError(ex, "No fue posible eliminar el objeto {ObjectKey} de MinIO", document.ObjectKey);
             }
 
-            return Unit.Value;
+            return;
         }
     }
 }

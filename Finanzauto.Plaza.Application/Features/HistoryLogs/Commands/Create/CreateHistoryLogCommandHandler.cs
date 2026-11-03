@@ -20,7 +20,7 @@ namespace Finanzauto.Plaza.Application.Features.HistoryLogs.Commands.Create
             _dashboardNotifier = dashboardNotifier;
         }
 
-        public async Task<Unit> Handle(CreateHistoryLogCommand request, CancellationToken cancellationToken)
+        public async Task Handle(CreateHistoryLogCommand request, CancellationToken cancellationToken)
         {
             var validator = new CreateHistoryLogCommandValidator();
 
@@ -52,7 +52,7 @@ namespace Finanzauto.Plaza.Application.Features.HistoryLogs.Commands.Create
 
             await _dashboardNotifier.NotifyDashboardUpdated(cancellationToken);
 
-            return Unit.Value;
+            return;
         }
     }
 }
