@@ -11,6 +11,7 @@
     <PackageReference Include="Finanzauto.Helpers.Rest" Version="1.1.9" />
     <PackageReference Include="Finanzauto.Utils.Serialization" Version="1.0.1" />
     <PackageReference Include="Microsoft.AspNet.Identity.Core.es" Version="2.2.4" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="2.1.7" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="6.0.8">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

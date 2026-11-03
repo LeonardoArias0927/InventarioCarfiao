@@ -1,4 +1,5 @@
 ﻿
+using System.Security.Claims;
 using Finanzauto.Plaza.Application.Contracts.Identity;
 
 namespace WebsiteForms.Helpers
@@ -6,24 +7,22 @@ namespace WebsiteForms.Helpers
     public class JwtMiddleware
     {
         private readonly RequestDelegate _next;
-        private readonly JwtUtils _jwtUtils;
 
-        public JwtMiddleware(RequestDelegate next, JwtUtils jwtUtils)
+        public JwtMiddleware(RequestDelegate next)
         {
             _next = next;
-            _jwtUtils = jwtUtils;
         }
 
         public async Task Invoke(HttpContext context, IAuthService userService)
         {
-            var token = context.Request.Headers["Authorization"].FirstOrDefault()?.Split(" ").Last();
-            var user = _jwtUtils.Verify(token);
+            // context.User ya viene validado (firma, expiración) por UseAuthentication / JwtBearer.
+            var userId = context.User.FindFirst("Id")?.Value;
+            var role = context.User.FindFirst(ClaimTypes.Role)?.Value;
 
-            if (user != null)
+            if (userId != null && role != null)
             {
-                context.Items["User"] = user.Item1;
-                string roleId = userService.GetRoleIdByName(user.Item2).Result;
-                context.Items["Role"] = roleId;
+                context.Items["User"] = userId;
+                context.Items["Role"] = await userService.GetRoleIdByName(role);
             }
 
             await _next(context);

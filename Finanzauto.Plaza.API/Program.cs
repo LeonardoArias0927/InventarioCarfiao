@@ -39,7 +39,6 @@ try
     Log.Information("Starting up the application");
 
 builder.Services.AddTransient<AppSettings, AppSettings>();
-builder.Services.AddTransient<JwtUtils>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddSignalR();
 builder.Services.AddScoped<IDashboardNotifier, DashboardNotifier>();
@@ -71,7 +70,6 @@ builder.Services.AddScoped<IMinioService, MinioService>();
     builder.Services.ConfigureSwagger();
 
     builder.Services.AddTransient<AppSettings, AppSettings>();
-    builder.Services.AddTransient<JwtUtils>();
     builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
     builder.Services.AddSignalR();
