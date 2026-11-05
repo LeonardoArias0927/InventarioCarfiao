@@ -79,6 +79,9 @@ namespace Finanzauto.Plaza.Application.Features.HistoryLogs.Querys.UnifiedHistor
                 .Select(_ => new UnifiedHistoryLogVm
                 {
                     Date = _.Date ?? _.CreatedDate,
+                    ModuleName = _.Description != null && _.Description.StartsWith("Cambio de estado del vehículo a")
+                        ? "Cambio de estado"
+                        : "Actualización",
                     Action = _.Description,
                     Description = _.Description,
                     OrderNumber = _.OrderNumber,
