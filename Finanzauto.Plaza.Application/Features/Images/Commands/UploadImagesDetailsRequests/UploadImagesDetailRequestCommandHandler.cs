@@ -23,8 +23,16 @@ namespace Finanzauto.Plaza.Application.Features.Images.Commands.UploadImagesDeta
             _unitOfWork = unitOfWork;
             _logger = logger;
             _mediator = mediator;
-            supportedTypes = mediator.Send(new GetConfigurationByKeyQuery("ExtensionsImageVehicle")).Result.Value.ToLower().Split(",");
-            maxLength = Int32.Parse(mediator.Send(new GetConfigurationByKeyQuery("SizeImageVehicle")).Result.Value);
+            try
+            {
+                supportedTypes = mediator.Send(new GetConfigurationByKeyQuery("ExtensionsImageVehicle")).Result.Value.ToLower().Split(",");
+                maxLength = Int32.Parse(mediator.Send(new GetConfigurationByKeyQuery("SizeImageVehicle")).Result.Value);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "La configuración de imágenes está incompleta o es inválida (ExtensionsImageVehicle / SizeImageVehicle).");
+                throw new BadRequestException("La configuración de imágenes está incompleta o es inválida (ExtensionsImageVehicle / SizeImageVehicle).");
+            }
         }
 
         public async Task<ImageVehicleVM> Handle(UploadImagesDetailRequestCommand request, CancellationToken cancellationToken)
@@ -44,6 +52,8 @@ namespace Finanzauto.Plaza.Application.Features.Images.Commands.UploadImagesDeta
             List<Image> savedFiles = await _images.SaveFile(request.Files, "ImagesRequest", supportedTypes, maxLength, resolutionImg);
 
             var route = _mediator.Send(new GetConfigurationByKeyQuery("RouteImageRequest")).Result.Value;
+            if (string.IsNullOrWhiteSpace(route))
+                throw new BadRequestException("La llave de configuración RouteImageRequest no está definida o está vacía.");
             List<Image> images = savedFiles.AsEnumerable().Select(f => new Image
             {
                 Name = f.Name,

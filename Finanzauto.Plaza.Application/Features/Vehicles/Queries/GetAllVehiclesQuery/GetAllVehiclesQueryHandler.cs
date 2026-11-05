@@ -23,7 +23,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.GetAllVehiclesQ
         public async Task<List<VehicleVM>> Handle(GetAllVehiclesQuery request, CancellationToken cancellationToken)
         {
             var vehicles = await _unitOfWork.Repository<Vehicle>().GetAllAsync();
-            if (!vehicles.Any()) throw new NotFoundException("No hay vehiculos registrados");
+            if (!vehicles.Any()) throw new NotFoundException("No hay vehículos registrados");
             var vehiclesVM = _mapper.Map<List<VehicleVM>>(vehicles);
 
             foreach (var item in vehiclesVM)

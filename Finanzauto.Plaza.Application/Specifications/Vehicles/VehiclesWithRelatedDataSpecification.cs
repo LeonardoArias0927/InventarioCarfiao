@@ -127,10 +127,20 @@ namespace Finanzauto.Plaza.Application.Specifications.Vehicles
                     case "MonthlyFeeDesc":
                         AddOrderByDescending(s => s.MonthlyFee);
                         break;
+                    case "CreatedDateAsc":
+                        AddOrderBy(s => s.CreatedDate);
+                        break;
+                    case "CreatedDateDesc":
+                        AddOrderByDescending(s => s.CreatedDate);
+                        break;
                     default:
-                        AddOrderBy(s => s.DateEntry);
+                        AddOrderByDescending(s => s.CreatedDate);
                         break;
                 }
+            }
+            else
+            {
+                AddOrderByDescending(s => s.CreatedDate);
             }
         }
     }

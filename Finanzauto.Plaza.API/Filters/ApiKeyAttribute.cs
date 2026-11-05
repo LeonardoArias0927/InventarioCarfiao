@@ -30,7 +30,7 @@ namespace Finanzauto.Plaza.API.Filters
             var received = context.HttpContext.Request.Headers["apiKey"].ToString();
 
             if (!CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(config.Value), Encoding.UTF8.GetBytes(received)))
-                throw new BadRequestException("apikey no valida.");
+                throw new BadRequestException("La apikey no es válida.");
 
             await next();
         }

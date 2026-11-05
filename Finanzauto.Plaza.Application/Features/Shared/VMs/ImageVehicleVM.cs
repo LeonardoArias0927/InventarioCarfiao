@@ -37,7 +37,7 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
                             }
                         }
                         else
-                            throw new BadRequestException("Error: " + validationFile.Item2);
+                            throw new BadRequestException(validationFile.Item2);
 
                         Image image = new Image()
                         {
@@ -56,9 +56,13 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
                 }
                 return images;
             }
+            catch (BadRequestException)
+            {
+                throw;
+            }
             catch (Exception ex)
             {
-                throw new BadRequestException("File Copy Failed - " + ex.Message);
+                throw new BadRequestException("No fue posible guardar la imagen.", ex);
             }
         }
 
@@ -79,19 +83,19 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
                 }
 
                 if (!supportedTypes.Contains(fileName.Item2.ToLower()))
-                    return new Tuple<bool, string>(false, $"Tipo de archivo ({fileName.Item2.ToLower()}) no valido.");
+                    return new Tuple<bool, string>(false, $"La extensión ({fileName.Item2.ToLower()}) no es válida. Extensiones permitidas: {string.Join(", ", supportedTypes)}.");
 
                 if (!supportedTypes.Contains(file.ContentType.Split("/")[1]))
-                    return new Tuple<bool, string>(false, $"Tipo de archivo ({file.ContentType}) no valido.");
+                    return new Tuple<bool, string>(false, $"El tipo de archivo ({file.ContentType}) no es válido. Tipos permitidos: {string.Join(", ", supportedTypes.Select(t => $"image/{t}"))}.");
 
                 if (file.Length > maxLength)
-                    return new Tuple<bool, string>(false, "El archivo supera el tamaño permitido.");
+                    return new Tuple<bool, string>(false, $"El archivo supera el tamaño permitido. Tamaño máximo: {maxLength / 1048576d:0.#} MB. Tamaño actual: {file.Length / 1048576d:0.#} MB.");
 
                 return new Tuple<bool, string>(true, "OK");
             }
-            catch
+            catch (Exception ex)
             {
-                return new Tuple<bool, string>(false, "ha ocurrido un error al intententar validar el archivo");
+                throw new BadRequestException("Ha ocurrido un error al intentar validar el archivo.", ex);
             }
         }
 

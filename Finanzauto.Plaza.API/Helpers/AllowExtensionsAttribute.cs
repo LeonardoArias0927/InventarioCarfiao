@@ -6,7 +6,7 @@ namespace WebsiteForms.Helpers
     public class AllowExtensionsAttribute : ValidationAttribute
     {
         private List<string> AllowedExtensions { get; set; }
-        private const string DefaultErrorMessage = "The Policy field only accepts files with the following extensions: ";
+        private const string DefaultErrorMessage = "El campo solo acepta archivos con las siguientes extensiones: ";
         public string NotExtensionMessage { get; set; }
 
 

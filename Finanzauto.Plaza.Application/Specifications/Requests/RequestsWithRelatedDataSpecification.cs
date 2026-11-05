@@ -30,11 +30,18 @@ namespace Finanzauto.Plaza.Application.Specifications.Requests
                     case "CreatedDateDesc":
                         AddOrderByDescending(s => s.CreatedDate);
                         break;
-                    default:
+                    case "CreatedDateAsc":
                         AddOrderBy(s => s.CreatedDate);
+                        break;
+                    default:
+                        AddOrderByDescending(s => s.CreatedDate);
                         break;
                 }
 
+            }
+            else
+            {
+                AddOrderByDescending(s => s.CreatedDate);
             }
         }
 

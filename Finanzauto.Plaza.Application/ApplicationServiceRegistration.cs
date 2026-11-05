@@ -1,4 +1,5 @@
-﻿using Finanzauto.Plaza.Application.Contracts.Persistence;
+﻿using Finanzauto.Plaza.Application.Behaviours;
+using Finanzauto.Plaza.Application.Contracts.Persistence;
 using FluentValidation;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
@@ -13,6 +14,7 @@ namespace Finanzauto.Plaza.Application
             services.AddAutoMapper(Assembly.GetExecutingAssembly());
             services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
             services.AddMediatR(Assembly.GetExecutingAssembly());
+            services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehaviour<,>));
 
             return services;
         }

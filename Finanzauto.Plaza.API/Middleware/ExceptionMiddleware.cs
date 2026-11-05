@@ -48,8 +48,16 @@ namespace Finanzauto.Plaza.API.Middleware
                         break;
                 }
 
-                if (string.IsNullOrEmpty(result))
-                    result = JsonConvert.SerializeObject(new CodeErrorException(statusCode, ex.Message, ex.StackTrace));
+                if (statusCode == (int)HttpStatusCode.InternalServerError)
+                {
+                    result = JsonConvert.SerializeObject(new CodeErrorException(statusCode,
+                        "Ocurrió un error interno al procesar la solicitud. Si el problema persiste, contacte al administrador."));
+                }
+                else if (string.IsNullOrEmpty(result))
+                {
+                    result = JsonConvert.SerializeObject(new CodeErrorException(statusCode, ex.Message,
+                        _env.IsDevelopment() ? ex.StackTrace : null));
+                }
 
                 context.Response.StatusCode = statusCode;
 

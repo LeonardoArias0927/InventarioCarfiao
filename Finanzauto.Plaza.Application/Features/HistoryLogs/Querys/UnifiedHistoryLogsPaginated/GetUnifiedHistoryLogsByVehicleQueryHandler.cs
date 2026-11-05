@@ -32,6 +32,7 @@ namespace Finanzauto.Plaza.Application.Features.HistoryLogs.Querys.UnifiedHistor
         private static readonly string[] SupplierKeys = { "supplier", "proveedor" };
         private static readonly string[] ValueKeys = { "value", "amount", "valor" };
         private static readonly string[] ModuleNameKeys = { "moduleName", "module", "modulo", "moduleId" };
+        private static readonly string[] ActionKeys = { "action", "actionName", "event", "eventName" };
         private static readonly string[] CreatedKeys = { "created", "createdDate", "createdAt", "creationDate" };
         private static readonly string[] CountKeys = { "count", "totalCount", "total", "totalRecords", "recordsTotal" };
 
@@ -78,6 +79,7 @@ namespace Finanzauto.Plaza.Application.Features.HistoryLogs.Querys.UnifiedHistor
                 .Select(_ => new UnifiedHistoryLogVm
                 {
                     Date = _.Date ?? _.CreatedDate,
+                    Action = _.Description,
                     Description = _.Description,
                     OrderNumber = _.OrderNumber,
                     Supplier = _.Supplier,
@@ -192,6 +194,7 @@ namespace Finanzauto.Plaza.Application.Features.HistoryLogs.Querys.UnifiedHistor
                     VehicleId = vehicleId,
                     Source = "London",
                     ModuleName = GetString(item, ModuleNameKeys),
+                    Action = GetString(item, ActionKeys),
                     Created = GetDate(item, CreatedKeys) ?? GetDate(item, DateKeys),
                     User = user,
                     UserName = user

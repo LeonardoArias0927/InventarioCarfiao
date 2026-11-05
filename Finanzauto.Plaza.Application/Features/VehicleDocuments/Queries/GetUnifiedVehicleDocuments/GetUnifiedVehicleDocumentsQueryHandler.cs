@@ -1,6 +1,7 @@
 using Finanzauto.Plaza.Application.Contracts.Persistence;
 using Finanzauto.Plaza.Application.Contracts.Services;
 using Finanzauto.Plaza.Application.Exceptions;
+using Finanzauto.Plaza.Application.Features.Shared.Queries;
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
 using Finanzauto.Plaza.Domain;
 
@@ -17,7 +18,7 @@ namespace Finanzauto.Plaza.Application.Features.VehicleDocuments.Queries.GetUnif
     /// Une los documentos del vehículo provenientes de MinIO (Plaza) y de la API London.
     /// London se consulta con la placa resuelta desde P.Vehicles; si falla, se devuelven solo los de Plaza.
     /// </summary>
-    public class GetUnifiedVehicleDocumentsQueryHandler : IRequestHandler<GetUnifiedVehicleDocumentsQuery, List<UnifiedVehicleDocumentVm>>
+    public class GetUnifiedVehicleDocumentsQueryHandler : IRequestHandler<GetUnifiedVehicleDocumentsQuery, PaginationVM<UnifiedVehicleDocumentVm>>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILondonService _londonService;
@@ -40,7 +41,7 @@ namespace Finanzauto.Plaza.Application.Features.VehicleDocuments.Queries.GetUnif
             _logger = logger;
         }
 
-        public async Task<List<UnifiedVehicleDocumentVm>> Handle(GetUnifiedVehicleDocumentsQuery request, CancellationToken cancellationToken)
+        public async Task<PaginationVM<UnifiedVehicleDocumentVm>> Handle(GetUnifiedVehicleDocumentsQuery request, CancellationToken cancellationToken)
         {
             var vehicle = await _unitOfWork.Set<Vehicle>()
                 .AsNoTracking()
@@ -70,12 +71,49 @@ namespace Finanzauto.Plaza.Application.Features.VehicleDocuments.Queries.GetUnif
 
             var londonDocuments = await GetLondonDocumentsAsync(vehicle.LicencePlate, request.VehicleId, cancellationToken);
 
-            return plazaDocuments
+            var filtered = plazaDocuments
                 .Concat(londonDocuments)
                 .Where(d => string.IsNullOrWhiteSpace(request.Concept)
                     || string.Equals(d.Concept, request.Concept, StringComparison.OrdinalIgnoreCase))
-                .OrderByDescending(d => d.CreatedDate ?? DateTime.MinValue)
+                .Where(d => string.IsNullOrWhiteSpace(request.Source)
+                    || string.Equals(d.Source, request.Source, StringComparison.OrdinalIgnoreCase))
+                .Where(d => string.IsNullOrWhiteSpace(request.Search)
+                    || (d.FileName ?? string.Empty).Contains(request.Search, StringComparison.OrdinalIgnoreCase));
+
+            if (request.DateFrom.HasValue || request.DateTo.HasValue)
+            {
+                var from = request.DateFrom?.Date;
+                var toExclusive = request.DateTo?.Date.AddDays(1);
+                filtered = filtered.Where(d => d.CreatedDate.HasValue
+                    && (from == null || d.CreatedDate.Value >= from)
+                    && (toExclusive == null || d.CreatedDate.Value < toExclusive));
+            }
+
+            var ordered = request.Sort switch
+            {
+                "fileNameAsc" => filtered.OrderBy(d => d.FileName, StringComparer.OrdinalIgnoreCase),
+                "fileNameDesc" => filtered.OrderByDescending(d => d.FileName, StringComparer.OrdinalIgnoreCase),
+                "sourceAsc" => filtered.OrderBy(d => d.Source, StringComparer.OrdinalIgnoreCase),
+                "sourceDesc" => filtered.OrderByDescending(d => d.Source, StringComparer.OrdinalIgnoreCase),
+                "createdDateAsc" => filtered.OrderBy(d => d.CreatedDate ?? DateTime.MinValue),
+                _ => filtered.OrderByDescending(d => d.CreatedDate ?? DateTime.MinValue),
+            };
+
+            var total = ordered.Count();
+            var pageIndex = Math.Max(request.PageIndex, 1);
+            var data = ordered
+                .Skip((pageIndex - 1) * request.PageSize)
+                .Take(request.PageSize)
                 .ToList();
+
+            return new PaginationVM<UnifiedVehicleDocumentVm>
+            {
+                Data = data,
+                Count = total,
+                PageIndex = pageIndex,
+                PageSize = request.PageSize,
+                PageCount = (int)Math.Ceiling((decimal)total / request.PageSize)
+            };
         }
 
         private async Task<List<UnifiedVehicleDocumentVm>> GetLondonDocumentsAsync(string? licensePlate, Guid vehicleId, CancellationToken cancellationToken)

@@ -9,6 +9,7 @@ using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Text;
 using System.Security.Claims;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Finanzauto.Plaza.Application.Exceptions;
 using Finanzauto.Plaza.Domain;
@@ -30,10 +31,12 @@ namespace Finanzauto.Plaza.Identity.Services
         private readonly TokenValidationParameters _tokenValidationParameters;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMediator _mediator;
+        private readonly ILogger<AuthService> _logger;
 
         public AuthService(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager
             , RoleManager<IdentityRole> roleManager, IOptions<JWTSettings> jtwSettings, PlazaIdentityContext context
-            , TokenValidationParameters tokenValidationParameters, IUnitOfWork unitOfWork, IMediator mediator)
+            , TokenValidationParameters tokenValidationParameters, IUnitOfWork unitOfWork, IMediator mediator
+            , ILogger<AuthService> logger)
         {
             _userManager = userManager;
             _signInManager = signInManager;
@@ -43,16 +46,17 @@ namespace Finanzauto.Plaza.Identity.Services
             _tokenValidationParameters = tokenValidationParameters;
             _unitOfWork = unitOfWork;
             _mediator = mediator;
+            _logger = logger;
         }
         public async Task<AuthResponse> Login(AuthRequest request)
         {
             var user = await _userManager.Users.FirstOrDefaultAsync(u => u.UserName == request.IdentificationNumber);
             if (user == null)
-                throw new BadRequestException($"A user whit identification number '{request.IdentificationNumber}' not found.");
+                throw new BadRequestException($"No se encontró un usuario con el número de identificación '{request.IdentificationNumber}'.");
 
             var result = await _signInManager.PasswordSignInAsync(user, request.Password,false,lockoutOnFailure: false);
             if (!result.Succeeded)
-                throw new BadRequestException("Incorrect credentials");
+                throw new BadRequestException("Credenciales incorrectas. Verifique su usuario y contraseña.");
 
             var token = await GenerateToken(user);
             var roles = await _userManager.GetRolesAsync(user);
@@ -72,11 +76,11 @@ namespace Finanzauto.Plaza.Identity.Services
         {
             var existingUser = await _userManager.Users.FirstOrDefaultAsync(u => u.UserName == request.IdentificationNumber);
             if (existingUser != null)
-                throw new BadRequestException($"A user with this identification number already exists.");
+                throw new BadRequestException($"Ya existe un usuario registrado con este número de identificación.");
 
             var existingEmail = await _userManager.FindByEmailAsync(request.Email);
             if (existingEmail != null)
-                throw new BadRequestException($"A user with this email already exists.");
+                throw new BadRequestException($"Ya existe un usuario registrado con este correo electrónico.");
 
             var user = new ApplicationUser
             {
@@ -194,7 +198,7 @@ namespace Finanzauto.Plaza.Identity.Services
                     );
 
                     if (result == false)
-                        throw new BadRequestException($"Token have encryption errors");
+                        throw new BadRequestException($"El token tiene errores de cifrado.");
                 }
 
                 //validation: token expiration date verification
@@ -204,24 +208,24 @@ namespace Finanzauto.Plaza.Identity.Services
                 //validation: token already exist in database
                 var storedToken = await _context.RefreshTokens!.FirstOrDefaultAsync(t => t.Token == request.RefreshToken);
                 if (storedToken is null)
-                    throw new BadRequestException($"Token not found");
+                    throw new BadRequestException($"No se encontró el token de actualización.");
 
                 //validation: if token is already used
                 if (storedToken.IsUsed)
-                    throw new BadRequestException($"Token already used");
+                    throw new BadRequestException($"El token de actualización ya fue utilizado.");
 
                 //validation: if token is revoked
                 if (storedToken.IsRevoked)
-                    throw new BadRequestException($"Token is revoked");
+                    throw new BadRequestException($"El token de actualización fue revocado.");
 
                 //validation: token id
                 var jti = tokenVerification.Claims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.Jti).Value;
                 if (storedToken.JwtId != jti)
-                    throw new BadRequestException($"Invalid token");
+                    throw new BadRequestException($"El token no es válido.");
 
                 //validation: token expiry date
                 if (storedToken.ExpireDate < DateTime.Now)
-                    throw new BadRequestException($"RefreshToken is expired");
+                    throw new BadRequestException($"El token de actualización expiró.");
 
                 storedToken.IsUsed = true;
                 _context.RefreshTokens!.Update(storedToken);    
@@ -244,9 +248,12 @@ namespace Finanzauto.Plaza.Identity.Services
             catch (Exception ex)
             {
                 if (ex.Message.Contains("Lifetime validation failed. The token is expired"))
-                    throw new BadRequestException($"Token expired, try login again");
+                    throw new BadRequestException($"El token expiró, inicie sesión nuevamente.");
                 else
-                    throw new BadRequestException(string.IsNullOrEmpty(ex.Message) ? $"Token have errors, try login again" : ex.Message);
+                {
+                    _logger.LogError(ex, "Error validando el token de actualización.");
+                    throw new BadRequestException("El token tiene errores, inicie sesión nuevamente.");
+                }
             }
         }
 
@@ -261,7 +268,7 @@ namespace Finanzauto.Plaza.Identity.Services
         {
             var roles = await _roleManager.Roles.Select(r => new Role { Id = r.Id, Name = r.Name }).ToListAsync();
             if (!roles.Any())
-                throw new NotFoundException($"Roles not found");
+                throw new NotFoundException($"No se encontraron roles registrados.");
             return roles;
         }
 
@@ -283,7 +290,7 @@ namespace Finanzauto.Plaza.Identity.Services
                 {
                     errors += " " + item.Description;
                 }
-                throw new BadRequestException("Error: " + errors);
+                throw new BadRequestException("No se pudo completar la operación: " + errors);
             }
 
             return "La contraseña se cambio exitosamente.";
@@ -299,7 +306,7 @@ namespace Finanzauto.Plaza.Identity.Services
             var configEmail = _mediator.Send(new GetConfigurationByKeyQuery("EmailPasswordRecovery")).Result; 
 
             if (configEmail == null)
-                throw new NotFoundException("no se encontro la configuracion para smtp password recovery");
+                throw new NotFoundException("No se encontró la configuración SMTP para la recuperación de contraseña.");
 
             configEmail.Value = configEmail.Value.Replace("{to}", email);
             Mail configEmailJSON = JsonConvert.DeserializeObject<Mail>(configEmail.Value.Replace(@"\""", "'"));
@@ -328,18 +335,18 @@ namespace Finanzauto.Plaza.Identity.Services
             var passwordRecovery = await _context.PasswordRecoveries!.FirstOrDefaultAsync(t => t.RecoveryId == token);
 
             if (passwordRecovery == null)
-                throw new NotFoundException("Token invalido.");
+                throw new NotFoundException("El token de recuperación es inválido.");
 
             if (passwordRecovery.ExpirationDate < DateTime.Now)
                 throw new NotFoundException("Ha caducado la fecha de expiración.");
 
             if (passwordRecovery.IsUsed)
-                throw new NotFoundException("Este link ya no es valido para la restauración de la contraseña.");
+                throw new NotFoundException("Este enlace ya no es válido para la restauración de la contraseña.");
 
             ApplicationUser user = await _userManager.FindByEmailAsync(passwordRecovery.Email);
 
             if (user == null)
-                throw new NotFoundException("Usuario incorrecto o no existe");
+                throw new NotFoundException("El usuario es incorrecto o no existe.");
 
             var resetToken = await _userManager.GeneratePasswordResetTokenAsync(user);
 
@@ -358,12 +365,12 @@ namespace Finanzauto.Plaza.Identity.Services
             PasswordRecovery passwordRecovery = await _context.PasswordRecoveries!.FirstOrDefaultAsync(t => t.ResetToken == request.ResetToken);
 
             if (passwordRecovery == null)
-                throw new NotFoundException("Token invalido.");
+                throw new NotFoundException("El token de recuperación es inválido.");
 
             ApplicationUser user = await _userManager.FindByEmailAsync(passwordRecovery.Email);
 
             if (user == null)
-                throw new NotFoundException("Usuario incorrecto o no existe");
+                throw new NotFoundException("El usuario es incorrecto o no existe.");
 
             var changePass = await _userManager.ResetPasswordAsync(user, request.ResetToken, request.NewPassword);
 
@@ -374,7 +381,7 @@ namespace Finanzauto.Plaza.Identity.Services
                 {
                     errors += " " + item.Description;
                 }
-                throw new BadRequestException("Error: " + errors);
+                throw new BadRequestException("No se pudo completar la operación: " + errors);
             }
 
             passwordRecovery.IsUsed = true;
@@ -399,7 +406,7 @@ namespace Finanzauto.Plaza.Identity.Services
         public async Task<string> GetRoleIdByName(string RoleName)
         {
             var role = _roleManager.Roles.Select(r => new Role { Id = r.Id, Name = r.Name }).Where(r => r.Name == RoleName).FirstOrDefault();
-            if (role == null) throw new NotFoundException($"Role not found");
+            if (role == null) throw new NotFoundException($"No se encontró el rol indicado.");
             return role.Id;
         }
     }

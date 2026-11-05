@@ -24,9 +24,17 @@ namespace Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages
             _unitOfWork = unitOfWork;
             _logger = logger;
             _mediator = mediator;
-            supportedTypes = _mediator.Send(new GetConfigurationByKeyQuery("ExtensionsImageVehicle")).Result.Value.ToLower().Split(",");
-            maxLength = Int32.Parse(_mediator.Send(new GetConfigurationByKeyQuery("SizeImageVehicle")).Result.Value);
-            resolutionImg = _mediator.Send(new GetConfigurationByKeyQuery("ResolucionImagenVehiculo")).Result.Value.ToLower().Split(","); 
+            try
+            {
+                supportedTypes = _mediator.Send(new GetConfigurationByKeyQuery("ExtensionsImageVehicle")).Result.Value.ToLower().Split(",");
+                maxLength = Int32.Parse(_mediator.Send(new GetConfigurationByKeyQuery("SizeImageVehicle")).Result.Value);
+                resolutionImg = _mediator.Send(new GetConfigurationByKeyQuery("ResolucionImagenVehiculo")).Result.Value.ToLower().Split(",");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "La configuración de imágenes de vehículos está incompleta o es inválida (ExtensionsImageVehicle / SizeImageVehicle / ResolucionImagenVehiculo).");
+                throw new BadRequestException("La configuración de imágenes de vehículos está incompleta o es inválida (ExtensionsImageVehicle / SizeImageVehicle / ResolucionImagenVehiculo).");
+            }
         }
 
         public async Task<ImageVehicleVM> Handle(UploadImagesVehicleCommand request, CancellationToken cancellationToken)
@@ -46,6 +54,8 @@ namespace Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages
             List<Image> savedFiles = await _images.SaveFile(request.Files, "ImagesVehicle", supportedTypes, maxLength, resolutionImg);
             
             var route = _mediator.Send(new GetConfigurationByKeyQuery("RouteImageVehicle")).Result.Value;
+            if (string.IsNullOrWhiteSpace(route))
+                throw new BadRequestException("La llave de configuración RouteImageVehicle no está definida o está vacía.");
             List<Image> images = savedFiles.AsEnumerable().Select(f => new Image
             {
                 Name = f.Name,

@@ -28,7 +28,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.GetVehicleById
 
             if (vehicle == null)
             {
-                throw new NotFoundException("Vehicle not found");
+                throw new NotFoundException("Vehículo no encontrado");
             }
 
             var vehicleVM = _mapper.Map<VehicleVM>(vehicle);

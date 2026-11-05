@@ -136,7 +136,7 @@ namespace Finanzauto.Plaza.API.Services
             {
                 memoryStream.Dispose();
                 _logger.LogError(ex, "Error descargando {ObjectKey} del bucket {Bucket} de MinIO", objectKey, bucket);
-                throw new BadRequestException($"No fue posible descargar el documento del gestor documental: {ex.Message}");
+                throw new BadRequestException("No fue posible descargar el documento del gestor documental.");
             }
         }
 

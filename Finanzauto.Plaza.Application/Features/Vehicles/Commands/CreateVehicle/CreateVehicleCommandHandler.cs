@@ -38,14 +38,26 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
             var spec = new VehiclesWithRelatedDataSpecification(new VehiclesWithRelatedDataSpecificationParams() { LicencePlate = request.LicencePlate });
             var vehicleExist = await _unitOfWork.Repository<Vehicle>().GetAllWithSpec(spec);
 
-            if (vehicleExist.Any() && !string.IsNullOrEmpty(vehicleExist.FirstOrDefault(x => x.StatusVehicleId != 4).ModelId))
-                throw new BadRequestException("Error: ya exite un vehiculo (no vendido) con esa placa");
+            if (vehicleExist.Any(x => x.StatusVehicleId != 4))
+                throw new BadRequestException($"Ya existe un vehículo no vendido registrado con la placa {request.LicencePlate}.");
 
-            var vehicleEntity = _mapper.Map<Vehicle>(request);
+            Vehicle vehicleEntity;
+            try
+            {
+                vehicleEntity = _mapper.Map<Vehicle>(request);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Los datos del vehículo no tienen el formato esperado.");
+                throw new BadRequestException("Los datos del vehículo no tienen el formato esperado.");
+            }
             vehicleEntity.ActiveGPS = null;
 
             // LR | 21/10/2022 | Calculo cuota inicial
-            vehicleEntity.LicencePlatePair = Int32.Parse(vehicleEntity.LicencePlate.Substring(vehicleEntity.LicencePlate.Length - 1, 1)) % 2 == 0 ? true : false;
+            if (string.IsNullOrWhiteSpace(vehicleEntity.LicencePlate)
+                || !int.TryParse(vehicleEntity.LicencePlate.Substring(vehicleEntity.LicencePlate.Length - 1, 1), out var lastDigit))
+                throw new BadRequestException("La placa del vehículo debe terminar en un dígito para calcular pico y placa.");
+            vehicleEntity.LicencePlatePair = lastDigit % 2 == 0;
 
             //Calculos
             var percent = await _unitOfWork.Repository<PercentInsuranceVehicle>().GetAllAsync();
@@ -58,7 +70,11 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
             }
 
             vehicleEntity.CityCode = String.IsNullOrEmpty(vehicleEntity.CityCode) ? "11001" : vehicleEntity.CityCode;
-            var zone = _unitOfWork.Repository<City>().GetAllAsync().Result.FirstOrDefault(x => x.Code == vehicleEntity.CityCode).Zone;
+
+            if (!int.TryParse(vehicleEntity.Model, out _))
+                throw new BadRequestException($"El modelo '{vehicleEntity.Model}' no es un año válido.");
+
+            var zone = _unitOfWork.Repository<City>().GetAllAsync().Result.FirstOrDefault(x => x.Code == vehicleEntity.CityCode)?.Zone;
             zone = zone == 0 || zone == null ? 1 : zone;
             decimal rates = 0;
 
@@ -66,12 +82,12 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
             {
                 rates = _unitOfWork.Repository<Rate>().GetAllAsync()
                .Result.FirstOrDefault(x => (Int32.Parse(vehicleEntity.Model) >= Int32.Parse(x.ModelMin) && Int32.Parse(vehicleEntity.Model) >= Int32.Parse(x.ModelMin))
-                                      && x.ClassId.Split(",").Contains(vehicleEntity.ClassId) && x.Zone == zone).Percent;
+                                      && x.ClassId.Split(",").Contains(vehicleEntity.ClassId) && x.Zone == zone)?.Percent ?? 0;
             }
             catch
             {
                 rates = _unitOfWork.Repository<Rate>().GetAllAsync()
-               .Result.FirstOrDefault(x => (Int32.Parse(vehicleEntity.Model) >= Int32.Parse(x.ModelMin) && Int32.Parse(vehicleEntity.Model) >= Int32.Parse(x.ModelMin)) && x.Zone == zone).Percent;
+               .Result.FirstOrDefault(x => (Int32.Parse(vehicleEntity.Model) >= Int32.Parse(x.ModelMin) && Int32.Parse(vehicleEntity.Model) >= Int32.Parse(x.ModelMin)) && x.Zone == zone)?.Percent ?? 0;
             }
 
             PriceCalculatorVM priceCalculator = await _creditSimulatorAdapter.CalculateVehiclePrices(vehicleEntity, rates);

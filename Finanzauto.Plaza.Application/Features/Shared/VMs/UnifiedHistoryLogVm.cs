@@ -10,6 +10,8 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
         public DateTime? Date { get; set; }
         /// <summary>Módulo donde se originó el registro (reportado por London; nulo para registros locales).</summary>
         public string? ModuleName { get; set; }
+        /// <summary>Nombre de la acción/evento. En London es el campo <c>action</c>; en registros locales se toma de <c>Description</c>.</summary>
+        public string? Action { get; set; }
         /// <summary>Acción / descripción del evento.</summary>
         public string? Description { get; set; }
         public string? OrderNumber { get; set; }

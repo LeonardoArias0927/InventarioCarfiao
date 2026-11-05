@@ -55,7 +55,7 @@ namespace Finanzauto.Plaza.Infrastructure.Services
                 throw new BadRequestException("La tasa promedio relacionada con el código fasecolda no tiene valor.");
 
             if (vehicle.GrossValue == null)
-                throw new BadRequestException("El vehiculo no tiene un valor bruto");
+                throw new BadRequestException("El vehículo no tiene un valor bruto");
 
             decimal vhInsurance = ((decimal)(averageRate.AverageRate / 100 * vehicle.GrossValue)) / 12;
 

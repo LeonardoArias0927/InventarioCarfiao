@@ -72,6 +72,8 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
                 Tasa = result.Item1;
                 priceCalculatorVM.RateId = result.Item2;
             }
+            if (Tasa <= 0)
+                throw new BadRequestException("No se pudo determinar la tasa de interés del vehículo. Verifique las llaves de configuración [PorcentajeInteresVehiculo]/[TasaGaviota].");
 
             // 2. intereses, 
             // LR | 16/11/2022 | Calculo de intereses (Taza amortización para calculo de intereses total)
@@ -161,12 +163,12 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
             {
                 string servicioGaviota = _mediator.Send(new GetConfigurationByKeyQuery("ServicioTasaGaviota")).Result.Value;
                 if (String.IsNullOrEmpty(servicioGaviota) || servicioGaviota.Split(",").Count() == 0)
-                    throw new BadRequestException("Error: la configuracion del servicio para obtener las tasas de interes no existe o no tiene el formato correcto" +
+                    throw new BadRequestException("La configuración del servicio para obtener las tasas de interés no existe o no tiene el formato correcto" +
                                                   ", por favor verifique la tabla de configuración. Key [ServicioTasaGaviota]");
 
                 LetraTasaGaviota = _mediator.Send(new GetConfigurationByKeyQuery("LetraTasaGaviota")).Result.Value;
                 if (String.IsNullOrEmpty(LetraTasaGaviota))
-                    throw new BadRequestException("Error: no existe la llave [LetraTasaGaviota] o no tiene valor en la tabla de configuración.");
+                    throw new BadRequestException("No existe la llave de configuración [LetraTasaGaviota] o no tiene valor.");
 
 
                 var url = servicioGaviota.Split(",")[0];

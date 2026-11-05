@@ -36,7 +36,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicleE
             var vehicleExist = await _unitOfWork.Repository<Vehicle>().GetAllWithSpec(spec);
 
             if (vehicleExist.Any() && !string.IsNullOrEmpty(vehicleExist.FirstOrDefault(x => x.StatusVehicleId != 4).ModelId))
-                throw new BadRequestException("Error: ya exite un vehiculo (no vendido) con esa placa");
+                throw new BadRequestException("Ya existe un vehículo (no vendido) registrado con esa placa");
 
             var vehicleEntity = new Vehicle()
             {

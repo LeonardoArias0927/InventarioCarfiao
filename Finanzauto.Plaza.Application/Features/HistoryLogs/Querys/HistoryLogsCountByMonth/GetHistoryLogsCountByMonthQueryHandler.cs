@@ -22,20 +22,28 @@ namespace Finanzauto.Plaza.Application.Features.HistoryLogs.Querys.HistoryLogsCo
 
         public async Task<List<HistoryLogMonthCountVm>> Handle(GetHistoryLogsCountByMonthQuery request, CancellationToken cancellationToken)
         {
-            var grouped = await _unitOfWork.Set<HistoryLog>()
+            var lastCompradoDates = await _unitOfWork.Set<HistoryLog>()
                 .AsNoTracking()
-                .Where(_ => _.CreatedDate != null)
-                .GroupBy(_ => _.CreatedDate!.Value.Month)
-                .Select(_ => new { MonthNumber = _.Key, Count = _.Count() })
-                .OrderBy(_ => _.MonthNumber)
+                .Where(_ => _.VehicleId != null
+                    && _.CreatedDate != null
+                    && _.Description.StartsWith("Cambio de estado del vehículo a")
+                    && _.Description.Contains("omprad"))
+                .GroupBy(_ => _.VehicleId)
+                .Select(_ => _.Max(h => h.CreatedDate))
                 .ToListAsync(cancellationToken);
 
-            return grouped
-                .Select(_ => new HistoryLogMonthCountVm
+            var currentYear = DateTime.Now.Year;
+            var countByMonth = lastCompradoDates
+                .Where(d => d!.Value.Year == currentYear)
+                .GroupBy(d => d!.Value.Month)
+                .ToDictionary(g => g.Key, g => g.Count());
+
+            return Enumerable.Range(1, 12)
+                .Select(month => new HistoryLogMonthCountVm
                 {
-                    Count = _.Count,
-                    MonthNumber = _.MonthNumber,
-                    Month = new DateTime(2000, _.MonthNumber, 1).ToString("MMMM", Culture)
+                    Count = countByMonth.TryGetValue(month, out var count) ? count : 0,
+                    MonthNumber = month,
+                    Month = new DateTime(currentYear, month, 1).ToString("MMMM", Culture)
                 })
                 .ToList();
         }

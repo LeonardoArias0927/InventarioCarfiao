@@ -23,7 +23,7 @@ namespace Finanzauto.Plaza.Application.Features.HistoryLogs.Querys.HistoryLogsPa
         public async Task<PaginationVM<HistoryLogVm>> Handle(GetHistoryLogsByVehicleQuery request, CancellationToken cancellationToken)
         {
             if (request.VehicleId is null && string.IsNullOrEmpty(request.LicensePlate))
-                throw new BadRequestException("Parameters not found");
+                throw new BadRequestException("Debe indicar el vehículo o la placa para consultar el histórico");
 
             var query = _unitOfWork.Set<HistoryLog>()
                 .AsNoTracking();
@@ -34,7 +34,7 @@ namespace Finanzauto.Plaza.Application.Features.HistoryLogs.Querys.HistoryLogsPa
             if (!string.IsNullOrEmpty(request.LicensePlate))
                 query = query.Where(_ => _.Vehicle!.LicencePlate == request.LicensePlate);
 
-            var finalQuery = query.Select(_ => new HistoryLogVm()
+            var finalQuery = query.OrderByDescending(_ => _.CreatedDate).Select(_ => new HistoryLogVm()
             {
                 Date = _.Date,
                 Description = _.Description,
