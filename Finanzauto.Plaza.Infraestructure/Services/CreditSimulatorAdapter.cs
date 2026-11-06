@@ -34,8 +34,14 @@ namespace Finanzauto.Plaza.Infrastructure.Services
 
         public async Task<PriceCalculatorVM> CalculateVehiclePrices(Vehicle vehicle, decimal rates, int? initialFeeParam = null, int? termParam = null)
         {
+            if (vehicle.GrossValue == null)
+                throw new BadRequestException("El vehículo no tiene un valor bruto");
+
             int term = _creditSimulatorSettings.DefaultTermValue;
-            int initalFee = (int)(_creditSimulatorSettings.DefaultPercentageInitialFee * vehicle.GrossValue);
+            decimal initalFeeDecimal = _creditSimulatorSettings.DefaultPercentageInitialFee * vehicle.GrossValue.Value;
+            if (initalFeeDecimal > int.MaxValue)
+                throw new BadRequestException("El valor bruto del vehículo supera el máximo permitido para el cálculo de la cuota inicial.");
+            int initalFee = (int)initalFeeDecimal;
             
             if(termParam != null)
                 term = (int)termParam;
@@ -53,9 +59,6 @@ namespace Finanzauto.Plaza.Infrastructure.Services
 
             if (averageRate.AverageRate == null)
                 throw new BadRequestException("La tasa promedio relacionada con el código fasecolda no tiene valor.");
-
-            if (vehicle.GrossValue == null)
-                throw new BadRequestException("El vehículo no tiene un valor bruto");
 
             decimal vhInsurance = ((decimal)(averageRate.AverageRate / 100 * vehicle.GrossValue)) / 12;
 

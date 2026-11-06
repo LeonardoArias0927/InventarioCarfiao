@@ -22,7 +22,9 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicle
             RuleFor(x => x.OriginId).GreaterThan(0);
             RuleFor(x => x.ConditionId).GreaterThan(0);
             RuleFor(x => x.OfficeId).GreaterThan(0);
-            RuleFor(x => x.GrossValue).GreaterThan(0);
+            RuleFor(x => x.GrossValue).GreaterThan(0)
+                .LessThanOrEqualTo(10000000000)
+                .WithMessage("El valor bruto del vehículo no puede ser mayor a 10.000.000.000.");
             RuleFor(x => x.PurchasePrice).GreaterThanOrEqualTo(0);
         }
     }
