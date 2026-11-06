@@ -24,12 +24,14 @@ namespace Finanzauto.Plaza.Application.Specifications.Vehicles
                 (string.IsNullOrEmpty(specificationParams.LicencePlate) || so.LicencePlate == specificationParams.LicencePlate) &&
                 (!specificationParams.LicencePlatesExclude.Any() || !specificationParams.LicencePlatesExclude.Contains(so.LicencePlate)) &&
                 (string.IsNullOrEmpty(specificationParams.BrandId) || so.BrandId == specificationParams.BrandId) &&
+                (string.IsNullOrEmpty(specificationParams.Brand) || so.Brand == specificationParams.Brand) &&
                 (string.IsNullOrEmpty(specificationParams.ClassId) || so.ClassId == specificationParams.ClassId) &&
                 (string.IsNullOrEmpty(specificationParams.ClassName) || so.Class == specificationParams.ClassName) &&
                 (!specificationParams.ClassIds.Any() || specificationParams.ClassIds.Contains(so.ClassId)) &&
                 (!specificationParams.LineId.HasValue || so.LineId == specificationParams.LineId) &&
                 (string.IsNullOrEmpty(specificationParams.ModelId) || so.ModelId == specificationParams.ModelId) &&
                 (!specificationParams.StatusVehicleIds.Any() || (so.StatusVehicleId.HasValue && specificationParams.StatusVehicleIds.Contains(so.StatusVehicleId.Value))) &&
+                (string.IsNullOrEmpty(specificationParams.Origin) || so.Origin.Name == specificationParams.Origin) &&
                 (!specificationParams.ServiceId.HasValue || so.ServiceId == specificationParams.ServiceId) &&
                 (!specificationParams.ConditionId.HasValue || so.ConditionId == specificationParams.ConditionId) &&
                 (!specificationParams.TypeFuelId.HasValue || so.TypeFuelId == specificationParams.TypeFuelId) &&
@@ -46,7 +48,9 @@ namespace Finanzauto.Plaza.Application.Specifications.Vehicles
                 (!specificationParams.InitialFee.HasValue || so.InitialFee <= specificationParams.InitialFee) &&
                 (!specificationParams.TypeTractionId.HasValue || so.TypeTractionId == specificationParams.TypeTractionId) &&
                 (!specificationParams.LicencePlatePair.HasValue || so.LicencePlatePair == specificationParams.LicencePlatePair) &&
-                (!specificationParams.DateEntry.HasValue || so.DateEntry == specificationParams.DateEntry)
+                (!specificationParams.DateEntry.HasValue || (so.DateEntry.HasValue && so.DateEntry.Value.Date == specificationParams.DateEntry.Value.Date)) &&
+                (!specificationParams.DateEntryFrom.HasValue || (so.DateEntry.HasValue && so.DateEntry.Value.Date >= specificationParams.DateEntryFrom.Value.Date)) &&
+                (!specificationParams.DateEntryTo.HasValue || (so.DateEntry.HasValue && so.DateEntry.Value.Date <= specificationParams.DateEntryTo.Value.Date))
             )
         {
             AddInclude(so => so.Condition);

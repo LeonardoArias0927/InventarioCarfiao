@@ -15,12 +15,16 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehic
         public bool? LicencePlatePair { get; set; } // Placa par o implar
         public string? ModelId { get; set; }         // año 
         public int? ServiceId { get; set; }       // publico , particular
-        public string? BrandId { get; set; }         // Marca 
-        public int? OriginId { get; set; }        //Finanzauto, Fasecolda
+        public string? BrandId { get; set; }         // Marca (id fasecolda)
+        public string? Brand { get; set; }           // Marca (nombre, ej. RENAULT)
+        public int? OriginId { get; set; }        //Finanzauto, Fasecolda (id)
+        public string? Origin { get; set; }       //Finanzauto, Equirent (nombre)
         public string? ClassId { get; set; }
         public string? ClassName { get; set; }
         public string? ClassIds { get; set; }
-        public DateTime? DateEntry { get; set; } // Fecha Ingreso
+        public DateTime? DateEntry { get; set; } // Fecha Ingreso (día exacto)
+        public DateTime? DateEntryFrom { get; set; } // Fecha Ingreso desde (inclusive)
+        public DateTime? DateEntryTo { get; set; } // Fecha Ingreso hasta (inclusive)
         public int? LineId { get; set; }        //Referencia 1
         public int? ConditionId { get; set; }    // Usado / Nuevo
         public int? StatusVehicleId { get; set; }// Por Publicar, libre, comprado, transaccion*
