@@ -13,7 +13,6 @@ using IHostingEnvironment = Microsoft.AspNetCore.Hosting.IHostingEnvironment;
 using System;
 using _File =System.IO;
 using System.IO;
-using Microsoft.Graph;
 using Directory = System.IO.Directory;
 
 namespace Finanzauto.Plaza.API.Controllers
