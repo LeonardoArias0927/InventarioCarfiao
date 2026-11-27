@@ -1,11 +1,12 @@
 ﻿using Finanzauto.Plaza.Domain;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace Finanzauto.Plaza.Infrastructure.Persistence
 {
     public class PlazaDbContextSeed
     {
-        public static async Task SeedAsync(PlazaDbContext context, ILoggerFactory loggerFactory)
+        public static async Task SeedAsync(PlazaDbContext context, ILoggerFactory loggerFactory, IConfiguration configuration)
         {
             if (!context.StatusVehicles!.Any())
             {
@@ -82,7 +83,7 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
             if (!context.Configurations!.Any())
             {
                 var logger = loggerFactory.CreateLogger<PlazaDbContext>();
-                context.Configurations!.AddRange(GetDefaultConfigurations());
+                context.Configurations!.AddRange(GetDefaultConfigurations(configuration));
                 await context.SaveChangesAsync();
                 logger.LogInformation("Insertando datos predeterminados - Configurations");
             }
@@ -372,7 +373,7 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                 }
             };
         }
-        public static IEnumerable<Domain.Configuration> GetDefaultConfigurations()
+        public static IEnumerable<Domain.Configuration> GetDefaultConfigurations(IConfiguration configuration)
         {
             return new List<Domain.Configuration>
             {
@@ -464,7 +465,7 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                 {
                     Key = "ServicioTasaGaviota",
                     Description = "Estructura: url del servicio mastro para obtener la tasa de interes de gaviota, key, clave, (cada uno de los elementos deben ir separados por coma [,] y solo son permitidas 3 llaves en el orden en el que se indicaron al inicio de la descripción, el apykey se envia en el header)",
-                    Value = "http://localhost:8081/api/v1/Fee,XApiKey,pgH7QzFHfI~5Uzsd3wRvtTwlasdS"
+                    Value = "http://localhost:8081/api/v1/Fee,XApiKey," + (configuration["Gaviota:ApiKey"] ?? "CONFIGURAR_CLAVE")
                 },
                 new Domain.Configuration
                 {
