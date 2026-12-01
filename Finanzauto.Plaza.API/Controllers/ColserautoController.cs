@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Finanzauto.Plaza.API.Controllers
 {
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class ColserautoController : Controller
@@ -25,6 +26,7 @@ namespace Finanzauto.Plaza.API.Controllers
         }
 
         [HttpGet("GetAllColserautos")]
+        [AllowAnonymous]
         [ApiKey]
         public async Task<ActionResult<List<ColserautoVM>>> GetAllColserautos()
         {
@@ -33,6 +35,7 @@ namespace Finanzauto.Plaza.API.Controllers
         }
 
         [HttpGet("GetColserautosByVehicleId")]
+        [AllowAnonymous]
         [ApiKey]
         public async Task<ActionResult<List<ColserautoVehicleResponseVM>>> GetColserautosByVehicleId(Guid VehicleId)
         {
@@ -41,36 +44,24 @@ namespace Finanzauto.Plaza.API.Controllers
             return Ok(colserauto);
         }
 
-#if !DEBUG
-        [Authorize]
-#endif
         [HttpPost("CreateColserauto")]
         public async Task<ActionResult<string>> CreateColserauto([FromBody] CreateColserautoCommand command)
         {
             return await _mediator.Send(command);
         }
 
-#if !DEBUG
-        [Authorize]
-#endif
         [HttpPost("UpdateColserauto")]
         public async Task<ActionResult<string>> UpdateColserauto([FromBody] UpdateColserautoCommand command)
         {
             return await _mediator.Send(command);
         }
 
-#if !DEBUG
-        [Authorize]
-#endif
         [HttpPost("CreateColserautoVehicle")]
         public async Task<ActionResult<string>> CreateColserautoVehicle([FromBody] CreateColserautoVehicleCommand command)
         {
             return await _mediator.Send(command);
         }
 
-#if !DEBUG
-        [Authorize]
-#endif
         [HttpPost("UpdateColserautoVehicle")]
         public async Task<ActionResult<string>> UpdateColserautoVehicle([FromBody] UpdateColserautoVehicleCommand command)
         {

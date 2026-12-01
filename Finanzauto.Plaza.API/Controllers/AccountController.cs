@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Internal;
 
 namespace Finanzauto.Plaza.API.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("api/[Controller]")]
     public class AccountController : ControllerBase
@@ -24,6 +25,7 @@ namespace Finanzauto.Plaza.API.Controllers
             _mediator = mediator;
         }
 
+        [AllowAnonymous]
         [HttpPost("Login")]
         public async Task<ActionResult<AuthResponse>> Login([FromBody] AuthRequest request)
         {
@@ -36,6 +38,7 @@ namespace Finanzauto.Plaza.API.Controllers
             return Ok(await _authService.Register(request));
         }
 
+        [AllowAnonymous]
         [HttpPost("RefreshToken")]
         public async Task<ActionResult<AuthResponse>> RefreshToken([FromBody] TokenRequest request)
         {
@@ -43,6 +46,7 @@ namespace Finanzauto.Plaza.API.Controllers
         }
 
         [HttpGet("GetRoles")]
+        [AllowAnonymous]
         [ApiKey]
         public async Task<ActionResult<AuthResponse>> GetRoles()
         {
@@ -50,9 +54,6 @@ namespace Finanzauto.Plaza.API.Controllers
         }
 
         [HttpPost("ChangePassword")]
-#if !DEBUG
-            [Authorize]
-#endif
         public async Task<ActionResult<string>> ChangePassword(ChangePassword request)
         {
             if (!ModelState.IsValid)
@@ -61,18 +62,21 @@ namespace Finanzauto.Plaza.API.Controllers
             return Ok(await _authService.ChangePassword(request));
         }
 
+        [AllowAnonymous]
         [HttpGet("SendEmailPasswordRecovery/{email}")]
         public async Task<ActionResult<bool>> SendEmailPasswordRecovery(string email)
         {
             return await _authService.SendEmailPasswordRecovery(email);
         }
 
+        [AllowAnonymous]
         [HttpGet("ValidateTokenPasswordRecovery/{token}")]
         public async Task<ActionResult<string>> ValidateTokenPasswordRecovery(Guid token)
         {
             return await _authService.ValidateTokenPasswordRecovery(token);
         }
 
+        [AllowAnonymous]
         [HttpPost("ResetPassword")]
         public async Task<ActionResult<bool>> ResetPassword(ResetPassword request)
         {
@@ -83,9 +87,6 @@ namespace Finanzauto.Plaza.API.Controllers
         }
 
         [HttpGet("GetUsers")]
-#if !DEBUG
-            [Authorize]
-#endif
         public async Task<ActionResult<AuthResponse>> GetUsers([FromQuery] string? UserId)
         {
             return Ok(await _authService.GetUsers(UserId));

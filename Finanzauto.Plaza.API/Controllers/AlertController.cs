@@ -10,9 +10,7 @@ using Microsoft.Extensions.Primitives;
 
 namespace Finanzauto.Plaza.API.Controllers
 {
-#if !DEBUG
-        [Authorize]
-#endif
+    [Authorize]
     [ApiController]
     [Route("api/[Controller]")]
     public class AlertController : Controller
