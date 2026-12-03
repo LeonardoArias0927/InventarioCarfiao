@@ -21,7 +21,7 @@ namespace Finanzauto.Plaza.Application.Features.VehicleDocuments.Queries.GetVehi
         {
             return await _unitOfWork.Set<VehicleDocument>()
                 .AsNoTracking()
-                .Where(_ => _.VehicleId == request.VehicleId)
+                .Where(_ => _.VehicleId == request.VehicleId && _.NodeId == null)
                 .OrderByDescending(_ => _.CreatedDate)
                 .Select(_ => new VehicleDocumentVm
                 {
