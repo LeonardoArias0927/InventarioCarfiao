@@ -6,13 +6,14 @@ using Finanzauto.Plaza.Application.Features.Surveys.Commands.CreateSurveyClient;
 using Finanzauto.Plaza.Application.Features.Surveys.Queries.GetAllSurveysQuery;
 using Finanzauto.Plaza.Application.Features.Surveys.Queries.GetSurveyStatus;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Finanzauto.Plaza.API.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("api/[Controller]")]
-
     public class SurveyController : Controller
     {
         private readonly IMediator _mediator;
@@ -22,6 +23,7 @@ namespace Finanzauto.Plaza.API.Controllers
             _mediator = mediator;
         }
 
+        [AllowAnonymous]
         [HttpGet]
         public async Task<ActionResult<SurveyVM>> Get()
         {
@@ -29,6 +31,7 @@ namespace Finanzauto.Plaza.API.Controllers
             return Ok(surveys);
         }
 
+        [AllowAnonymous]
         [HttpPost("CreateSurveyClient")]
         public async Task<ActionResult<SurveyClientVM>> CreateSurveyClient([FromBody] CreateSurveyClientCommand request)
         {
@@ -36,6 +39,7 @@ namespace Finanzauto.Plaza.API.Controllers
             return Ok(surveys);
         }
 
+        [AllowAnonymous]
         [HttpGet("check-status")]
         public async Task<ActionResult<SurveyStatusVm>> GetSurveyStatus([FromQuery] GetSurveyStatusQuery query)
         {

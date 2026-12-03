@@ -158,10 +158,8 @@ builder.Services.AddScoped<IMinioService, MinioService>();
         {
             var context = service.GetRequiredService<PlazaDbContext>();
             await context.Database.MigrateAsync();
-            await PlazaDbContextSeed.SeedAsync(context, loggerFactory);
-
-            var contextIdentity = service.GetRequiredService<PlazaIdentityContext>();
-            await contextIdentity.Database.MigrateAsync();
+            await PlazaDbContextSeed.SeedAsync(context, loggerFactory, builder.Configuration);
+            // PlazaIdentityContext no tiene migraciones (esquema SIS gestionado aparte): no se migra aquí.
 
         }
         catch (Exception ex)

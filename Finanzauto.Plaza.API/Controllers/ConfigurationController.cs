@@ -6,11 +6,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Finanzauto.Plaza.API.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("api/[Controller]")]
-#if !DEBUG
-        [Authorize]
-#endif
     public class ConfigurationController : ControllerBase
     {
         private readonly IMediator _mediator;

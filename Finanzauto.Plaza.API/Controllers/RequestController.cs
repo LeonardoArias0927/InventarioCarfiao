@@ -18,9 +18,7 @@ using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace Finanzauto.Plaza.API.Controllers
 {
-#if !DEBUG
-        [Authorize]
-#endif
+    [Authorize]
     [ApiController]
     [Route("api/[Controller]")]
     public class RequestController : Controller

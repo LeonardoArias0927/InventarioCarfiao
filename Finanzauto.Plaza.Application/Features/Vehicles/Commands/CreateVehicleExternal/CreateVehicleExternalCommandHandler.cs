@@ -23,7 +23,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicleE
             _logger = logger;
         }
 
-        public async Task<Unit> Handle(CreateVehicleExternalCommand request, CancellationToken cancellationToken)
+        public async Task Handle(CreateVehicleExternalCommand request, CancellationToken cancellationToken)
         {
             var validator = new CreateVehicleExternalCommandValidator();
 
@@ -105,7 +105,7 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Commands.CreateVehicleE
 
             _logger.LogInformation($"El vehiculo con placa {newVehicle.LicencePlate} ha sido creado exitosamente desde fuente externa.");
 
-            return Unit.Value;
+            return;
         }
     }
 }

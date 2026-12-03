@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Finanzauto.Plaza.API.Controllers
 {
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class FeatureController : Controller
@@ -21,6 +22,7 @@ namespace Finanzauto.Plaza.API.Controllers
         }
 
         [HttpGet]
+        [AllowAnonymous]
         [ApiKey]
         public async Task<ActionResult<List<FeatureVM>>> GetAllVehicleFeatures()
         {
@@ -28,9 +30,6 @@ namespace Finanzauto.Plaza.API.Controllers
             return Ok(VehicleFeatures);
         }
 
-#if !DEBUG
-        [Authorize]
-#endif
         [HttpPost("UpdateVehicleFeature")]
         public async Task<ActionResult<int>> UpdateVehicleFeature([FromBody] UpdateVehicleFeatureCommand command)
         {

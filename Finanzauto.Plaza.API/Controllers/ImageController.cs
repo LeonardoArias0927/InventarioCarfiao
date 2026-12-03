@@ -13,11 +13,11 @@ using IHostingEnvironment = Microsoft.AspNetCore.Hosting.IHostingEnvironment;
 using System;
 using _File =System.IO;
 using System.IO;
-using Microsoft.Graph;
 using Directory = System.IO.Directory;
 
 namespace Finanzauto.Plaza.API.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("api/[Controller]")]
     public class ImageController : Controller
@@ -32,6 +32,7 @@ namespace Finanzauto.Plaza.API.Controllers
         }
 
         [HttpGet("{vehicleId}")]
+        [AllowAnonymous]
         [ApiKey]
         public async Task<ActionResult<List<ImageVM>>> GetImagesVehicle(Guid vehicleId)
         {
@@ -40,6 +41,7 @@ namespace Finanzauto.Plaza.API.Controllers
 
         private const string MimeType = "application/octet-stream";
         [HttpGet("GetFileImage/{fileName}")]
+        [AllowAnonymous]
         [ApiKey]
         public async Task<ActionResult<Object>> GetImageVehicle(string fileName)
         {
@@ -66,9 +68,6 @@ namespace Finanzauto.Plaza.API.Controllers
         }
 
         [HttpPost("UploadImagesVehicle")]
-#if !DEBUG
-            [Authorize]
-#endif
         public async Task<ActionResult<ImageVehicleVM>> UploadImagesVehicle([FromForm] UploadImagesVehicleCommand request)
         {
             var imageVehicle = await _mediator.Send(request);
@@ -76,9 +75,6 @@ namespace Finanzauto.Plaza.API.Controllers
         }
 
         [HttpPost("UploadImagesDetailRequest")]
-#if !DEBUG
-            [Authorize]
-#endif
         public async Task<ActionResult<ImageVehicleVM>> UploadImagesDetailRequest([FromForm] UploadImagesDetailRequestCommand request)
         {
             var imageRequest = await _mediator.Send(request);
@@ -86,9 +82,6 @@ namespace Finanzauto.Plaza.API.Controllers
         }
 
         [HttpDelete("{id}")]
-#if !DEBUG
-            [Authorize]
-#endif
         public async Task<ActionResult<string>> DeleteImageVehicle(int id)
         {
             var command = new DeleteImageCommand(id);
