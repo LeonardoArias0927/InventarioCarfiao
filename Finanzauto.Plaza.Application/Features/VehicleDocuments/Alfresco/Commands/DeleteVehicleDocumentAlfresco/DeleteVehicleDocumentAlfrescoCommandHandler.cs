@@ -22,7 +22,7 @@ namespace Finanzauto.Plaza.Application.Features.VehicleDocuments.Alfresco.Comman
             _logger = logger;
         }
 
-        public async Task<Unit> Handle(DeleteVehicleDocumentAlfrescoCommand request, CancellationToken cancellationToken)
+        public async Task Handle(DeleteVehicleDocumentAlfrescoCommand request, CancellationToken cancellationToken)
         {
             var document = await _unitOfWork.Repository<VehicleDocument>().GetByIdAsync(request.Id);
 
@@ -40,8 +40,6 @@ namespace Finanzauto.Plaza.Application.Features.VehicleDocuments.Alfresco.Comman
                 // El registro ya se eliminó; si Alfresco falla solo queda el nodo huérfano.
                 _logger.LogError(ex, "No fue posible eliminar el nodo {NodeId} de Alfresco", document.NodeId);
             }
-
-            return Unit.Value;
         }
     }
 }
