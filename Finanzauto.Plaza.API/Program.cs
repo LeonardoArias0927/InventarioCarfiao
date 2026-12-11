@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 using Serilog;
 using Serilog.Events;
 
-using WebsiteForms;
 using WebsiteForms.Helpers;
 
 try
@@ -38,7 +37,6 @@ try
 
     Log.Information("Starting up the application");
 
-builder.Services.AddTransient<AppSettings, AppSettings>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddSignalR();
 builder.Services.AddScoped<IDashboardNotifier, DashboardNotifier>();
@@ -53,6 +51,9 @@ builder.Services.AddScoped<IMinioService, MinioService>();
         .AddJsonFile($"appsettings.{envName}.json", optional: true, reloadOnChange: true)
         .AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
     });
+
+    // Secretos y ajustes JWT: .env junto a la aplicación (ver .env.sample). Va después de los JSON para tener prioridad
+    builder.Configuration.AddDotEnvFile(Path.Combine(builder.Environment.ContentRootPath, ".env"));
 
     //var cultureInfo = new CultureInfo("es-CO");
     //cultureInfo.NumberFormat.CurrencySymbol = "$";
@@ -69,7 +70,6 @@ builder.Services.AddScoped<IMinioService, MinioService>();
     builder.Services.AddEndpointsApiExplorer();
     builder.Services.ConfigureSwagger();
 
-    builder.Services.AddTransient<AppSettings, AppSettings>();
     builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
     builder.Services.AddSignalR();
@@ -113,6 +113,9 @@ builder.Services.AddScoped<IMinioService, MinioService>();
 
     app.UseMiddleware<ExceptionMiddleware>();
 
+    // Antes de autorizar: el preflight OPTIONS no lleva token y con la política global recibiría 401
+    app.UseCors("CorsPolicy");
+
     app.UseAuthentication();
 
     app.UseAuthorization();
@@ -142,8 +145,6 @@ builder.Services.AddScoped<IMinioService, MinioService>();
             diagnosticContext.Set("StatusCode", httpContext.Response.StatusCode);
         };
     });
-
-    app.UseCors("CorsPolicy");
 
     app.MapControllers();
     app.MapHub<DashboardHub>("/hubs/dashboard");

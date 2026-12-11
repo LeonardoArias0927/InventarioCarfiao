@@ -19,7 +19,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Finanzauto.Plaza.API\Finanzauto.Plaza.API.csproj" />
     <ProjectReference Include="..\Finanzauto.Plaza.Application\Finanzauto.Plaza.Application.csproj" />
+    <ProjectReference Include="..\Finanzauto.Plaza.Identity\Finanzauto.Plaza.Identity.csproj" />
     <ProjectReference Include="..\Finanzauto.Plaza.Infraestructure\Finanzauto.Plaza.Infrastructure.csproj" />
   </ItemGroup>
 

@@ -4,6 +4,7 @@ using Finanzauto.Plaza.Identity.Models;
 using Finanzauto.Plaza.Identity.Persistence;
 using Finanzauto.Plaza.Identity.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -31,14 +32,24 @@ namespace Finanzauto.Plaza.Identity
 
             services.AddTransient<IAuthService, AuthService>();
 
+            // La clave NO va en el repo: se lee del archivo .env de la API (ver .env.sample)
+            var jwt = configuration.GetSection("JwtSettings").Get<JWTSettings>();
+            var key = Encoding.UTF8.GetBytes(jwt?.Key ?? "");
+            // 64 = salida de "openssl rand -base64 48" (384 bits); deja fuera GUIDs (36) como la clave expuesta en el pentest
+            if (key.Length < 64)
+                throw new InvalidOperationException("JwtSettings:Key no configurada o débil (mínimo 64 caracteres). Definir JwtSettings__Key en el archivo .env (generar con: openssl rand -base64 48).");
+
             var tokenValidationParameters = new TokenValidationParameters
             {
                 ValidateIssuerSigningKey = true,
-                IssuerSigningKey = new SymmetricSecurityKey(Encoding.ASCII.GetBytes(configuration["JwtSettings:Key"])),
-                ValidateIssuer = false,
-                ValidateAudience = false,
+                IssuerSigningKey = new SymmetricSecurityKey(key),
+                ValidateIssuer = true,
+                ValidIssuer = jwt.Issuer,
+                ValidateAudience = true,
+                ValidAudience = jwt.Audience,
                 ValidateLifetime = true,
-                RequireExpirationTime = false,
+                RequireExpirationTime = true,
+                ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
                 ClockSkew = TimeSpan.Zero
             };
 
@@ -67,7 +78,11 @@ namespace Finanzauto.Plaza.Identity
                 };
             });
 
+            // Pentest H-02: todo endpoint sin atributo exige token; lo público se marca con [AllowAnonymous]
+            services.AddAuthorizationBuilder()
+                .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+
             return services;
-;        }
+        }
     }
 }

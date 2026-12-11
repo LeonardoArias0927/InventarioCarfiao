@@ -116,7 +116,6 @@ namespace Finanzauto.Plaza.Identity.Services
         private async Task<Tuple<string, string>> GenerateToken(ApplicationUser user)
         {
             var jwtTokenHandler = new JwtSecurityTokenHandler();
-            var symmetricSecurityKey = new SymmetricSecurityKey(Encoding.ASCII.GetBytes(_jwtSettings.Key));
 
             var userClaims = await _userManager.GetClaimsAsync(user);
             var roles = await _userManager.GetRolesAsync(user);
@@ -142,7 +141,9 @@ namespace Finanzauto.Plaza.Identity.Services
                 ),
                 Expires = DateTime.Now.Add(_jwtSettings.ExpireTime),
                 NotBefore = DateTime.Now,
-                SigningCredentials = new SigningCredentials(symmetricSecurityKey, SecurityAlgorithms.HmacSha256Signature)
+                Issuer = _jwtSettings.Issuer,
+                Audience = _jwtSettings.Audience,
+                SigningCredentials = new SigningCredentials(_tokenValidationParameters.IssuerSigningKey, SecurityAlgorithms.HmacSha256)
             };
 
             var token = jwtTokenHandler.CreateToken(tokenDescriptor);
@@ -182,24 +183,12 @@ namespace Finanzauto.Plaza.Identity.Services
 
             try
             {
-                //Validation: token format is correct
+                //Validation: firma, issuer, audience y algoritmo (ValidAlgorithms); sin lifetime
                 var tokenVerification = jwtTokenHandler.ValidateToken(
                     request.Token,
                     tokenValidationParamsClone,
-                    out var validatedToken
+                    out _
                 );
-
-                //validation: verifies encryption
-                if (validatedToken is JwtSecurityToken jwtSecurityToken)
-                {
-                    var result = jwtSecurityToken.Header.Alg.Equals(
-                        SecurityAlgorithms.HmacSha256,
-                        StringComparison.InvariantCultureIgnoreCase
-                    );
-
-                    if (result == false)
-                        throw new BadRequestException($"El token tiene errores de cifrado.");
-                }
 
                 //validation: token expiration date verification
                 var _ExpiryDate = long.Parse(tokenVerification.Claims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.Exp).Value);
