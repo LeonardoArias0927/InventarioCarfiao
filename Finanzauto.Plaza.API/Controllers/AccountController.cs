@@ -1,5 +1,4 @@
-﻿using Finanzauto.Plaza.API.Filters;
-using Finanzauto.Plaza.Application.Contracts.Identity;
+﻿using Finanzauto.Plaza.Application.Contracts.Identity;
 using Finanzauto.Plaza.Application.Contracts.Persistence;
 using Finanzauto.Plaza.Application.Exceptions;
 using Finanzauto.Plaza.Application.Models.Identity;
@@ -46,8 +45,6 @@ namespace Finanzauto.Plaza.API.Controllers
         }
 
         [HttpGet("GetRoles")]
-        [AllowAnonymous]
-        [ApiKey]
         public async Task<ActionResult<AuthResponse>> GetRoles()
         {
             return Ok(await _authService.GetRoles());

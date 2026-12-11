@@ -42,5 +42,6 @@ namespace Finanzauto.Plaza.Application.Features.Vehicles.Queries.PaginationVehic
         public decimal? MileageMax { get; set; } // Precio Maximo 
         public decimal? InitialFee { get; set; } // Cuota inicial
         public bool HasPurchasePrice { get; set; } // Solo vehiculos con precio de compra mayor a 0
+        public bool? WithPrice { get; set; }
     }
 }

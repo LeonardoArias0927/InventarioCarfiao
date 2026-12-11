@@ -42,5 +42,6 @@ namespace Finanzauto.Plaza.Application.Specifications.Vehicles
         public decimal? InitialFee { get; set; } // Cuota Inicial
         public bool HasPurchasePrice { get; set; } // Solo vehiculos con precio de compra mayor a 0
         public bool PagingEnable { get; set; } = true;
+        public bool? WithPrice { get; set; } = true;
     }
 }

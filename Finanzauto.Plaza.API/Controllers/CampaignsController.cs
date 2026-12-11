@@ -3,11 +3,13 @@ using Finanzauto.Plaza.Application.Exceptions;
 using Finanzauto.Plaza.Application.Features.Campaigns.Commands.AddCampaignResponse;
 using Finanzauto.Plaza.Application.Features.Campaigns.Queries.GetCampaignBySlug;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
 
 namespace Finanzauto.Plaza.API.Controllers
 {
+    [AllowAnonymous] // público: sin JWT, cada acción exige [ApiKey]
     [ApiController]
     [Route("api/[Controller]")]
     public class CampaignsController : ControllerBase
