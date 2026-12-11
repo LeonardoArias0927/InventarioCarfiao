@@ -1,6 +1,5 @@
 ﻿using Finanzauto.Plaza.API.Filters;
 using Finanzauto.Plaza.Application.Contracts.Services;
-using Finanzauto.Plaza.Application.Exceptions;
 using Finanzauto.Plaza.Application.Features.Brands.Queries.GetAllBrandsQuery;
 using Finanzauto.Plaza.Application.Features.Cities.Queries.GetAllCitiesQuery;
 using Finanzauto.Plaza.Application.Features.Classes.Queries.GetAllClassesQuery;

@@ -50,7 +50,8 @@ namespace Finanzauto.Plaza.Application.Specifications.Vehicles
                 (!specificationParams.LicencePlatePair.HasValue || so.LicencePlatePair == specificationParams.LicencePlatePair) &&
                 (!specificationParams.DateEntry.HasValue || (so.DateEntry.HasValue && so.DateEntry.Value.Date == specificationParams.DateEntry.Value.Date)) &&
                 (!specificationParams.DateEntryFrom.HasValue || (so.DateEntry.HasValue && so.DateEntry.Value.Date >= specificationParams.DateEntryFrom.Value.Date)) &&
-                (!specificationParams.DateEntryTo.HasValue || (so.DateEntry.HasValue && so.DateEntry.Value.Date <= specificationParams.DateEntryTo.Value.Date))
+                (!specificationParams.DateEntryTo.HasValue || (so.DateEntry.HasValue && so.DateEntry.Value.Date <= specificationParams.DateEntryTo.Value.Date)) &&
+                (!specificationParams.WithPrice.HasValue || (specificationParams.WithPrice == true && so.PurchasePrice != null))
             )
         {
             AddInclude(so => so.Condition);
