@@ -1,4 +1,5 @@
-﻿using System.Xml.Serialization;
+﻿using System.Globalization;
+using System.Xml.Serialization;
 
 namespace Finanzauto.Plaza.Application.Models.Services.CreditSimulator.Response
 {
@@ -40,7 +41,32 @@ namespace Finanzauto.Plaza.Application.Models.Services.CreditSimulator.Response
         [XmlElement("CuotaExtra")]
         public string? ExtraQuota { get; set; }
 
+        private static readonly string[] DateFormats =
+        {
+            "yyyy-MM-dd",
+            "dd/MM/yyyy",
+            "MM/dd/yyyy",
+            "dd-MM-yyyy",
+            "yyyy-MM-ddTHH:mm:ss",
+            "dd/MM/yyyy HH:mm:ss"
+        };
+
         [XmlElement("Fecha")]
-        public DateOnly? Date { get; set; }
+        public string? DateRaw { get; set; }
+
+        [XmlIgnore]
+        public DateOnly? Date
+        {
+            get
+            {
+                if (string.IsNullOrWhiteSpace(DateRaw))
+                    return null;
+                if (DateOnly.TryParseExact(DateRaw.Trim(), DateFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+                    return date;
+                return DateOnly.TryParse(DateRaw.Trim(), CultureInfo.InvariantCulture, DateTimeStyles.None, out var fallback)
+                    ? fallback
+                    : null;
+            }
+        }
     }
 }
