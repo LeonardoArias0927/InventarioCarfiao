@@ -1,5 +1,4 @@
-﻿using Finanzauto.Plaza.API.Filters;
-using Finanzauto.Plaza.Application.Exceptions;
+﻿using Finanzauto.Plaza.Application.Exceptions;
 using Finanzauto.Plaza.Application.Features.Colserautos.Command.CreateColserauto;
 using Finanzauto.Plaza.Application.Features.Colserautos.Command.CreateColserautoVehicle;
 using Finanzauto.Plaza.Application.Features.Colserautos.Command.UpdateColserauto;
@@ -27,7 +26,6 @@ namespace Finanzauto.Plaza.API.Controllers
 
         [HttpGet("GetAllColserautos")]
         [AllowAnonymous]
-        [ApiKey]
         public async Task<ActionResult<List<ColserautoVM>>> GetAllColserautos()
         {
             var colserauto = await _mediator.Send(new GetAllColserautosQuery());
@@ -36,7 +34,6 @@ namespace Finanzauto.Plaza.API.Controllers
 
         [HttpGet("GetColserautosByVehicleId")]
         [AllowAnonymous]
-        [ApiKey]
         public async Task<ActionResult<List<ColserautoVehicleResponseVM>>> GetColserautosByVehicleId(Guid VehicleId)
         {
             var colserauto = await _mediator.Send(new GetColserautosByVehicleIdQuery(VehicleId));

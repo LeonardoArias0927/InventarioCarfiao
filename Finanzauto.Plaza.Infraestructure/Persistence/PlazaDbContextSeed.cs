@@ -391,12 +391,6 @@ namespace Finanzauto.Plaza.Infrastructure.Persistence
                 },
                 new Domain.Configuration
                 {
-                    Key = "apiKey",
-                    Description = "Configuración envio de correo para restablecer contraseña.",
-                    Value = "018BF7AD-83FD-435E-B280-F08FF5416BD5"
-                },
-                new Domain.Configuration
-                {
                     Key = "TiposIdentificacion",
                     Description = "Servicio para consultar tipos de identificación.",
                     Value = "http://www.finanzauto.info/Services/ApiPostgreSql/api/ConsultarTipoIdentificacion"

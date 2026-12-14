@@ -1,5 +1,4 @@
-﻿using Finanzauto.Plaza.API.Filters;
-using Finanzauto.Plaza.Application.Exceptions;
+﻿using Finanzauto.Plaza.Application.Exceptions;
 using Finanzauto.Plaza.Application.Features.Shared.VMs;
 using Finanzauto.Plaza.Application.Features.VehicleFeatures.Common.UpdateVehicleFeature;
 using Finanzauto.Plaza.Application.Features.VehicleFeatures.Queries.GetAllVehicleFeaturesQuery;
@@ -23,7 +22,6 @@ namespace Finanzauto.Plaza.API.Controllers
 
         [HttpGet]
         [AllowAnonymous]
-        [ApiKey]
         public async Task<ActionResult<List<FeatureVM>>> GetAllVehicleFeatures()
         {
             var VehicleFeatures = await _mediator.Send(new GetAllVehicleFeaturesQuery());

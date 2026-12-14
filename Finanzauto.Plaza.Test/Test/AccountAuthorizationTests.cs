@@ -8,7 +8,7 @@ using NUnit.Framework;
 
 namespace Finanzauto.Plaza.Test.Test
 {
-    // Regresión H-03 (pentest): la apiKey es pública, los roles solo se entregan con sesión
+    // Regresión H-03 (pentest): los endpoints anónimos son públicos, los roles solo se entregan con sesión
     public class AccountAuthorizationTests
     {
         [NUnit.Framework.Test]

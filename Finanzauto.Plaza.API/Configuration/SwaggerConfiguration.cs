@@ -1,8 +1,6 @@
-﻿using Finanzauto.Plaza.API.Filters;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
+﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.OpenApi;
-using Swashbuckle.AspNetCore.SwaggerGen;
 using System.Globalization;
 
 namespace Finanzauto.Plaza.API.Configuration
@@ -38,9 +36,6 @@ namespace Finanzauto.Plaza.API.Configuration
                     Description = "Un API desarrollada en ASP.NET Core para manejar ordenes, clientes, usuarios entre otros ",
                 });
 
-                // Mantiene el header apiKey visible en Swagger para las acciones con [ApiKey]
-                options.OperationFilter<ApiKeyHeaderOperationFilter>();
-
                 options.ResolveConflictingActions(apiDescription => apiDescription.First());
                 List<string> xmlFiles = Directory.GetFiles(AppContext.BaseDirectory, "*.xml", SearchOption.TopDirectoryOnly).ToList();
                 xmlFiles.ForEach(xmlFile => options.IncludeXmlComments(xmlFile));
@@ -49,23 +44,5 @@ namespace Finanzauto.Plaza.API.Configuration
             return services;
         }
 
-    }
-
-    public sealed class ApiKeyHeaderOperationFilter : IOperationFilter
-    {
-        public void Apply(OpenApiOperation operation, OperationFilterContext context)
-        {
-            if (!context.MethodInfo.GetCustomAttributes(true).OfType<ApiKeyAttribute>().Any())
-                return;
-
-            operation.Parameters ??= new List<IOpenApiParameter>();
-            operation.Parameters.Add(new OpenApiParameter
-            {
-                Name = "apiKey",
-                In = ParameterLocation.Header,
-                Required = true,
-                Schema = new OpenApiSchema { Type = JsonSchemaType.String }
-            });
-        }
     }
 }

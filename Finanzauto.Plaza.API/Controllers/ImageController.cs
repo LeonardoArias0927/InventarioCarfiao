@@ -1,5 +1,4 @@
-﻿using Finanzauto.Plaza.API.Filters;
-using Finanzauto.Plaza.Application.Exceptions;
+﻿using Finanzauto.Plaza.Application.Exceptions;
 using Finanzauto.Plaza.Application.Features.Images.Commands.DeleteImage;
 using Finanzauto.Plaza.Application.Features.Images.Commands.UploadImages;
 using Finanzauto.Plaza.Application.Features.Images.Commands.UploadImagesDetailsRequests;
@@ -33,7 +32,6 @@ namespace Finanzauto.Plaza.API.Controllers
 
         [HttpGet("{vehicleId}")]
         [AllowAnonymous]
-        [ApiKey]
         public async Task<ActionResult<List<ImageVM>>> GetImagesVehicle(Guid vehicleId)
         {
             return await _mediator.Send(new GetImagesByVehicleIdQuery(vehicleId));
@@ -42,7 +40,6 @@ namespace Finanzauto.Plaza.API.Controllers
         private const string MimeType = "application/octet-stream";
         [HttpGet("GetFileImage/{fileName}")]
         [AllowAnonymous]
-        [ApiKey]
         public async Task<ActionResult<Object>> GetImageVehicle(string fileName)
         {
             // Solo se acepta un nombre de archivo plano: sin rutas, "..", separadores ni rutas absolutas.

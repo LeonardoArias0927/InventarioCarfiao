@@ -1,5 +1,4 @@
-﻿using Finanzauto.Plaza.API.Filters;
-using Finanzauto.Plaza.Application.Contracts.Services;
+﻿using Finanzauto.Plaza.Application.Contracts.Services;
 using Finanzauto.Plaza.Application.Exceptions;
 using Finanzauto.Plaza.Application.Features.Brands.Queries.GetAllBrandsQuery;
 using Finanzauto.Plaza.Application.Features.Cities.Queries.GetAllCitiesQuery;
@@ -58,7 +57,6 @@ namespace Finanzauto.Plaza.API.Controllers
 
         [HttpGet("{id}")]
         [AllowAnonymous]
-        [ApiKey]
         public async Task<ActionResult<VehicleVM>> GetVehicleById(Guid id)
         {
             return await _mediator.Send(new GetVehicleByIdQuery(id));
@@ -129,7 +127,6 @@ namespace Finanzauto.Plaza.API.Controllers
         // Type List
         [HttpGet("GetAllOrigins")]
         [AllowAnonymous]
-        [ApiKey]
         public async Task<ActionResult<OriginVM>> GetAllOrigins()
         {
             var Origins = await _mediator.Send(new GetAllOriginsQuery());
@@ -138,7 +135,6 @@ namespace Finanzauto.Plaza.API.Controllers
 
         [HttpGet("GetAllConditions")]
         [AllowAnonymous]
-        [ApiKey]
         public async Task<ActionResult<ConditionVM>> GetAllConditions()
         {
             var Origins = await _mediator.Send(new GetAllConditionsQuery());
@@ -147,7 +143,6 @@ namespace Finanzauto.Plaza.API.Controllers
 
         [HttpGet("GetAllTypeBodyworks")]
         [AllowAnonymous]
-        [ApiKey]
         public async Task<ActionResult<ConditionVM>> GetAllTypeBodyworks([FromQuery] int? StatusVehicleId)
         {
             var command = new GetAllTypeBodyworksQuery();
@@ -158,7 +153,6 @@ namespace Finanzauto.Plaza.API.Controllers
 
         [HttpGet("GetAllStatusVehicles")]
         [AllowAnonymous]
-        [ApiKey]
         public async Task<ActionResult<ConditionVM>> GetAllStatusVehicles()
         {
             var Origins = await _mediator.Send(new GetAllStatusVehiclesQuery());
@@ -167,7 +161,6 @@ namespace Finanzauto.Plaza.API.Controllers
 
         [HttpGet("GetAllTypeTransmissions")]
         [AllowAnonymous]
-        [ApiKey]
         public async Task<ActionResult<ConditionVM>> GetAllTypeTransmissions([FromQuery] int? StatusVehicleId)
         {
             var command = new GetAllTypeTransmissionsQuery();
@@ -178,7 +171,6 @@ namespace Finanzauto.Plaza.API.Controllers
 
         [HttpGet("GetAllTypeTractions")]
         [AllowAnonymous]
-        [ApiKey]
         public async Task<ActionResult<ConditionVM>> GetAllTypeTractions([FromQuery] int? StatusVehicleId)
         {
             var command = new GetAllTypeTractionsQuery();
@@ -189,7 +181,6 @@ namespace Finanzauto.Plaza.API.Controllers
 
         [HttpGet("GetAllTypeFuels")]
         [AllowAnonymous]
-        [ApiKey]
         public async Task<ActionResult<ConditionVM>> GetAllTypeFuels([FromQuery] int? StatusVehicleId)
         {
             var command = new GetAllTypeFuelsQuery();
@@ -200,7 +191,6 @@ namespace Finanzauto.Plaza.API.Controllers
 
         [HttpGet("GetAllTerms")]
         [AllowAnonymous]
-        [ApiKey]
         public async Task<ActionResult<TermVM>> GetAllTerms()
         {
             var Terms = await _mediator.Send(new GetAllTermsQuery());
@@ -209,7 +199,6 @@ namespace Finanzauto.Plaza.API.Controllers
 
         [HttpGet("/api/Vehicle/GetAllModels")]
         [AllowAnonymous]
-        [ApiKey]
         public async Task<ActionResult<List<ModelVM>>> GetAllModels()
         {
             var Models = await _mediator.Send(new GetAllModelsQuery());
@@ -218,7 +207,6 @@ namespace Finanzauto.Plaza.API.Controllers
 
         [HttpGet("/api/Vehicle/GetAllBrands")]
         [AllowAnonymous]
-        [ApiKey]
         public async Task<ActionResult<List<BrandVM>>> GetAllBrands()
         {
             var Brands = await _mediator.Send(new GetAllBrandsQuery());
@@ -227,7 +215,6 @@ namespace Finanzauto.Plaza.API.Controllers
 
         [HttpGet("/api/Vehicle/GetAllClasses")]
         [AllowAnonymous]
-        [ApiKey]
         public async Task<ActionResult<List<ModelVM>>> GetAllClasses()
         {
             var Classes = await _mediator.Send(new GetAllClassesQuery());
@@ -236,7 +223,6 @@ namespace Finanzauto.Plaza.API.Controllers
 
         [HttpGet("GetRangeMileage")]
         [AllowAnonymous]
-        [ApiKey]
         public async Task<ActionResult<List<RangeVM>>> GetRangeMileage()
         {
             var range = await _mediator.Send(new GetRangeMileageQuery());
@@ -245,7 +231,6 @@ namespace Finanzauto.Plaza.API.Controllers
 
         [HttpGet("GetRangePrice")]
         [AllowAnonymous]
-        [ApiKey]
         public async Task<ActionResult<List<RangeVM>>> GetRangePrice()
         {
             var range = await _mediator.Send(new GetRangePriceQuery());
@@ -254,7 +239,6 @@ namespace Finanzauto.Plaza.API.Controllers
 
         [HttpGet("GetAllOffices")]
         [AllowAnonymous]
-        [ApiKey]
         public async Task<ActionResult<List<RangeVM>>> GetAllOffices()
         {
             var range = await _mediator.Send(new GetAllOfficesQuery());
@@ -263,7 +247,6 @@ namespace Finanzauto.Plaza.API.Controllers
 
         [HttpGet("GetAllServices")]
         [AllowAnonymous]
-        [ApiKey]
         public async Task<ActionResult<List<ServiceVM>>> GetAllServices()
         {
             var service = await _mediator.Send(new GetAllServicesQuery());
@@ -272,7 +255,6 @@ namespace Finanzauto.Plaza.API.Controllers
 
         [HttpGet("GetAllTypeEstimates")]
         [AllowAnonymous]
-        [ApiKey]
         public async Task<ActionResult<List<TypeEstimateVM>>> GetAllTypeEstimates()
         {
             var service = await _mediator.Send(new GetAllTypeEstimatesQuery());
@@ -293,7 +275,6 @@ namespace Finanzauto.Plaza.API.Controllers
 
         [HttpGet("GetAllCities")]
         [AllowAnonymous]
-        [ApiKey]
         public async Task<ActionResult<List<CityVM>>> GetAllCities()
         {
             var cities = await _mediator.Send(new GetAllCitiesQuery());
@@ -302,7 +283,6 @@ namespace Finanzauto.Plaza.API.Controllers
 
         [HttpGet("GetAllPercents")]
         [AllowAnonymous]
-        [ApiKey]
         public async Task<ActionResult<List<PercentVM>>> GetAllPercents()
         {
             var cities = await _mediator.Send(new GetAllPercentsQuery());
@@ -311,7 +291,6 @@ namespace Finanzauto.Plaza.API.Controllers
 
         [HttpGet("GetRate")]
         [AllowAnonymous]
-        [ApiKey]
         public async Task<ActionResult<decimal>> GetRate()
         {
             decimal result = new PriceCalculatorVM(_mediator).getRate().Item1 * 100;
