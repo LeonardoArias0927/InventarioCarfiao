@@ -11,6 +11,8 @@ namespace Finanzauto.Plaza.Domain
         public string? ContentType { get; set; }
         public long? Size { get; set; }
         public string? Concept { get; set; }
+        /// <summary>Nodo de Alfresco. Si tiene valor, el archivo está en Alfresco; si no, en MinIO.</summary>
+        public Guid? NodeId { get; set; }
 
         public virtual Vehicle? Vehicle { get; set; }
     }

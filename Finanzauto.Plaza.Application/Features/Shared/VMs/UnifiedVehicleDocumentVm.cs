@@ -1,7 +1,7 @@
 namespace Finanzauto.Plaza.Application.Features.Shared.VMs
 {
     /// <summary>
-    /// Documento de vehículo unificado entre los orígenes MinIO (Plaza) y London.
+    /// Documento de vehículo unificado entre los orígenes MinIO/Alfresco (Plaza) y London.
     /// </summary>
     public class UnifiedVehicleDocumentVm
     {
@@ -17,5 +17,7 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
         public string? Concept { get; set; }
         /// <summary>"Inventario/Equirent" (MinIO) o "London".</summary>
         public string Source { get; set; } = string.Empty;
+        /// <summary>Dónde está el archivo: "MinIO", "Alfresco" o "London". Indica qué endpoints usar para descargarlo.</summary>
+        public string Storage { get; set; } = string.Empty;
     }
 }

@@ -1,4 +1,4 @@
-﻿using System.Collections.Immutable;
+using System.Collections.Immutable;
 
 using Finanzauto.Plaza.Domain;
 
@@ -46,6 +46,7 @@ namespace Finanzauto.Plaza.Application.Specifications.Vehicles
                 (!specificationParams.MileageMin.HasValue || so.Mileage >= specificationParams.MileageMin) &&
                 (!specificationParams.MileageMax.HasValue || so.Mileage <= specificationParams.MileageMax) &&
                 (!specificationParams.InitialFee.HasValue || so.InitialFee <= specificationParams.InitialFee) &&
+                (!specificationParams.HasPurchasePrice || (so.PurchasePrice.HasValue && so.PurchasePrice.Value > 0)) &&
                 (!specificationParams.TypeTractionId.HasValue || so.TypeTractionId == specificationParams.TypeTractionId) &&
                 (!specificationParams.LicencePlatePair.HasValue || so.LicencePlatePair == specificationParams.LicencePlatePair) &&
                 (!specificationParams.DateEntry.HasValue || (so.DateEntry.HasValue && so.DateEntry.Value.Date == specificationParams.DateEntry.Value.Date)) &&

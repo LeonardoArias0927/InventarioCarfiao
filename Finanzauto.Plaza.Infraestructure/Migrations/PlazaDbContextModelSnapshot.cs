@@ -1579,6 +1579,9 @@ namespace Finanzauto.Plaza.Infrastructure.Migrations
                     b.Property<DateTime?>("LastModifiedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<Guid?>("NodeId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("ObjectKey")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
