@@ -1,5 +1,6 @@
 using Finanzauto.Configuration.DatabaseProvider;
 using Finanzauto.Plaza.API.Configuration;
+using Finanzauto.Plaza.API.Controllers;
 using Finanzauto.Plaza.API.Filters;
 using Finanzauto.Plaza.API.Hubs;
 using Finanzauto.Plaza.API.Middleware;
@@ -69,6 +70,7 @@ builder.Services.AddScoped<IMinioService, MinioService>();
     builder.Services.AddControllers(options => options.Filters.Add<LogActionFilter>());
     builder.Services.AddEndpointsApiExplorer();
     builder.Services.ConfigureSwagger();
+    builder.Services.AddExternalApiRateLimiting();
 
     builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
@@ -115,6 +117,7 @@ builder.Services.AddScoped<IMinioService, MinioService>();
 
     // Antes de autorizar: el preflight OPTIONS no lleva token y con la política global recibiría 401
     app.UseCors("CorsPolicy");
+    app.UseRateLimiter(); // después de CORS para que el 429 sea legible desde el navegador
 
     app.UseAuthentication();
 
@@ -127,6 +130,8 @@ builder.Services.AddScoped<IMinioService, MinioService>();
     {
         options.GetLevel = (httpContext, elapsed, ex) =>
         {
+            // Denuncias: este log guarda IP y usuario; no persistirlo por el anonimato del reportante
+            if (httpContext.Request.Path.StartsWithSegments(EthicsHotlineController.ReportPath)) return LogEventLevel.Verbose;
             if (ex is not null || httpContext.Response.StatusCode >= 500) return LogEventLevel.Error;
             if (httpContext.Response.StatusCode >= 400) return LogEventLevel.Warning;
             return LogEventLevel.Verbose; // < Information => los 2xx NO se persisten

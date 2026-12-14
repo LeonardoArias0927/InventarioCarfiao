@@ -5,6 +5,7 @@ using Finanzauto.Plaza.Infrastructure.Persistence;
 using Finanzauto.Plaza.Infrastructure.Repositories;
 using Finanzauto.Plaza.Infrastructure.Services;
 using Finanzauto.Plaza.Infrastructure.Services.Alfresco;
+using Finanzauto.Plaza.Infrastructure.Services.ExternalApis;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -29,6 +30,10 @@ namespace Finanzauto.Plaza.Infrastructure
 
             services.AddTransient<ICreditSimulatorService, CreditSimulatorService>();
             services.AddTransient<ICreditSimulatorAdapter, CreditSimulatorAdapter>();
+
+            // Sin reintentos (no duplicar denuncias) y sin redirecciones (reenviarían la x-api-key a otro destino)
+            services.AddHttpClient<ExternalApiProxy>(client => client.Timeout = TimeSpan.FromSeconds(30))
+                .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 
             #region Alfresco
 

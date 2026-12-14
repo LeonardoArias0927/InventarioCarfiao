@@ -5,6 +5,10 @@ using Microsoft.AspNetCore.Mvc.Infrastructure;
 
 namespace Finanzauto.Plaza.API.Filters
 {
+    // Acciones cuyo body no puede quedar en los logs (ej. denuncias de la línea ética)
+    [AttributeUsage(AttributeTargets.Method)]
+    public sealed class SensitiveBodyAttribute : Attribute;
+
     // Registra un Warning con el body cuando la acción devuelve >=400 o lanza; Order mínimo para ver también los 400 de [ApiController]
     public sealed class LogActionFilter : IAsyncActionFilter, IOrderedFilter
     {
@@ -21,11 +25,14 @@ namespace Finanzauto.Plaza.API.Filters
         {
             var executed = await next();
             var request = context.HttpContext.Request;
+            var arguments = context.ActionDescriptor.EndpointMetadata.OfType<SensitiveBodyAttribute>().Any()
+                ? []
+                : GetArguments(context.ActionArguments.Values);
 
             if (executed.Exception is not null && !executed.ExceptionHandled)
             {
                 _logger.LogWarning(executed.Exception, Template, request.Method, request.GetDisplayUrl(), 500, null,
-                    GetArguments(context.ActionArguments.Values));
+                    arguments);
                 return;
             }
 
@@ -33,7 +40,7 @@ namespace Finanzauto.Plaza.API.Filters
             {
                 _logger.LogWarning(Template, request.Method, request.GetDisplayUrl(), result.StatusCode,
                     (executed.Result as ObjectResult)?.Value,
-                    GetArguments(context.ActionArguments.Values));
+                    arguments);
             }
         }
 

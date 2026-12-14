@@ -22,6 +22,12 @@ namespace Finanzauto.Plaza.API.Controllers
         public async Task<ActionResult<ConfigurationVM>> GetConfigurationByKey(string key)
         {
             var configurationVM = await _mediator.Send(new GetConfigurationByKeyQuery(key));
+
+            // Las claves de APIs externas no se entregan a ningún usuario. Se compara la Key guardada y no la pedida:
+            // la collation de SQL puede igualar variantes que StartsWith no detectaría
+            if (configurationVM.Key.StartsWith("ExternalApis:", StringComparison.OrdinalIgnoreCase))
+                return NotFound();
+
             return configurationVM;
         }
 
