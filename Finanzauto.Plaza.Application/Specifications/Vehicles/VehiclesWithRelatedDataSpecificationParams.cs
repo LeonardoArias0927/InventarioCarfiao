@@ -41,5 +41,6 @@
         public decimal? MileageMax { get; set; } // Kilometraje Maximo 
         public decimal? InitialFee { get; set; } // Cuota Inicial
         public bool PagingEnable { get; set; } = true;
+        public bool? WithPrice { get; set; } = true;
     }
 }
