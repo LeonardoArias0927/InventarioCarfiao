@@ -15,7 +15,7 @@ using System.Text.Json;
 namespace Finanzauto.Plaza.Application.Features.VehicleDocuments.Queries.GetUnifiedVehicleDocuments
 {
     /// <summary>
-    /// Une los documentos del vehículo provenientes de MinIO (Plaza) y de la API London.
+    /// Une los documentos del vehículo provenientes de MinIO/Alfresco (Plaza) y de la API London.
     /// London se consulta con la placa resuelta desde P.Vehicles; si falla, se devuelven solo los de Plaza.
     /// </summary>
     public class GetUnifiedVehicleDocumentsQueryHandler : IRequestHandler<GetUnifiedVehicleDocumentsQuery, PaginationVM<UnifiedVehicleDocumentVm>>
@@ -65,7 +65,8 @@ namespace Finanzauto.Plaza.Application.Features.VehicleDocuments.Queries.GetUnif
                     Content = string.Empty,
                     CreatedDate = d.CreatedDate,
                     Concept = d.Concept,
-                    Source = "Inventario/Equirent"
+                    Source = "Inventario/Equirent",
+                    Storage = d.NodeId != null ? "Alfresco" : "MinIO"
                 })
                 .ToListAsync(cancellationToken);
 
@@ -153,7 +154,8 @@ namespace Finanzauto.Plaza.Application.Features.VehicleDocuments.Queries.GetUnif
                     Content = GetString(item, ContentKeys) ?? string.Empty,
                     CreatedDate = null,
                     Concept = GetString(item, ConceptKeys),
-                    Source = "London"
+                    Source = "London",
+                    Storage = "London"
                 });
             }
             return result;

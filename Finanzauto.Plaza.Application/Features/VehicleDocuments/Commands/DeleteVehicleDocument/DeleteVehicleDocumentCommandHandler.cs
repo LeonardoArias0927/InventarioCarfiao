@@ -26,7 +26,7 @@ namespace Finanzauto.Plaza.Application.Features.VehicleDocuments.Commands.Delete
         {
             var document = await _unitOfWork.Repository<VehicleDocument>().GetByIdAsync(request.Id);
 
-            if (document is null)
+            if (document is null || document.NodeId is not null)
                 throw new NotFoundException("Documento no encontrado");
 
             await _unitOfWork.Repository<VehicleDocument>().DeleteAsync(document);
