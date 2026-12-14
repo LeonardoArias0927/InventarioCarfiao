@@ -101,5 +101,14 @@ namespace Finanzauto.Plaza.Application.Features.Shared.VMs
         public decimal? PurchasePrice { get; set; } // Precio de compra
         public string? Url360 { get; set; } // url vista 360
         public string? UrlMainImg { get; set; } // url imagen principal - vista 360
+
+        // Datos internos que no deben salir a usuarios sin sesión (los clientes finales no inician sesión)
+        public void HideInternalFields()
+        {
+            ChassisNumber = VinNumber = Engine = Serie = null;
+            PurchasePrice = GrossValueInitial = null;
+            CreatedBy = LastModifiedBy = null;
+            CreatedDate = LastModifiedDate = null;
+        }
     }
 }
